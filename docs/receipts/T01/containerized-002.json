@@ -1,0 +1,43 @@
+{
+  "plan_version": "2.2",
+  "task_id": "T01",
+  "mode": "CONTAINERIZED_LOCAL_AND_REMOTE_CI",
+  "verdict": "PASS",
+  "tested_sha": "86045019bddca7368d60db8dd53890f3e5297266",
+  "utc_timestamp": null,
+  "commands": [
+    {
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\check_machine.ps1",
+      "expected_exit": 0,
+      "actual_exit": 1,
+      "output": "User supplied: Git 2.49.0 (0), py -3.12 (103), Node 24.20.0 (0), npm 11.19.0 (0), uv missing (127), Docker 29.9.2 (0), Compose 5.6.1 (0), daemon 29.9.2 (0), free 64.96 GiB. Script reported 2 failures; exit 1 follows script logic, not separately printed."
+    },
+    {
+      "command": "docker run --rm python:3.12-slim sh -ec \"python --version; pip install --no-cache-dir uv==0.13.10; uv --version\"",
+      "expected_exit": 0,
+      "actual_exit": null,
+      "output": "User supplied successful image pull digest sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b, Python 3.12.16, Successfully installed uv-0.13.10, uv 0.13.10. Exit code not separately printed; successful final command with sh -e."
+    },
+    {
+      "command": "GitHub Actions engineering readiness run 46023512059",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output": "Completed success; Python 3.12 and Docker daemon verified by CI."
+    }
+  ],
+  "relevant_files": {
+    ".gitignore": "git blob 9e12853356ccd6c7362666f002522e0276e911b0",
+    "scripts/check_machine.ps1": "git blob ec6661332263caae9334d1f87ab12fa40c0cd3bf"
+  },
+  "artifacts": {
+    "remote_ci": "https://github.com/karthik-009g/ReconcileOps/actions/runs/46023512059"
+  },
+  "test_node_ids": [],
+  "positive_control": "Native host Docker daemon and disposable Python 3.12/uv invocation, remote clean checkout and tool checks.",
+  "negative_control": "Native Python 3.12/uv failed; container alternative retained and documented.",
+  "independent_db_state_check": "Infrastructure only: run 46023511906 passed PostgreSQL smoke.",
+  "blockers": [],
+  "limitations": [
+    "User-reported local output; native Python and uv remain absent intentionally. Local git status not independently inspected. No application or financial gate certified."
+  ]
+}

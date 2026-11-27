@@ -1,0 +1,45 @@
+"""T04 application shell: liveness is distinct from database readiness."""
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+
+from app.core.config import Settings
+from app.db.session import build_engine, build_session_factory
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    @asynccontextmanager
+    async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+        engine = build_engine(settings or Settings())
+        application.state.engine = engine
+        application.state.session_factory = build_session_factory(engine)
+        try:
+            yield
+        finally:
+            engine.dispose()
+
+    application = FastAPI(title="ReconcileOps", version="0.1.0", lifespan=lifespan)
+
+    @application.get("/health/live")
+    def live() -> dict[str, str]:
+        return {"status": "ok"}
+
+    @application.get("/health/ready")
+    def ready(request: Request) -> JSONResponse:
+        try:
+            with request.app.state.engine.connect() as connection:
+                if connection.execute(text("SELECT 1")).scalar_one() != 1:
+                    return JSONResponse({"status": "unavailable"}, status_code=503)
+        except SQLAlchemyError:
+            # Do not return or log credentials or driver exception strings.
+            return JSONResponse({"status": "unavailable"}, status_code=503)
+        return JSONResponse({"status": "ok"})
+
+    return application
+
+
+app = create_app()

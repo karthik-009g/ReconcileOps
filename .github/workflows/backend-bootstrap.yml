@@ -1,0 +1,76 @@
+name: Backend bootstrap
+on:
+  pull_request:
+    branches: [main]
+    paths: ['backend/**', 'docker-compose.yml', '.github/workflows/backend-bootstrap.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bootstrap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      POSTGRES_USER: reconcileops
+      POSTGRES_DB: reconcileops_test
+      COMPOSE_PROJECT_NAME: reconcileops_backend_ci
+      APP_ENV: test
+      LIVE_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.10'
+          enable-cache: false
+      - name: Disposable secret
+        run: |
+          secret=$(openssl rand -hex 24)
+          echo "::add-mask::$secret"
+          echo "POSTGRES_PASSWORD=$secret" >> "$GITHUB_ENV"
+          url="postgresql+psycopg://reconcileops:$secret@127.0.0.1:5432/reconcileops_test"
+          echo "::add-mask::$url"
+          echo "DATABASE_URL=$url" >> "$GITHUB_ENV"
+      - name: Start real PostgreSQL
+        run: |
+          docker compose config --quiet
+          docker compose up -d --wait --wait-timeout 120 db
+          test "$(docker compose exec -T db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc 'SELECT 1;')" = 1
+      - name: Resolve dependencies and run checks
+        working-directory: backend
+        run: |
+          if test -f uv.lock; then uv sync --locked; else uv sync; fi
+          uv run --locked ruff check .
+          uv run --locked alembic upgrade head
+          uv run --locked alembic current
+          uv run --locked pytest -q
+      - name: Verify database revision independently
+        run: |
+          actual=$(docker compose exec -T db psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc 'SELECT version_num FROM alembic_version;')
+          test "$actual" = 0001_bootstrap
+      - name: Verify real stopped database returns HTTP 503
+        run: |
+          docker compose stop db
+          cd backend
+          uv run --locked python - <<'PY'
+          from fastapi.testclient import TestClient
+          from app.main import app
+          with TestClient(app) as client:
+              assert client.get('/health/live').status_code == 200
+              r = client.get('/health/ready')
+              assert r.status_code == 503
+              assert r.json() == {'status': 'unavailable'}
+          PY
+      - name: Upload resolved lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-uv-lock
+          path: backend/uv.lock
+          if-no-files-found: error
+      - name: Cleanup disposable database
+        if: always()
+        run: docker compose down
