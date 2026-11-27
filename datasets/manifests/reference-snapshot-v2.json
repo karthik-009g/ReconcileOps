@@ -1,0 +1,515 @@
+{
+  "schema_version": 1,
+  "status": "PARTIAL_NOT_FROZEN",
+  "authorship": "AI-assisted written source-derived arithmetic and coverage expectations; no production code",
+  "scenarios": [
+    {
+      "scenario_id": "F01",
+      "arithmetic": {
+        "computed_minor": 1565000,
+        "declared_minor": 1565000,
+        "bank_minor": 1564000,
+        "declared_difference_minor": 0,
+        "difference_minor": -1000,
+        "linked_event_count": 4,
+        "eligible_bank_count": 1
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "CONSISTENT",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "Explicit finalized linked event amounts sum to expected total; compare unique eligible bank credit; verify exact source ID sets and canonical payload digests."
+    },
+    {
+      "scenario_id": "F02",
+      "arithmetic": {
+        "computed_minor": 1570000,
+        "declared_minor": 1565000,
+        "bank_minor": 1565000,
+        "declared_difference_minor": -5000,
+        "difference_minor": -5000,
+        "linked_event_count": 3,
+        "eligible_bank_count": 1
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "CONSISTENT",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "Explicit finalized linked event amounts sum to expected total; compare unique eligible bank credit; verify exact source ID sets and canonical payload digests."
+    },
+    {
+      "scenario_id": "F03",
+      "arithmetic": {
+        "computed_minor": 1570000,
+        "declared_minor": 1565000,
+        "bank_minor": 1565000,
+        "declared_difference_minor": -5000,
+        "difference_minor": -5000,
+        "linked_event_count": 3,
+        "eligible_bank_count": 1
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "CONSISTENT",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "Reserve EV-4 belongs to BATCH-9 and is unassigned; excluded from arithmetic. Map contradiction requires separate authority check."
+    },
+    {
+      "scenario_id": "F04",
+      "arithmetic": {
+        "error": "ValueError"
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "PAYLOAD_MISMATCH",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "Negative PAYMENT and positive FEE invalid; manifest points to original healthy payload."
+    },
+    {
+      "scenario_id": "F05",
+      "arithmetic": {
+        "computed_minor": 1565000,
+        "declared_minor": 1565000,
+        "bank_minor": 1565000,
+        "declared_difference_minor": 0,
+        "difference_minor": 0,
+        "linked_event_count": 4,
+        "eligible_bank_count": 1
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "CONSISTENT",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "Only initial snapshot checked, not changed-ID import."
+    },
+    {
+      "scenario_id": "F06",
+      "arithmetic": {
+        "error": "OverflowError"
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "CONSISTENT",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "9223372036854775807 + 1 = 9223372036854775808, outside BIGINT; dangling EV-4 map also present."
+    },
+    {
+      "scenario_id": "F07",
+      "arithmetic": {
+        "error": "UnicodeDecodeError"
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "INVALID_UTF8",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "Invalid UTF-8 bytes must be rejected."
+    },
+    {
+      "scenario_id": "F08",
+      "arithmetic": {
+        "computed_minor": 1565000,
+        "declared_minor": 1565000,
+        "bank_minor": null,
+        "declared_difference_minor": 0,
+        "difference_minor": null,
+        "linked_event_count": 4,
+        "eligible_bank_count": 0
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "CONSISTENT",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "Zero bank rows; computed 1565000; no observed amount."
+    },
+    {
+      "scenario_id": "F09",
+      "arithmetic": {
+        "computed_minor": 1565000,
+        "declared_minor": 1565000,
+        "bank_minor": null,
+        "declared_difference_minor": 0,
+        "difference_minor": null,
+        "linked_event_count": 4,
+        "eligible_bank_count": 0
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "CONSISTENT",
+        "BANK": "DECLARED_INCOMPLETE",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "File-level sum only; operation recipe omits events import, so runtime computed amount must be assessed separately."
+    },
+    {
+      "scenario_id": "F10",
+      "arithmetic": {
+        "computed_minor": 1565000,
+        "declared_minor": 1565000,
+        "bank_minor": 1565000,
+        "declared_difference_minor": 0,
+        "difference_minor": 0,
+        "linked_event_count": 4,
+        "eligible_bank_count": 1
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "ID_SET_MISMATCH",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "Equal totals do not establish coverage: EV-OMITTED expected but absent."
+    },
+    {
+      "scenario_id": "F11",
+      "arithmetic": {
+        "computed_minor": 1565000,
+        "declared_minor": 1565000,
+        "bank_minor": null,
+        "declared_difference_minor": 0,
+        "difference_minor": null,
+        "linked_event_count": 4,
+        "eligible_bank_count": 2
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "CONSISTENT",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "Two distinct same-reference eligible bank credits; no unique observed amount."
+    },
+    {
+      "scenario_id": "F12",
+      "arithmetic": {
+        "computed_minor": 1565000,
+        "declared_minor": 1565000,
+        "bank_minor": null,
+        "declared_difference_minor": 0,
+        "difference_minor": null,
+        "linked_event_count": 4,
+        "eligible_bank_count": 0
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "CONSISTENT",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "Reference PO-1002 differs from payout PO-1001."
+    },
+    {
+      "scenario_id": "F13",
+      "arithmetic": {
+        "error": "ValueError"
+      },
+      "coverage": {
+        "PAYOUTS": "PAYLOAD_MISMATCH",
+        "EVENTS": "CONSISTENT",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "USD payout unsupported; coverage points to INR payload."
+    },
+    {
+      "scenario_id": "F14",
+      "arithmetic": {
+        "computed_minor": 1565000,
+        "declared_minor": 1565000,
+        "bank_minor": null,
+        "declared_difference_minor": 0,
+        "difference_minor": null,
+        "linked_event_count": 4,
+        "eligible_bank_count": 0
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "CONSISTENT",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "Nov 30 is outside Nov 21–28 eligible date window."
+    },
+    {
+      "scenario_id": "F15",
+      "arithmetic": {
+        "computed_minor": 1565000,
+        "declared_minor": 1565000,
+        "bank_minor": 1565000,
+        "declared_difference_minor": 0,
+        "difference_minor": 0,
+        "linked_event_count": 4,
+        "eligible_bank_count": 1
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "CONSISTENT",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "One unique related credit and separate unrelated credit; classification not asserted here."
+    },
+    {
+      "scenario_id": "F16",
+      "arithmetic": {
+        "computed_minor": 1570000,
+        "declared_minor": 1565000,
+        "bank_minor": 1565000,
+        "declared_difference_minor": -5000,
+        "difference_minor": -5000,
+        "linked_event_count": 3,
+        "eligible_bank_count": 1
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "CONSISTENT",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "Unassigned EV-4 booked after 09:00 cutoff, excluded."
+    },
+    {
+      "scenario_id": "F17",
+      "arithmetic": {
+        "computed_minor": 1570000,
+        "declared_minor": 1565000,
+        "bank_minor": 1565000,
+        "declared_difference_minor": -5000,
+        "difference_minor": -5000,
+        "linked_event_count": 3,
+        "eligible_bank_count": 1
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "CONSISTENT",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "Unassigned reserve excluded; NOTE cannot authorize."
+    },
+    {
+      "scenario_id": "F18",
+      "arithmetic": {
+        "computed_minor": 1570000,
+        "declared_minor": 1565000,
+        "bank_minor": 1565000,
+        "declared_difference_minor": -5000,
+        "difference_minor": -5000,
+        "linked_event_count": 3,
+        "eligible_bank_count": 1
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "CONSISTENT",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "Both unassigned reserves excluded; two candidate authority maps require separate verification."
+    },
+    {
+      "scenario_id": "H01",
+      "arithmetic": {
+        "computed_minor": 1565000,
+        "declared_minor": 1565000,
+        "bank_minor": 1565000,
+        "declared_difference_minor": 0,
+        "difference_minor": 0,
+        "linked_event_count": 1,
+        "eligible_bank_count": 1
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "CONSISTENT",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "Explicit finalized linked event amounts sum to expected total; compare unique eligible bank credit; verify exact source ID sets and canonical payload digests."
+    },
+    {
+      "scenario_id": "H02",
+      "arithmetic": {
+        "computed_minor": 1565000,
+        "declared_minor": 1565000,
+        "bank_minor": 1565000,
+        "declared_difference_minor": 0,
+        "difference_minor": 0,
+        "linked_event_count": 3,
+        "eligible_bank_count": 1
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "CONSISTENT",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "Explicit finalized linked event amounts sum to expected total; compare unique eligible bank credit; verify exact source ID sets and canonical payload digests."
+    },
+    {
+      "scenario_id": "H03",
+      "arithmetic": {
+        "computed_minor": 1565000,
+        "declared_minor": 1565000,
+        "bank_minor": 1565000,
+        "declared_difference_minor": 0,
+        "difference_minor": 0,
+        "linked_event_count": 4,
+        "eligible_bank_count": 1
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "CONSISTENT",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "Explicit finalized linked event amounts sum to expected total; compare unique eligible bank credit; verify exact source ID sets and canonical payload digests."
+    },
+    {
+      "scenario_id": "H04",
+      "arithmetic": {
+        "computed_minor": 1565000,
+        "declared_minor": 1565000,
+        "bank_minor": 1565000,
+        "declared_difference_minor": 0,
+        "difference_minor": 0,
+        "linked_event_count": 4,
+        "eligible_bank_count": 1
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "CONSISTENT",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "Initial snapshot only; actual import permutations deferred."
+    },
+    {
+      "scenario_id": "H05",
+      "arithmetic": {
+        "computed_minor": 1565000,
+        "declared_minor": 1565000,
+        "bank_minor": 1565000,
+        "declared_difference_minor": 0,
+        "difference_minor": 0,
+        "linked_event_count": 4,
+        "eligible_bank_count": 1
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "CONSISTENT",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "Nov 28 is inclusive +5 boundary."
+    },
+    {
+      "scenario_id": "H06",
+      "arithmetic": {
+        "computed_minor": 1565000,
+        "declared_minor": 1565000,
+        "bank_minor": 1565000,
+        "declared_difference_minor": 0,
+        "difference_minor": 0,
+        "linked_event_count": 4,
+        "eligible_bank_count": 1
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "CONSISTENT",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "Explicit finalized linked event amounts sum to expected total; compare unique eligible bank credit; verify exact source ID sets and canonical payload digests."
+    },
+    {
+      "scenario_id": "H07",
+      "arithmetic": {
+        "computed_minor": 1565000,
+        "declared_minor": 1565000,
+        "bank_minor": null,
+        "declared_difference_minor": 0,
+        "difference_minor": null,
+        "linked_event_count": 4,
+        "eligible_bank_count": 0
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "CONSISTENT",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "Zero bank rows before due; observed amount absent."
+    },
+    {
+      "scenario_id": "H08",
+      "arithmetic": {
+        "computed_minor": 1565000,
+        "declared_minor": 1565000,
+        "bank_minor": 1565000,
+        "declared_difference_minor": 0,
+        "difference_minor": 0,
+        "linked_event_count": 4,
+        "eligible_bank_count": 1
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "CONSISTENT",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "Initial snapshot only; actual idempotence deferred."
+    },
+    {
+      "scenario_id": "H09",
+      "arithmetic": {
+        "computed_minor": 1565000,
+        "declared_minor": 1565000,
+        "bank_minor": 1565000,
+        "declared_difference_minor": 0,
+        "difference_minor": 0,
+        "linked_event_count": 3,
+        "eligible_bank_count": 1
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "CONSISTENT",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "Explicit finalized linked event amounts sum to expected total; compare unique eligible bank credit; verify exact source ID sets and canonical payload digests."
+    },
+    {
+      "scenario_id": "H10",
+      "arithmetic": {
+        "computed_minor": 1565000,
+        "declared_minor": 1565000,
+        "bank_minor": null,
+        "declared_difference_minor": 0,
+        "difference_minor": null,
+        "linked_event_count": 4,
+        "eligible_bank_count": 0
+      },
+      "coverage": {
+        "PAYOUTS": "CONSISTENT",
+        "EVENTS": "CONSISTENT",
+        "BANK": "CONSISTENT",
+        "EVIDENCE": "CONSISTENT"
+      },
+      "rationale": "Initial zero-bank snapshot only; actual late data transition deferred."
+    }
+  ]
+}
