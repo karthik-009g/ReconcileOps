@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "methodology": "v2.2-A1 ADR-005",
+  "status": "FROZEN_PRE_ENGINE_REFERENCE",
+  "reference_commit": "75bed5e49cff2c387feaa432596a71ad133d75dc",
+  "ci_run": 46029685417,
+  "git_blobs": {
+    "datasets/manifests/labels-v1.json": "0e36436a0950c6b5c1de5db8e98982b6b4a69b3f",
+    "datasets/manifests/heldout-reference-v1.json": "10f54dcfdde26380ee711d34cf1b7273835e6bd8",
+    "datasets/manifests/dev-operation-reference-v1.json": "d9adf41a8f9194d136f6636784db776a9222e7d1",
+    "datasets/manifests/isolated-reference-v1.json": "ef685eef01f2ce51535b15c3880aaa5688806df3",
+    "evaluation/reference/classification.py": "ba86580214e300b49ac74d0e633f0498a29af5a5",
+    "evaluation/reference/investigation.py": "62fbaafd20a2fc36956c6ff9cd4af58febe7d02a",
+    "evaluation/reference/snapshot_arithmetic.py": "2a462bc80d39bd3d355f1b7add6e87867e9f3c4a",
+    "evaluation/reference/source_coverage.py": "343adfde2c9e70a431ece57cf2cd46d7b86c828b"
+  },
+  "unique_raw_fixture_files": 305,
+  "scenario_count": 58,
+  "dev_required": 41,
+  "pilot_and_worked": 5,
+  "heldout": 12,
+  "heldout_families": 3,
+  "heldout_difficult_multisource": 12,
+  "heldout_abstentions": 6,
+  "authorship": "AI-assisted synthetic labels; separately implemented reference; not blinded or independently human-authored",
+  "human_review": "PENDING_FINAL_RELEASE",
+  "runtime_execution": "NOT_RUN",
+  "note": "The immutable labels-v1.json blob retains PRE_ENGINE_FREEZE_CANDIDATE as its historical authoring status; this separate freeze record accepts it without modifying tested bytes."
+}

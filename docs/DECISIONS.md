@@ -31,3 +31,6 @@ Owner requested preserving the existing Python 3.11 environment used for LegacyL
 
 ## ADR-005 — revised oracle methodology
 Owner approved option 2; see `docs/adr/ADR-005-oracle-methodology.md`. This supersedes only mandatory pre-engine human authorship and review timing. Pre-engine reference-checked freeze remains a hard gate. Deferred independent human review remains required at final release.
+
+## ADR-006 — stable-ID changed-status conflict precedence
+F05 requires SOURCE_ID_CONFLICT for changed same-ID value/status. For syntactically parseable existing stable event IDs, compare canonical incoming payload to existing immutable source identity before rejecting unsupported semantic status; differing payload returns conflict and inserts no normalized rows. New nonfinal IDs fail strict validation. All normalized inserts still require full semantic validation, so no nonfinal or changed fact can publish. This resolves ordering ambiguity; not a waiver. Tested later in actual PostgreSQL import acceptance.
