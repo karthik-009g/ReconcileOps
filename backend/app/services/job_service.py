@@ -14,7 +14,13 @@ from app.domain.canonical import canonical_digest, canonical_value
 from app.domain.reconciler import RulesConfig
 from app.domain.simulation import simulate_link
 from app.domain.workflow import transition
-from app.services.approval_service import ResolutionError, current_context, lock_identity, locked, publish_verified
+from app.services.approval_service import (
+    ResolutionError,
+    current_context,
+    lock_identity,
+    locked,
+    publish_verified,
+)
 from app.services.revision_service import load_snapshot
 from app.services.workflow_state import POLICY, audit
 
@@ -81,15 +87,18 @@ def terminate(conn,job,case,status,code,stamp,finding=None):
     audit(conn,mid,None,"INVESTIGATION",job["id"],status,stamp,payload={"code":code})
 
 
-def claim_next(engine):
+def claim_next(engine,merchant_id=None):
     # Candidate read is nonlocking. Lock merchant first, then case and job
     # in consistent order; competing workers skip locked merchant/job rows.
     with engine.begin() as conn:
         stamp=clock(conn)
-        candidates=conn.execute(select(m.investigations.c.id,m.investigations.c.merchant_id,m.investigations.c.case_id)
+        query=(select(m.investigations.c.id,m.investigations.c.merchant_id,m.investigations.c.case_id)
             .where((m.investigations.c.status=="QUEUED") |
                 ((m.investigations.c.status=="RUNNING") & (m.investigations.c.lease_until<=stamp)))
-            .order_by(m.investigations.c.requested_at,m.investigations.c.id).limit(64)).all()
+            .order_by(m.investigations.c.requested_at,m.investigations.c.id).limit(64))
+        if merchant_id is not None:
+            query=query.where(m.investigations.c.merchant_id==merchant_id)
+        candidates=conn.execute(query).all()
         for jid,mid,cid in candidates:
             merchant=conn.execute(select(m.merchants).where(m.merchants.c.id==mid)
                 .with_for_update(skip_locked=True)).mappings().one_or_none()
@@ -211,8 +220,8 @@ def finish(engine,lease,candidate,manifest):
         return None
 
 
-def execute_one(engine):
-    lease=claim_next(engine)
+def execute_one(engine,merchant_id=None):
+    lease=claim_next(engine,merchant_id)
     if lease is None:
         return False
     try:

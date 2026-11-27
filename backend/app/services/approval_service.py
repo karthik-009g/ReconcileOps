@@ -7,7 +7,7 @@ import json
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.agent.candidates import Candidate
 from app.agent.evidence_verifier import verify_candidate
@@ -17,7 +17,12 @@ from app.db import models as m
 from app.domain.canonical import canonical_digest, canonical_value
 from app.domain.reconciler import RulesConfig, classify
 from app.domain.workflow import transition
-from app.services.reconcile_service import key_index, persist_observations, update_allocations, update_cases
+from app.services.reconcile_service import (
+    key_index,
+    persist_observations,
+    update_allocations,
+    update_cases,
+)
 from app.services.revision_service import load_snapshot, publish_revision
 from app.services.workflow_state import POLICY, audit, invalidate_revision
 
@@ -83,10 +88,11 @@ def publish_verified(conn,merchant,case,job,candidate,manifest):
             or job["policy_version"]!=POLICY or job["rules_digest"]!=run["rules_digest"]
             or manifest.scenario_or_job_id!=str(job["id"]) or manifest.attempt!=job["attempt_no"]
             or manifest.arm!=job["mode"] or job["lease_until"] is None
-            or min(job["lease_until"],job["deadline_at"])<=now()):
+            or min(job["lease_until"],job["deadline_at"])<=conn.execute(select(func.clock_timestamp())).scalar_one()):
         raise ResolutionError("STALE_CONTEXT")
     initiator=locked(conn,m.users,mid,job["initiator_id"])
-    if not initiator["active"] or initiator["role"]!="ANALYST":
+    if (not initiator["active"] or initiator["role"]!="ANALYST"
+            or initiator["auth_version"]!=job["limit_json"].get("auth_version",initiator["auth_version"])):
         raise ResolutionError("FORBIDDEN")
     snapshot=load_snapshot(conn,mid,run["revision_id"])
     scope=build_scope(snapshot,case["entity_type"]+":"+case["stable_entity_key"],run["as_of"])
@@ -178,7 +184,7 @@ def decision_result(row):
             "approved_digest":row["approved_digest"]}
 
 
-def decide(engine,user,pid,digest,key,operation,reason):
+def _decide(engine,user,pid,digest,key,operation,reason):
     validate_key(key)
     if operation not in {"APPROVE","REJECT"} or not isinstance(reason,str) or not 1<=len(reason.strip())<=1024 or len(reason)>1024:
         raise ResolutionError("INVALID_DECISION")
@@ -213,7 +219,7 @@ def decide(engine,user,pid,digest,key,operation,reason):
         return decision_result(row)
 
 
-def apply(engine,user,pid,digest,key):
+def _apply(engine,user,pid,digest,key):
     validate_key(key)
     request=request_hash(user,"APPLY",pid,digest)
     with engine.begin() as conn:
@@ -286,3 +292,35 @@ def apply(engine,user,pid,digest,key):
         conn.execute(m.resolution_proposals.update().where(m.resolution_proposals.c.id==pid).values(state="APPLIED"))
         audit(conn,mid,user.user_id,"PROPOSAL",pid,"APPLIED",now(),after=digest,payload=response)
         return response
+
+
+
+def failed_attempt(engine,user,pid,operation,code):
+    """Record safe failed attempts separately, after rollback, never as success."""
+    try:
+        with engine.begin() as conn:
+            merchant=lock_identity(conn,user,"REVIEWER")
+            row=conn.execute(select(m.resolution_proposals.c.id).where(m.resolution_proposals.c.id==pid,
+                m.resolution_proposals.c.merchant_id==merchant["id"])).scalar_one_or_none()
+            if row is not None:
+                audit(conn,merchant["id"],user.user_id,"PROPOSAL",pid,"RESOLUTION_REFUSED",now(),
+                      payload={"operation":operation,"code":code})
+    except Exception:
+        # An unavailable audit DB cannot turn a rolled-back operation into a success.
+        return
+
+
+def decide(engine,user,pid,digest,key,operation,reason):
+    try:
+        return _decide(engine,user,pid,digest,key,operation,reason)
+    except Exception as exc:
+        failed_attempt(engine,user,pid,operation,exc.code if isinstance(exc,ResolutionError) else "TRANSACTION_FAILED")
+        raise
+
+
+def apply(engine,user,pid,digest,key):
+    try:
+        return _apply(engine,user,pid,digest,key)
+    except Exception as exc:
+        failed_attempt(engine,user,pid,"APPLY",exc.code if isinstance(exc,ResolutionError) else "TRANSACTION_FAILED")
+        raise
