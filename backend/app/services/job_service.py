@@ -233,7 +233,8 @@ def execute_one(engine,merchant_id=None):
         try:
             with engine.begin() as conn:
                 _,case,job,stamp=fenced(conn,lease)
-                code=exc.code if isinstance(exc,ResolutionError) else "OFFLINE_EXECUTION_FAILED"
+                code=(exc.code if isinstance(exc,ResolutionError) else
+                      "TOOL_TIMEOUT" if isinstance(exc,TimeoutError) else "OFFLINE_EXECUTION_FAILED")
                 terminate(conn,job,case,"FAILED",code,stamp)
         except ResolutionError:
             # Delayed/stale attempt may not write any further rows.

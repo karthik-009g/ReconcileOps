@@ -43,6 +43,8 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - name: Scan tracked files and browser build for credential signatures
+        run: python ../scripts/scan_secrets.py --build .next/static
       - run: npm audit --audit-level=high
       - name: Verify running Next proxy controls and page render
         env:

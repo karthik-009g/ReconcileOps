@@ -209,3 +209,27 @@ finally:
             m.resolution_proposals.c.investigation_id==jid)).scalar_one()==1
         assert conn.execute(select(func.count()).select_from(m.applied_actions).where(
             m.applied_actions.c.merchant_id==mid)).scalar_one()==0
+
+
+
+def test_fixture_timeout_no_synthetic_success(engine,monkeypatch):
+    mid,_,analyst,_,cid=world(engine)
+    jid=jobs.enqueue(engine,analyst,cid,"FIXTURE")
+
+    def timeout(*args,**kwargs):
+        raise TimeoutError("synthetic fixture timeout")
+
+    # Explicit offline fault injection. This is not a live provider call.
+    monkeypatch.setattr(Registry,"_execute",timeout)
+    assert jobs.execute_one(engine,mid)
+    job=row(engine,jid)
+    assert job["status"]=="FAILED" and job["error_json"]["code"]=="TOOL_TIMEOUT"
+    assert job["counters_json"]["tools"]==1 and job["counters_json"]["models"]==0
+    with engine.connect() as conn:
+        for table in (m.resolution_proposals,m.applied_actions):
+            assert conn.execute(select(func.count()).select_from(table).where(
+                table.c.merchant_id==mid)).scalar_one()==0
+        assert conn.execute(select(func.count()).select_from(m.event_payout_links).where(
+            m.event_payout_links.c.merchant_id==mid)).scalar_one()==3
+        assert conn.execute(select(m.exception_cases.c.workflow_state).where(
+            m.exception_cases.c.id==cid)).scalar_one()=="OPEN"
