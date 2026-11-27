@@ -28,6 +28,7 @@ from app.services.revision_service import TABLES, active_coverage, publish_revis
 class ActorContext:
     user_id: UUID
     auth_version: int
+    merchant_id: UUID | None = None
 
 
 @dataclass(frozen=True)
@@ -49,7 +50,7 @@ class ImportRejected(ValueError):
 
 def lock_actor(conn, actor):
     identity=conn.execute(select(m.users.c.merchant_id).where(m.users.c.id==actor.user_id)).scalar_one_or_none()
-    if identity is None:
+    if identity is None or (actor.merchant_id is not None and actor.merchant_id!=identity):
         raise ImportRejected("FORBIDDEN")
     merchant=conn.execute(select(m.merchants).where(m.merchants.c.id==identity).with_for_update()).mappings().one()
     current=conn.execute(select(m.users).where(m.users.c.id==actor.user_id).with_for_update()).mappings().one_or_none()

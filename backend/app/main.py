@@ -9,6 +9,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.v1.auth import router as auth_router
+from app.api.v1.financial import router as financial_router
 from app.core.config import Settings
 from app.core.errors import install_errors
 from app.core.security import PASSWORD
@@ -32,6 +33,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application = FastAPI(title="ReconcileOps", version="0.1.0", lifespan=lifespan)
     install_errors(application)
     application.include_router(auth_router,prefix="/api/v1")
+    application.include_router(financial_router,prefix="/api/v1")
 
     @application.get("/health/live")
     def live() -> dict[str, str]:
