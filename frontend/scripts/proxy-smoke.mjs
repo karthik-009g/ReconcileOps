@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+const base="http://127.0.0.1:3000";
+const path="/api/proxy/auth/login";
+const request=(headers,body={email:"demo@test.invalid",password:"test-only"})=>fetch(base+path,{method:"POST",headers:{"Content-Type":"application/json",...headers},body:JSON.stringify(body)});
+const csrf=await fetch(base+"/api/csrf");
+assert.equal(csrf.status,200);
+const {csrf:token}=await csrf.json();
+assert.equal((await request({"x-csrf-token":token})).status,403);
+assert.equal((await request({origin:base})).status,403);
+assert.equal((await request({origin:"https://untrusted.invalid","x-csrf-token":token})).status,403);
+assert.equal((await request({origin:base,"x-csrf-token":token+"x"})).status,403);
+assert.equal((await request({origin:base,"x-csrf-token":token,cookie:"reconcile_session=other"})).status,403);
+assert.equal((await request({origin:base,"x-csrf-token":token})).status,503);
+assert.equal((await fetch(base+"/api/proxy/cases")).status,401);
+assert.equal((await fetch(base+"/api/proxy/export")).status,404);
+console.log("Actual Next HTTP: page render, origin, CSRF, session binding, unauthenticated and allowlist refusals PASS");

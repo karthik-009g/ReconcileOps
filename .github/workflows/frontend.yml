@@ -10,6 +10,8 @@ jobs:
   frontend:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
     defaults:
       run:
         working-directory: frontend
@@ -23,10 +25,8 @@ jobs:
       - name: Resolve initial lock or install exact lock
         run: |
           if ! test -f package-lock.json; then
-            # Bootstrap the most recent patched releases on the intended majors.
-            # Exact generated package.json and lock are review artifacts, not an automatic push.
-            npm install --package-lock-only --ignore-scripts --save-exact next@16 react@19 react-dom@19
-            npm install --package-lock-only --ignore-scripts --save-dev --save-exact eslint-config-next@16 eslint@9
+            # All direct dependencies pinned to observed patched releases.
+            npm install --package-lock-only --ignore-scripts
           fi
           npm ci
       - uses: actions/upload-artifact@v4
@@ -49,3 +49,15 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm audit --audit-level=high
+      - name: Verify running Next proxy controls and page render
+        env:
+          CSRF_SECRET: ci-synthetic-session-secret-not-for-deployment-0001
+          FRONTEND_ORIGIN: http://127.0.0.1:3000
+          BACKEND_INTERNAL_URL: http://127.0.0.1:1
+        run: |
+          npm start > /tmp/next-smoke.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/login >/tmp/login.html && break; sleep 1; done
+          grep -q 'ReconcileOps' /tmp/login.html
+          node scripts/proxy-smoke.mjs
