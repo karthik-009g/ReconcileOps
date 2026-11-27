@@ -1,0 +1,2 @@
+bank_entry_id,merchant_id,bank_reference,currency,signed_amount_minor,value_date,description
+BK-H10,M-001,PO-H10,INR,432000,2026-11-23,SETTLEMENT ROLL-10

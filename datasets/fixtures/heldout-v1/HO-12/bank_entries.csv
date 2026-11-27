@@ -1,0 +1,3 @@
+bank_entry_id,merchant_id,bank_reference,currency,signed_amount_minor,value_date,description
+BK-H12,M-001,PO-H12,INR,875000,2026-11-23,SETTLEMENT ROLL-12
+BK-H12-2,M-001,PO-H12,INR,875000,2026-11-23,Second distinct credit

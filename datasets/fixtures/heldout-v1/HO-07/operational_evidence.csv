@@ -1,0 +1,6 @@
+record_id,merchant_id,kind,lookup_key,event_ref,payout_ref,observed_at,source_reference,text
+NOTE-H07-1,M-001,NOTE,DOCKET-07,,,2026-11-23T10:00:00+05:30,OPS-07-1,Dispute docket groups cases by bundle BUNDLE-07.
+NOTE-H07-2,M-001,NOTE,BUNDLE-07,,,2026-11-23T10:00:00+05:30,OPS-07-2,Bundle has refund decision CLAIM-07 and an unrelated closed case.
+NOTE-H07-3,M-001,NOTE,CLOSED-07,,,2026-11-23T10:00:00+05:30,OPS-07-3,Closed refund case belongs to a different incident.
+NOTE-H07-4,M-001,NOTE,INDEX-07,,,2026-11-23T10:00:00+05:30,OPS-07-4,Check the original decision rather than the analyst summary.
+AUTH-H07,M-001,PROVIDER_MAP,CLAIM-07,ADJ-H07,PO-H07,2026-11-25T10:00:00+05:30,REPORT-07-AUTH-H07,Synthetic provider attribution

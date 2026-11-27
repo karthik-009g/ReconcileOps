@@ -1,0 +1,7 @@
+record_id,merchant_id,kind,lookup_key,event_ref,payout_ref,observed_at,source_reference,text
+NOTE-H09-1,M-001,NOTE,ROLL-09,,,2026-11-23T10:00:00+05:30,OPS-09-1,Reserve roll-forward has opening balance and release certificate CERT-09.
+NOTE-H09-2,M-001,NOTE,CERT-09,,,2026-11-23T10:00:00+05:30,OPS-09-2,Certificate index identifies positive release RELEASE-09.
+NOTE-H09-3,M-001,NOTE,HOLD-09,,,2026-11-23T10:00:00+05:30,OPS-09-3,Retention balance is not a release attribution.
+NOTE-H09-4,M-001,NOTE,APPROVAL-09,,,2026-11-23T10:00:00+05:30,OPS-09-4,Internal approval note is not provider authority.
+NOTE-H09-5,M-001,NOTE,ARCHIVE-09,,,2026-11-23T10:00:00+05:30,OPS-09-5,"Reconcile to current register, not prior period."
+AUTH-H09,M-001,PROVIDER_MAP,RELEASE-09,ADJ-H09,PO-H09,2026-11-23T10:00:00+05:30,REPORT-09-AUTH-H09,Synthetic provider attribution

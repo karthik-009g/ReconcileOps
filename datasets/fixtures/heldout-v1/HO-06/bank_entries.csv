@@ -1,0 +1,2 @@
+bank_entry_id,merchant_id,bank_reference,currency,signed_amount_minor,value_date,description
+BK-H06,M-001,PO-H06,INR,767000,2026-11-23,SETTLEMENT DOCKET-06
