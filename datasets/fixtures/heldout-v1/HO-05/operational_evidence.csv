@@ -1,0 +1,6 @@
+record_id,merchant_id,kind,lookup_key,event_ref,payout_ref,observed_at,source_reference,text
+NOTE-H05-1,M-001,NOTE,DOCKET-05,,,2026-11-23T10:00:00+05:30,OPS-05-1,Dispute docket groups cases by bundle BUNDLE-05.
+NOTE-H05-2,M-001,NOTE,BUNDLE-05,,,2026-11-23T10:00:00+05:30,OPS-05-2,Bundle has refund decision CLAIM-05 and an unrelated closed case.
+NOTE-H05-3,M-001,NOTE,CLOSED-05,,,2026-11-23T10:00:00+05:30,OPS-05-3,Closed refund case belongs to a different incident.
+NOTE-H05-4,M-001,NOTE,INDEX-05,,,2026-11-23T10:00:00+05:30,OPS-05-4,Check the original decision rather than the analyst summary.
+AUTH-H05,M-001,PROVIDER_MAP,CLAIM-05,ADJ-H05,PO-H05,2026-11-23T10:00:00+05:30,REPORT-05-AUTH-H05,Synthetic provider attribution

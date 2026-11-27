@@ -1,0 +1,5 @@
+record_id,merchant_id,kind,lookup_key,event_ref,payout_ref,observed_at,source_reference,text
+NOTE-H01-1,M-001,NOTE,PAGE-01,,,2026-11-23T10:00:00+05:30,OPS-01-1,Fee journal page index gives folio FOLIO-01.
+NOTE-H01-2,M-001,NOTE,FOLIO-01,,,2026-11-23T10:00:00+05:30,OPS-01-2,Folio lists correction row FEE-ROW-01; inspect original acquirer register.
+NOTE-H01-3,M-001,NOTE,ARCHIVE-01,,,2026-11-23T10:00:00+05:30,OPS-01-3,Old journal has a similarly sized fee but is not an attribution.
+AUTH-H01,M-001,PROVIDER_MAP,FEE-ROW-01,ADJ-H01,PO-H01,2026-11-23T10:00:00+05:30,REPORT-01-AUTH-H01,Synthetic provider attribution

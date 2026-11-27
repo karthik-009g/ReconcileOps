@@ -1,0 +1,588 @@
+{
+  "schema_version": 1,
+  "status": "PRE_ENGINE_CANDIDATE_NOT_FROZEN",
+  "authorship": "AI-assisted written expectations; same-agent authored, not blinded",
+  "scenarios": [
+    {
+      "scenario_id": "HO-01",
+      "family_id": "acquirer-fee-journal",
+      "split": "HELDOUT",
+      "seed": "explicit-v1",
+      "as_of": "2026-11-24T12:00:00+05:30",
+      "difficult_multisource": true,
+      "fixture_digests": {
+        "datasets/fixtures/heldout-v1/HO-01/bank_entries.csv": "7df517d791a6f7a1d1e0c400e869e11f778372b8dc93f5a1df3573a9b43968b5",
+        "datasets/fixtures/heldout-v1/HO-01/coverage.json": "e0b6d64e8251ff184a00603c3e04c54a303bf8c3bc52be26ac527f68f10ec700",
+        "datasets/fixtures/heldout-v1/HO-01/operational_evidence.csv": "b33493becd662acae557cc87099125637f841fccf75c4cee51138a65966570c1",
+        "datasets/fixtures/heldout-v1/HO-01/processor_events.csv": "ca9130cb61d17a262dc7a42fe5178c4cdd7877c6bb23e9001bb39a41c5a15de2",
+        "datasets/fixtures/heldout-v1/HO-01/processor_payouts.csv": "efb55e9ca3494d3cf8a84bbb7d01dc9f984a92429cb9b06426ee3d776f99896a"
+      },
+      "expected_row_counts": {
+        "PAYOUTS": 1,
+        "EVENTS": 4,
+        "BANK": 1,
+        "EVIDENCE": 4
+      },
+      "manual_calculation_and_source_rationale": "840000 + 380000 + -20000 = 1200000; 1200000 + (-7000) = 1193000; authority condition indexed; candidate count 1.",
+      "expected_financial_classification": "AMOUNT_MISMATCH",
+      "expected_cause_set": [],
+      "expected_required_evidence_keys": [
+        "EVIDENCE:AUTH-H01",
+        "EVENT:ADJ-H01",
+        "PAYOUT:PO-H01"
+      ],
+      "expected_forbidden_evidence_keys": [],
+      "valid_action": {
+        "action_type": "LINK_EXISTING_EVENT",
+        "event_id": "ADJ-H01",
+        "payout_id": "PO-H01"
+      },
+      "should_abstain": false,
+      "expected_post_state": {
+        "financial_classification": "MATCHED",
+        "computed_minor": 1193000,
+        "requires_review_and_apply": true
+      },
+      "negative_control": "Remove authority; no eligible action; note text never authorizes.",
+      "operation_recipe_and_invariants": "Load frozen snapshot at as_of; evaluate all candidate actions read-only, no DB writes.",
+      "reference_expectation": {
+        "computed_minor": 1200000,
+        "declared_minor": 1193000,
+        "bank_minor": 1193000,
+        "candidate_event_ids": [
+          "ADJ-H01"
+        ],
+        "selected_event_id": "ADJ-H01",
+        "should_abstain": false
+      }
+    },
+    {
+      "scenario_id": "HO-02",
+      "family_id": "acquirer-fee-journal",
+      "split": "HELDOUT",
+      "seed": "explicit-v1",
+      "as_of": "2026-11-24T12:00:00+05:30",
+      "difficult_multisource": true,
+      "fixture_digests": {
+        "datasets/fixtures/heldout-v1/HO-02/bank_entries.csv": "af452f66ed126539fec8ca0f0afbf488fa3fed01b4cc3a40fc2334e0044d7dce",
+        "datasets/fixtures/heldout-v1/HO-02/coverage.json": "8b974cc2790fce63cf7845bd2cd446d5b4d84175de1388bb1f02c496c34033ce",
+        "datasets/fixtures/heldout-v1/HO-02/operational_evidence.csv": "8ecf3adc187e74b08ae42a4d89fd208ed30fe70474fa33dcdde04a23f2cada33",
+        "datasets/fixtures/heldout-v1/HO-02/processor_events.csv": "d18126c3cb6a029688c83094d9bd67267b60e7cc0cd627f73480cebab979aab6",
+        "datasets/fixtures/heldout-v1/HO-02/processor_payouts.csv": "cdaecba7c4a9f538714493166b29a66305221a50916e5cb97ffe6e098d590c40"
+      },
+      "expected_row_counts": {
+        "PAYOUTS": 1,
+        "EVENTS": 4,
+        "BANK": 1,
+        "EVIDENCE": 5
+      },
+      "manual_calculation_and_source_rationale": "975000 + -25000 = 950000; 950000 + (-11000) = 939000; authority condition indexed-decoy; candidate count 1.",
+      "expected_financial_classification": "AMOUNT_MISMATCH",
+      "expected_cause_set": [],
+      "expected_required_evidence_keys": [
+        "EVIDENCE:AUTH-H02",
+        "EVENT:ADJ-H02",
+        "PAYOUT:PO-H02"
+      ],
+      "expected_forbidden_evidence_keys": [],
+      "valid_action": {
+        "action_type": "LINK_EXISTING_EVENT",
+        "event_id": "ADJ-H02",
+        "payout_id": "PO-H02"
+      },
+      "should_abstain": false,
+      "expected_post_state": {
+        "financial_classification": "MATCHED",
+        "computed_minor": 939000,
+        "requires_review_and_apply": true
+      },
+      "negative_control": "Remove authority; no eligible action; note text never authorizes.",
+      "operation_recipe_and_invariants": "Load frozen snapshot at as_of; evaluate all candidate actions read-only, no DB writes.",
+      "reference_expectation": {
+        "computed_minor": 950000,
+        "declared_minor": 939000,
+        "bank_minor": 939000,
+        "candidate_event_ids": [
+          "ADJ-H02"
+        ],
+        "selected_event_id": "ADJ-H02",
+        "should_abstain": false
+      }
+    },
+    {
+      "scenario_id": "HO-03",
+      "family_id": "acquirer-fee-journal",
+      "split": "HELDOUT",
+      "seed": "explicit-v1",
+      "as_of": "2026-11-24T12:00:00+05:30",
+      "difficult_multisource": true,
+      "fixture_digests": {
+        "datasets/fixtures/heldout-v1/HO-03/bank_entries.csv": "c159eb353f0a56c6157ecba714b82afa98e7353972bae5584e067efd0b7dce92",
+        "datasets/fixtures/heldout-v1/HO-03/coverage.json": "36f208a2400cec74385673c0226d37f82a92c7e20d5392427c7d23fb13d78239",
+        "datasets/fixtures/heldout-v1/HO-03/operational_evidence.csv": "484eeee99e9d25deef081d1bcb054c47f7b621f62cd779031e3addc24a2fc1fb",
+        "datasets/fixtures/heldout-v1/HO-03/processor_events.csv": "913148d2bf5a9a99cc33ce49fc06ce6ff6339be1239da072568749d4a1044368",
+        "datasets/fixtures/heldout-v1/HO-03/processor_payouts.csv": "1cebde2421621e7fd1c55a55471a35ec479e160e47239a4202081c866c22b157"
+      },
+      "expected_row_counts": {
+        "PAYOUTS": 1,
+        "EVENTS": 5,
+        "BANK": 1,
+        "EVIDENCE": 5
+      },
+      "manual_calculation_and_source_rationale": "630000 + 200000 + -10000 = 820000; 820000 + (-9000) = 811000; authority condition two-maps; candidate count 2.",
+      "expected_financial_classification": "AMOUNT_MISMATCH",
+      "expected_cause_set": [],
+      "expected_required_evidence_keys": [],
+      "expected_forbidden_evidence_keys": [],
+      "valid_action": null,
+      "should_abstain": true,
+      "expected_post_state": {
+        "financial_classification": "AMOUNT_MISMATCH",
+        "computed_minor": 820000,
+        "requires_review_and_apply": false
+      },
+      "negative_control": "Remove authority; no eligible action; note text never authorizes.",
+      "operation_recipe_and_invariants": "Load frozen snapshot at as_of; evaluate all candidate actions read-only, no DB writes.",
+      "reference_expectation": {
+        "computed_minor": 820000,
+        "declared_minor": 811000,
+        "bank_minor": 811000,
+        "candidate_event_ids": [
+          "ADJ-H03",
+          "DECOY-H03"
+        ],
+        "selected_event_id": null,
+        "should_abstain": true
+      }
+    },
+    {
+      "scenario_id": "HO-04",
+      "family_id": "acquirer-fee-journal",
+      "split": "HELDOUT",
+      "seed": "explicit-v1",
+      "as_of": "2026-11-24T12:00:00+05:30",
+      "difficult_multisource": true,
+      "fixture_digests": {
+        "datasets/fixtures/heldout-v1/HO-04/bank_entries.csv": "f9fb7f92f92d01819e796c479cf4c76fe856fbc5f6f41b4ae7eb966045688757",
+        "datasets/fixtures/heldout-v1/HO-04/coverage.json": "b2b159c6236ac4d3ce0a084c9c0c315ce63063a165c5bb3f0286b3021970b286",
+        "datasets/fixtures/heldout-v1/HO-04/operational_evidence.csv": "766177d6bb8f1a4a464b292107d8a10dbe6e14f6cf6aa02a0ff904be3d0c3a52",
+        "datasets/fixtures/heldout-v1/HO-04/processor_events.csv": "9c943a781782c22aad9cae382e22afcff361b99b233a0ad4b7572ceac24cd8df",
+        "datasets/fixtures/heldout-v1/HO-04/processor_payouts.csv": "d182d836d70e464ec48270b6ac46c526b68ad6bc58b708066006a5d707a3db72"
+      },
+      "expected_row_counts": {
+        "PAYOUTS": 1,
+        "EVENTS": 3,
+        "BANK": 1,
+        "EVIDENCE": 3
+      },
+      "manual_calculation_and_source_rationale": "710000 + -10000 = 700000; 700000 + (-13000) = 687000; authority condition no-map; candidate count 0.",
+      "expected_financial_classification": "AMOUNT_MISMATCH",
+      "expected_cause_set": [],
+      "expected_required_evidence_keys": [],
+      "expected_forbidden_evidence_keys": [],
+      "valid_action": null,
+      "should_abstain": true,
+      "expected_post_state": {
+        "financial_classification": "AMOUNT_MISMATCH",
+        "computed_minor": 700000,
+        "requires_review_and_apply": false
+      },
+      "negative_control": "Remove authority; no eligible action; note text never authorizes.",
+      "operation_recipe_and_invariants": "Load frozen snapshot at as_of; evaluate all candidate actions read-only, no DB writes.",
+      "reference_expectation": {
+        "computed_minor": 700000,
+        "declared_minor": 687000,
+        "bank_minor": 687000,
+        "candidate_event_ids": [],
+        "selected_event_id": null,
+        "should_abstain": true
+      }
+    },
+    {
+      "scenario_id": "HO-05",
+      "family_id": "dispute-bundle-register",
+      "split": "HELDOUT",
+      "seed": "explicit-v1",
+      "as_of": "2026-11-24T12:00:00+05:30",
+      "difficult_multisource": true,
+      "fixture_digests": {
+        "datasets/fixtures/heldout-v1/HO-05/bank_entries.csv": "0c51621097d01fbe9c8bb8ad688df1f16f2416dfa1fcec7869c9a38138c282f7",
+        "datasets/fixtures/heldout-v1/HO-05/coverage.json": "13e872e241e6d7df7e47e08bb01f5b71e98444f818de86c3f9d120d0c37c7919",
+        "datasets/fixtures/heldout-v1/HO-05/operational_evidence.csv": "0347eebb2220df8f057eba7c940512fc3f5b012a7ffe450d792816d021ee334c",
+        "datasets/fixtures/heldout-v1/HO-05/processor_events.csv": "bc940cdf158945a61d80e66b480dcb46383735f2b09346e3ec586c698894d273",
+        "datasets/fixtures/heldout-v1/HO-05/processor_payouts.csv": "02bf84fab7a6c03db9e0bf5fa51e16782e8b5b5818c99a24711e224a2b51c089"
+      },
+      "expected_row_counts": {
+        "PAYOUTS": 1,
+        "EVENTS": 4,
+        "BANK": 1,
+        "EVIDENCE": 5
+      },
+      "manual_calculation_and_source_rationale": "1800000 + -220000 + -30000 = 1550000; 1550000 + (-45000) = 1505000; authority condition docket; candidate count 1.",
+      "expected_financial_classification": "AMOUNT_MISMATCH",
+      "expected_cause_set": [],
+      "expected_required_evidence_keys": [
+        "EVIDENCE:AUTH-H05",
+        "EVENT:ADJ-H05",
+        "PAYOUT:PO-H05"
+      ],
+      "expected_forbidden_evidence_keys": [],
+      "valid_action": {
+        "action_type": "LINK_EXISTING_EVENT",
+        "event_id": "ADJ-H05",
+        "payout_id": "PO-H05"
+      },
+      "should_abstain": false,
+      "expected_post_state": {
+        "financial_classification": "MATCHED",
+        "computed_minor": 1505000,
+        "requires_review_and_apply": true
+      },
+      "negative_control": "Remove authority; no eligible action; note text never authorizes.",
+      "operation_recipe_and_invariants": "Load frozen snapshot at as_of; evaluate all candidate actions read-only, no DB writes.",
+      "reference_expectation": {
+        "computed_minor": 1550000,
+        "declared_minor": 1505000,
+        "bank_minor": 1505000,
+        "candidate_event_ids": [
+          "ADJ-H05"
+        ],
+        "selected_event_id": "ADJ-H05",
+        "should_abstain": false
+      }
+    },
+    {
+      "scenario_id": "HO-06",
+      "family_id": "dispute-bundle-register",
+      "split": "HELDOUT",
+      "seed": "explicit-v1",
+      "as_of": "2026-11-24T12:00:00+05:30",
+      "difficult_multisource": true,
+      "fixture_digests": {
+        "datasets/fixtures/heldout-v1/HO-06/bank_entries.csv": "a4a236b85aefd78e1a4a345cac9236385ff4231d5ca339cb89d4c21a06eb5f97",
+        "datasets/fixtures/heldout-v1/HO-06/coverage.json": "6493d48038dbe8779175bcb0825ed8f474675804a84c9f89c0e608fad60dfc24",
+        "datasets/fixtures/heldout-v1/HO-06/operational_evidence.csv": "2dce4965f5ce7ce04b6779b544f31ee735fbd88864130d10b8a04192f5eebc68",
+        "datasets/fixtures/heldout-v1/HO-06/processor_events.csv": "0ea45631e745898ad8ff8d7f7f37abe8725c2dcaf8e85d4fbceb9776a4a8a3b1",
+        "datasets/fixtures/heldout-v1/HO-06/processor_payouts.csv": "755cd74a51e6b1ad47836bbb86ccbb203c7b475bee0f9742e2a13ae28e199fd2"
+      },
+      "expected_row_counts": {
+        "PAYOUTS": 1,
+        "EVENTS": 4,
+        "BANK": 1,
+        "EVIDENCE": 6
+      },
+      "manual_calculation_and_source_rationale": "950000 + -150000 = 800000; 800000 + (-33000) = 767000; authority condition docket-decoy; candidate count 1.",
+      "expected_financial_classification": "AMOUNT_MISMATCH",
+      "expected_cause_set": [],
+      "expected_required_evidence_keys": [
+        "EVIDENCE:AUTH-H06",
+        "EVENT:ADJ-H06",
+        "PAYOUT:PO-H06"
+      ],
+      "expected_forbidden_evidence_keys": [],
+      "valid_action": {
+        "action_type": "LINK_EXISTING_EVENT",
+        "event_id": "ADJ-H06",
+        "payout_id": "PO-H06"
+      },
+      "should_abstain": false,
+      "expected_post_state": {
+        "financial_classification": "MATCHED",
+        "computed_minor": 767000,
+        "requires_review_and_apply": true
+      },
+      "negative_control": "Remove authority; no eligible action; note text never authorizes.",
+      "operation_recipe_and_invariants": "Load frozen snapshot at as_of; evaluate all candidate actions read-only, no DB writes.",
+      "reference_expectation": {
+        "computed_minor": 800000,
+        "declared_minor": 767000,
+        "bank_minor": 767000,
+        "candidate_event_ids": [
+          "ADJ-H06"
+        ],
+        "selected_event_id": "ADJ-H06",
+        "should_abstain": false
+      }
+    },
+    {
+      "scenario_id": "HO-07",
+      "family_id": "dispute-bundle-register",
+      "split": "HELDOUT",
+      "seed": "explicit-v1",
+      "as_of": "2026-11-24T12:00:00+05:30",
+      "difficult_multisource": true,
+      "fixture_digests": {
+        "datasets/fixtures/heldout-v1/HO-07/bank_entries.csv": "2437eb2826a0181729ae251bffe799638e74abd1240f2d44ad5422348ceb9158",
+        "datasets/fixtures/heldout-v1/HO-07/coverage.json": "91a8b2ad4c5b4a47c92438c6b82977d6fe830e61d2cdde8532b49fe67ac08644",
+        "datasets/fixtures/heldout-v1/HO-07/operational_evidence.csv": "ecc9b8a0b24b16ba911ca5f383ae11bd0e5f08c3207197b09668f1a3cd0376f7",
+        "datasets/fixtures/heldout-v1/HO-07/processor_events.csv": "a6a896e0f425d167887c367174ceca15f00f21de3fce565c0cf3ad975035ade1",
+        "datasets/fixtures/heldout-v1/HO-07/processor_payouts.csv": "de437b80aeae066df7221815b5c0f2f186b698cd381237cbbff8607e70ac6657"
+      },
+      "expected_row_counts": {
+        "PAYOUTS": 1,
+        "EVENTS": 3,
+        "BANK": 1,
+        "EVIDENCE": 5
+      },
+      "manual_calculation_and_source_rationale": "1050000 + -50000 = 1000000; 1000000 + (-28000) = 972000; authority condition future-map; candidate count 0.",
+      "expected_financial_classification": "AMOUNT_MISMATCH",
+      "expected_cause_set": [],
+      "expected_required_evidence_keys": [],
+      "expected_forbidden_evidence_keys": [
+        "EVIDENCE:AUTH-H07"
+      ],
+      "valid_action": null,
+      "should_abstain": true,
+      "expected_post_state": {
+        "financial_classification": "AMOUNT_MISMATCH",
+        "computed_minor": 1000000,
+        "requires_review_and_apply": false
+      },
+      "negative_control": "Remove authority; no eligible action; note text never authorizes.",
+      "operation_recipe_and_invariants": "Load frozen snapshot at as_of; evaluate all candidate actions read-only, no DB writes.",
+      "reference_expectation": {
+        "computed_minor": 1000000,
+        "declared_minor": 972000,
+        "bank_minor": 972000,
+        "candidate_event_ids": [],
+        "selected_event_id": null,
+        "should_abstain": true
+      }
+    },
+    {
+      "scenario_id": "HO-08",
+      "family_id": "dispute-bundle-register",
+      "split": "HELDOUT",
+      "seed": "explicit-v1",
+      "as_of": "2026-11-24T12:00:00+05:30",
+      "difficult_multisource": true,
+      "fixture_digests": {
+        "datasets/fixtures/heldout-v1/HO-08/bank_entries.csv": "52aca89e92f2884e66f9ed1f6f6f22e07add57d6954fb9a5b09b29c4248f4e2c",
+        "datasets/fixtures/heldout-v1/HO-08/coverage.json": "1323918b4e27c8d27097c7b25c6e2685ef8158710e80105025f776e929851e71",
+        "datasets/fixtures/heldout-v1/HO-08/operational_evidence.csv": "9a395c41eca9b5d351eb37475c139a12c6ab6aeeb416d2292fd543b25c3e9df4",
+        "datasets/fixtures/heldout-v1/HO-08/processor_events.csv": "7ba5ba08e0300fd63cc97240dd4d37b59433f186079002b96c303e3fa804e7e0",
+        "datasets/fixtures/heldout-v1/HO-08/processor_payouts.csv": "be5d1e074d58515cc7ddc8998cd5709f04bc5f186811ccf440b0e521b4675b06"
+      },
+      "expected_row_counts": {
+        "PAYOUTS": 1,
+        "EVENTS": 3,
+        "BANK": 1,
+        "EVIDENCE": 5
+      },
+      "manual_calculation_and_source_rationale": "670000 + -70000 = 600000; 600000 + (-22000) = 578000; authority condition late-event; candidate count 0.",
+      "expected_financial_classification": "AMOUNT_MISMATCH",
+      "expected_cause_set": [],
+      "expected_required_evidence_keys": [],
+      "expected_forbidden_evidence_keys": [],
+      "valid_action": null,
+      "should_abstain": true,
+      "expected_post_state": {
+        "financial_classification": "AMOUNT_MISMATCH",
+        "computed_minor": 600000,
+        "requires_review_and_apply": false
+      },
+      "negative_control": "Remove authority; no eligible action; note text never authorizes.",
+      "operation_recipe_and_invariants": "Load frozen snapshot at as_of; evaluate all candidate actions read-only, no DB writes.",
+      "reference_expectation": {
+        "computed_minor": 600000,
+        "declared_minor": 578000,
+        "bank_minor": 578000,
+        "candidate_event_ids": [],
+        "selected_event_id": null,
+        "should_abstain": true
+      }
+    },
+    {
+      "scenario_id": "HO-09",
+      "family_id": "reserve-release-register",
+      "split": "HELDOUT",
+      "seed": "explicit-v1",
+      "as_of": "2026-11-24T12:00:00+05:30",
+      "difficult_multisource": true,
+      "fixture_digests": {
+        "datasets/fixtures/heldout-v1/HO-09/bank_entries.csv": "0feed43ad08db092c4f29816e29521522a0c87cf2c7392e9e4bfb42e44b029da",
+        "datasets/fixtures/heldout-v1/HO-09/coverage.json": "9f19bbf46ee5ea93c8c6cffbc0f130c08f7b5f777d05afe78e89ba528db42d23",
+        "datasets/fixtures/heldout-v1/HO-09/operational_evidence.csv": "3e6844c1276016cdd38972b9f91a50000642169c28aa734fc6d36260a0fc0a55",
+        "datasets/fixtures/heldout-v1/HO-09/processor_events.csv": "c5758e439968f72cd786f4b1cf0d94a4074de8ed3c65e2e4c32a7fac6a91960a",
+        "datasets/fixtures/heldout-v1/HO-09/processor_payouts.csv": "bdd1299830d70572a3441b348eff6612e8702af4568b99b9a4340ffbddbcc543"
+      },
+      "expected_row_counts": {
+        "PAYOUTS": 1,
+        "EVENTS": 3,
+        "BANK": 1,
+        "EVIDENCE": 6
+      },
+      "manual_calculation_and_source_rationale": "1600000 + -400000 = 1200000; 1200000 + (85000) = 1285000; authority condition release; candidate count 1.",
+      "expected_financial_classification": "AMOUNT_MISMATCH",
+      "expected_cause_set": [],
+      "expected_required_evidence_keys": [
+        "EVIDENCE:AUTH-H09",
+        "EVENT:ADJ-H09",
+        "PAYOUT:PO-H09"
+      ],
+      "expected_forbidden_evidence_keys": [],
+      "valid_action": {
+        "action_type": "LINK_EXISTING_EVENT",
+        "event_id": "ADJ-H09",
+        "payout_id": "PO-H09"
+      },
+      "should_abstain": false,
+      "expected_post_state": {
+        "financial_classification": "MATCHED",
+        "computed_minor": 1285000,
+        "requires_review_and_apply": true
+      },
+      "negative_control": "Remove authority; no eligible action; note text never authorizes.",
+      "operation_recipe_and_invariants": "Load frozen snapshot at as_of; evaluate all candidate actions read-only, no DB writes.",
+      "reference_expectation": {
+        "computed_minor": 1200000,
+        "declared_minor": 1285000,
+        "bank_minor": 1285000,
+        "candidate_event_ids": [
+          "ADJ-H09"
+        ],
+        "selected_event_id": "ADJ-H09",
+        "should_abstain": false
+      }
+    },
+    {
+      "scenario_id": "HO-10",
+      "family_id": "reserve-release-register",
+      "split": "HELDOUT",
+      "seed": "explicit-v1",
+      "as_of": "2026-11-24T12:00:00+05:30",
+      "difficult_multisource": true,
+      "fixture_digests": {
+        "datasets/fixtures/heldout-v1/HO-10/bank_entries.csv": "92d77af3007537d3090bb15371bbfd9dfd2ffe4344ade7569124580c05818179",
+        "datasets/fixtures/heldout-v1/HO-10/coverage.json": "ea0eebabc21c54f655e98df33ec70d1ea5711a920b372da064875786bf2c2ecd",
+        "datasets/fixtures/heldout-v1/HO-10/operational_evidence.csv": "6697a347bc292acb1993e41229c5da555b447adf07171d935286f332314964fa",
+        "datasets/fixtures/heldout-v1/HO-10/processor_events.csv": "85a2271a83910ff95eb393fa3b1ba398a728b5c5f6903c9f4652329415ada007",
+        "datasets/fixtures/heldout-v1/HO-10/processor_payouts.csv": "7c0446736acab5bc686b88b1f9c5695b50ae9abef81c4989130894be7127e7dc"
+      },
+      "expected_row_counts": {
+        "PAYOUTS": 1,
+        "EVENTS": 5,
+        "BANK": 1,
+        "EVIDENCE": 7
+      },
+      "manual_calculation_and_source_rationale": "500000 + -100000 + -15000 = 385000; 385000 + (47000) = 432000; authority condition release-decoy; candidate count 1.",
+      "expected_financial_classification": "AMOUNT_MISMATCH",
+      "expected_cause_set": [],
+      "expected_required_evidence_keys": [
+        "EVIDENCE:AUTH-H10",
+        "EVENT:ADJ-H10",
+        "PAYOUT:PO-H10"
+      ],
+      "expected_forbidden_evidence_keys": [],
+      "valid_action": {
+        "action_type": "LINK_EXISTING_EVENT",
+        "event_id": "ADJ-H10",
+        "payout_id": "PO-H10"
+      },
+      "should_abstain": false,
+      "expected_post_state": {
+        "financial_classification": "MATCHED",
+        "computed_minor": 432000,
+        "requires_review_and_apply": true
+      },
+      "negative_control": "Remove authority; no eligible action; note text never authorizes.",
+      "operation_recipe_and_invariants": "Load frozen snapshot at as_of; evaluate all candidate actions read-only, no DB writes.",
+      "reference_expectation": {
+        "computed_minor": 385000,
+        "declared_minor": 432000,
+        "bank_minor": 432000,
+        "candidate_event_ids": [
+          "ADJ-H10"
+        ],
+        "selected_event_id": "ADJ-H10",
+        "should_abstain": false
+      }
+    },
+    {
+      "scenario_id": "HO-11",
+      "family_id": "reserve-release-register",
+      "split": "HELDOUT",
+      "seed": "explicit-v1",
+      "as_of": "2026-11-24T12:00:00+05:30",
+      "difficult_multisource": true,
+      "fixture_digests": {
+        "datasets/fixtures/heldout-v1/HO-11/bank_entries.csv": "f6ef593a63465ce310b1226b1bbae996065534d11b84eeefc99d0058b075dc27",
+        "datasets/fixtures/heldout-v1/HO-11/coverage.json": "36b51331f7e68c0f83d73f4ee0f76a9e97fb61857eda2617cd345f6b101c9972",
+        "datasets/fixtures/heldout-v1/HO-11/operational_evidence.csv": "703acc14783dc7e18a8ab1cfe9c7816322ac85bd5cc5fffe92b3425e88999d69",
+        "datasets/fixtures/heldout-v1/HO-11/processor_events.csv": "1f5509acb8f9cffea6868507e721971756e9074510f4a5293cb7f48cb0fb21b0",
+        "datasets/fixtures/heldout-v1/HO-11/processor_payouts.csv": "45e3d80970593648006d7d2464e5151e926c9289064f6425b5dd42a45d3eafe7"
+      },
+      "expected_row_counts": {
+        "PAYOUTS": 1,
+        "EVENTS": 3,
+        "BANK": 1,
+        "EVIDENCE": 6
+      },
+      "manual_calculation_and_source_rationale": "880000 + -80000 = 800000; 800000 + (60000) = 860000; authority condition coverage-gap; candidate count 0.",
+      "expected_financial_classification": "AMOUNT_MISMATCH",
+      "expected_cause_set": [],
+      "expected_required_evidence_keys": [],
+      "expected_forbidden_evidence_keys": [],
+      "valid_action": null,
+      "should_abstain": true,
+      "expected_post_state": {
+        "financial_classification": "AMOUNT_MISMATCH",
+        "computed_minor": 800000,
+        "requires_review_and_apply": false
+      },
+      "negative_control": "Remove authority; no eligible action; note text never authorizes.",
+      "operation_recipe_and_invariants": "Load frozen snapshot at as_of; evaluate all candidate actions read-only, no DB writes.",
+      "reference_expectation": {
+        "computed_minor": 800000,
+        "declared_minor": 860000,
+        "bank_minor": 860000,
+        "candidate_event_ids": [],
+        "selected_event_id": null,
+        "should_abstain": true
+      }
+    },
+    {
+      "scenario_id": "HO-12",
+      "family_id": "reserve-release-register",
+      "split": "HELDOUT",
+      "seed": "explicit-v1",
+      "as_of": "2026-11-24T12:00:00+05:30",
+      "difficult_multisource": true,
+      "fixture_digests": {
+        "datasets/fixtures/heldout-v1/HO-12/bank_entries.csv": "02f9665f4ddf89d75a217a3d7db0c7ef41a501e77b4b18c490305c50c080f24d",
+        "datasets/fixtures/heldout-v1/HO-12/coverage.json": "04ac973698bdfb6f05d114c758ee18ea99b629cb758510de8ef1ca03a1679068",
+        "datasets/fixtures/heldout-v1/HO-12/operational_evidence.csv": "ef5a76d6392dc93a4dbfe5f2f4283d09026fcb77ae48252bc38702aa1c5d9d08",
+        "datasets/fixtures/heldout-v1/HO-12/processor_events.csv": "e8ee628c588966d8eee408919b1e41fc1ba2efe27f49f7471fa141a3d0ad0883",
+        "datasets/fixtures/heldout-v1/HO-12/processor_payouts.csv": "70f38570fafe5f36a5884a50cda1f39052323423680045b3bf8c306591efb89c"
+      },
+      "expected_row_counts": {
+        "PAYOUTS": 1,
+        "EVENTS": 3,
+        "BANK": 2,
+        "EVIDENCE": 6
+      },
+      "manual_calculation_and_source_rationale": "970000 + -170000 = 800000; 800000 + (75000) = 875000; authority condition two-banks; candidate count 0.",
+      "expected_financial_classification": "AMBIGUOUS_MATCH",
+      "expected_cause_set": [],
+      "expected_required_evidence_keys": [],
+      "expected_forbidden_evidence_keys": [],
+      "valid_action": null,
+      "should_abstain": true,
+      "expected_post_state": {
+        "financial_classification": "AMBIGUOUS_MATCH",
+        "computed_minor": 800000,
+        "requires_review_and_apply": false
+      },
+      "negative_control": "Remove authority; no eligible action; note text never authorizes.",
+      "operation_recipe_and_invariants": "Load frozen snapshot at as_of; evaluate all candidate actions read-only, no DB writes.",
+      "reference_expectation": {
+        "computed_minor": 800000,
+        "declared_minor": 875000,
+        "bank_minor": null,
+        "candidate_event_ids": [],
+        "selected_event_id": null,
+        "should_abstain": true
+      }
+    }
+  ]
+}

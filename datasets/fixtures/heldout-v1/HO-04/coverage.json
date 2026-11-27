@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "merchant_id": "M-001",
+  "coverage_id": "COV-HO-04",
+  "supersedes_id": null,
+  "scope": {
+    "start": "2026-11-18",
+    "end": "2026-11-30",
+    "timezone": "Asia/Kolkata"
+  },
+  "sources": {
+    "PAYOUTS": {
+      "complete": true,
+      "expected_ids": [
+        "PO-H04"
+      ],
+      "payload_sha256": "7250a5c6608e2765ad24543ae03875bc48b648d266339eccb740dea2f034c946"
+    },
+    "EVENTS": {
+      "complete": true,
+      "expected_ids": [
+        "ADJ-H04",
+        "BASE-H04-1",
+        "BASE-H04-2"
+      ],
+      "payload_sha256": "35b1c85d39eb4a9d823741f097cfcf02667678da8fde33d63eba230cf86ef6bb"
+    },
+    "BANK": {
+      "complete": true,
+      "expected_ids": [
+        "BK-H04"
+      ],
+      "payload_sha256": "c3e1edfec17740830da1e12300b91ee6b1e3ea036e7952a688ec031bd8841c90"
+    },
+    "EVIDENCE": {
+      "complete": true,
+      "expected_ids": [
+        "NOTE-H04-1",
+        "NOTE-H04-2",
+        "NOTE-H04-3"
+      ],
+      "payload_sha256": "f1d00ee1377c1c1e84013d1f04a7a92f2dd4965726c5fdad29c1f5dd20af6324"
+    }
+  }
+}

@@ -1,0 +1,4 @@
+record_id,merchant_id,kind,lookup_key,event_ref,payout_ref,observed_at,source_reference,text
+NOTE-H04-1,M-001,NOTE,PAGE-04,,,2026-11-23T10:00:00+05:30,OPS-04-1,Fee journal page index gives folio FOLIO-04.
+NOTE-H04-2,M-001,NOTE,FOLIO-04,,,2026-11-23T10:00:00+05:30,OPS-04-2,Folio lists correction row FEE-ROW-04; inspect original acquirer register.
+NOTE-H04-3,M-001,NOTE,ARCHIVE-04,,,2026-11-23T10:00:00+05:30,OPS-04-3,Old journal has a similarly sized fee but is not an attribution.

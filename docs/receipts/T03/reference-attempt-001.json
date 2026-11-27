@@ -1,0 +1,20 @@
+{
+  "plan_version": "2.2-A1",
+  "task_id": "T03",
+  "verdict": "NOT_RUN",
+  "tested_sha": "98396404ce3a9671850273df5cd016e26327f3e5",
+  "mode": "REMOTE_CI_PARTIAL_REFERENCE",
+  "run_id": 46027857861,
+  "job_id": 140603775306,
+  "actual_checkout_sha": "992f75fae859c406f96dc8e8e1c9b44f4721af5d",
+  "commands": [
+    {
+      "command": "python -m pytest -q tests/pre_engine",
+      "actual_exit": 0,
+      "output": "17 passed in 0.19s"
+    }
+  ],
+  "limitations": [
+    "Partial reference arithmetic and structural suite passed; T03 remains unaccepted until full frozen oracle."
+  ]
+}
