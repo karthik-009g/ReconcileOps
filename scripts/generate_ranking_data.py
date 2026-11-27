@@ -32,7 +32,7 @@ def timestamp(value):
 
 
 def generate(out, seed):
-    if out.exists() and any(out.iterdir()):
+    if out.exists() and any(p.name != 'families-v1.json' for p in out.iterdir()):
         raise ValueError("refusing to overwrite nonempty corpus; regenerate in a new directory")
     out.mkdir(parents=True, exist_ok=True)
     spec = json.loads(SPEC.read_text(encoding="utf-8"))

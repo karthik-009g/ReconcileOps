@@ -1,0 +1,15 @@
+{
+  "task_id": "T46",
+  "verdict": "FAIL",
+  "tested_sha": "898b2e20be5d44815ba8b2ad1e57b444d663c089",
+  "run_id": 46033562528,
+  "job_id": 140623173359,
+  "commands": [
+    {
+      "command": "python -m pytest -q -rs tests/ranking",
+      "actual_exit": 1,
+      "output": "120 contexts, 1076 candidates, 100 positive pairs, 32 no-positive contexts; 956 unique text values. Repeated negative templates caused within-context duplicates."
+    }
+  ],
+  "corrective_action": "Expand each family to ten distinct negative templates, retain exact duplicate and split checks; no feature/model tuning."
+}
