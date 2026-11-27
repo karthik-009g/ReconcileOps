@@ -4,7 +4,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select
 
 from app.api.v1.financial import User, reader
 from app.api.v1.resolution import failure
@@ -49,4 +49,39 @@ def proposal(proposal_id: UUID,request: Request,user: User):
         return {"proposal_id":str(proposal_id),"case_id":str(row["case_id"]),"state":row["state"],
                 "proposal_digest":row["proposal_digest"],"action":row["action_args_json"],
                 "simulation":row["simulation_json"],"verification":row["verifier_json"],
+                "candidate":row["claims_json"],"manifest":row["manifest_json"],
                 "creation_workflow_version":row["creation_workflow_version"]}
+
+
+
+@router.get("/cases/{case_id}/history")
+def history(case_id: UUID,request: Request,user: User):
+    """Bounded case-scoped history, including persisted job IDs after re-login."""
+    with reader(request,user) as (conn,_):
+        scoped_one(conn,m.exception_cases,case_id,user)
+        jobs=conn.execute(select(m.investigations).where(m.investigations.c.merchant_id==user.merchant_id,
+            m.investigations.c.case_id==case_id).order_by(m.investigations.c.requested_at.desc(),
+            m.investigations.c.id.desc()).limit(21)).mappings().all()
+        proposals=conn.execute(select(m.resolution_proposals.c.id,m.resolution_proposals.c.investigation_id,
+            m.resolution_proposals.c.state).where(m.resolution_proposals.c.merchant_id==user.merchant_id,
+            m.resolution_proposals.c.case_id==case_id,m.resolution_proposals.c.investigation_id.in_(
+                [j["id"] for j in jobs[:20]]))).mappings().all()
+        by_job={p["investigation_id"]:p for p in proposals}
+        audit=m.audit_events
+        job_ids=select(m.investigations.c.id).where(m.investigations.c.merchant_id==user.merchant_id,
+            m.investigations.c.case_id==case_id)
+        proposal_ids=select(m.resolution_proposals.c.id).where(m.resolution_proposals.c.merchant_id==user.merchant_id,
+            m.resolution_proposals.c.case_id==case_id)
+        events=conn.execute(select(audit).where(audit.c.merchant_id==user.merchant_id,or_(
+            and_(audit.c.subject_type=="CASE",audit.c.subject_id==case_id),
+            and_(audit.c.subject_type=="INVESTIGATION",audit.c.subject_id.in_(job_ids)),
+            and_(audit.c.subject_type=="PROPOSAL",audit.c.subject_id.in_(proposal_ids))))
+            .order_by(audit.c.occurred_at.desc(),audit.c.id.desc()).limit(101)).mappings().all()
+        return {"jobs":[{"investigation_id":str(j["id"]),"status":j["status"],"mode":j["mode"],
+                "proposal_id":str(by_job[j["id"]]["id"]) if j["id"] in by_job else None,
+                "proposal_state":by_job[j["id"]]["state"] if j["id"] in by_job else None}
+                for j in jobs[:20]],"jobs_truncated":len(jobs)>20,
+                "audit":[{"id":str(e["id"]),"subject_type":e["subject_type"],"action":e["action"],
+                    "occurred_at":e["occurred_at"].isoformat(),"actor_id":str(e["actor_id"]) if e["actor_id"] else None,
+                    "after_digest":e["after_digest"],"before_digest":e["before_digest"]} for e in events[:100]],
+                "audit_truncated":len(events)>100}

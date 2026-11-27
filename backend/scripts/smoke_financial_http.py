@@ -150,6 +150,11 @@ finally:
                 assert total==1565000
                 assert conn.execute(select(func.count()).select_from(m.applied_actions).where(
                     m.applied_actions.c.merchant_id==mid)).scalar_one()==1
+            history=client.get(f"/api/v1/cases/{case['case_id']}/history")
+            assert history.status_code==200
+            assert history.json()["jobs"][0]["proposal_state"]=="APPLIED"
+            assert {e["action"] for e in history.json()["audit"]}>={"QUEUED","PROPOSED","APPROVE","APPLIED"}
+            assert client.get(f"/api/v1/cases/{uuid4()}/history").status_code==404
             print("TCP HTTP + separate worker: FIXTURE, reviewer approval, atomic apply, idempotency, SQL SUM PASS")
     finally:
         proc.terminate()

@@ -11,6 +11,7 @@ export function route(method:string,parts:string[],search:URLSearchParams):strin
     allowed=(n===2&&a==="auth"&&b==="me")||
       (n===1&&a==="cases")||
       (n===2&&id&&["cases","imports","reconciliation-runs","investigations","proposals"].includes(a))||
+      (n===3&&a==="cases"&&id&&c==="history")||
       (n===4&&a==="cases"&&id&&c==="evidence"&&KEY.test(d));
   }else if(method==="POST"){
     allowed=(n===2&&a==="auth"&&["login","logout"].includes(b))||
