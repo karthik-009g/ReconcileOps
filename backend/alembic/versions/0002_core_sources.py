@@ -265,7 +265,7 @@ def upgrade() -> None:
     """)
     op.execute("""
         CREATE FUNCTION reject_finalized_batch_mutation() RETURNS trigger
-        LANGUAGE plpgsql AS $
+        LANGUAGE plpgsql AS $$
         BEGIN
             IF OLD.status <> 'RECEIVED' THEN
                 RAISE EXCEPTION 'finalized batch immutable' USING ERRCODE = '23514';
@@ -273,7 +273,7 @@ def upgrade() -> None:
             IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
             RETURN NEW;
         END;
-        $;
+        $$;
     """)
     op.execute("CREATE TRIGGER guard_finalized_batch BEFORE UPDATE OR DELETE ON import_batches "
                "FOR EACH ROW EXECUTE FUNCTION reject_finalized_batch_mutation()")
