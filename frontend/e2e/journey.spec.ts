@@ -53,6 +53,7 @@ test("actual analyst-to-reviewer correction and refusal controls",async({page})=
   await expect(page.getByText("Delivered 1 of 1 leads (budget 3); 0 remaining.",{exact:true})).toBeVisible();
   const ranked=await (await page.request.get(caseURL.replace("/cases/","/api/proxy/cases/")+"/ranked-leads?query=RSV-1&limit=3")).json();
   expect(ranked.ranks[0].stable_key).toBe("EVIDENCE:NOTE-1");
+  await page.screenshot({path:join(process.env.E2E_OUTPUT??"/tmp/reconcileops-browser-results","ranked-notes.png"),fullPage:true});
   if(process.env.E2E_FALLBACK_CONTROL==="true"){
     // This modifies only a disposable CI checkout, never the frozen Git blob
     // or deployed model. Restore exact bytes in finally.
@@ -65,6 +66,7 @@ test("actual analyst-to-reviewer correction and refusal controls",async({page})=
       const corrupt=await (await page.request.get(caseURL.replace("/cases/","/api/proxy/cases/")+"/ranked-leads?query=RSV-1&limit=3")).json();
       expect(corrupt.ranking.fallback_reason).toBe("MODEL_UNAVAILABLE_OR_INVALID");
       expect(corrupt.ranks[0].stable_key).toBe("EVIDENCE:NOTE-1");
+      await page.screenshot({path:join(process.env.E2E_OUTPUT??"/tmp/reconcileops-browser-results","ranker-fallback.png"),fullPage:true});
     }finally{writeFileSync(path,original);}
     await page.getByRole("button",{name:"Rank notes"}).click();
     await expect(page.getByText("Fallback: None — frozen policy",{exact:true})).toBeVisible();
@@ -118,7 +120,7 @@ test("actual analyst-to-reviewer correction and refusal controls",async({page})=
   await expect(page.locator("main section").first().getByText("₹15,650.00",{exact:true})).toBeVisible();
   await expect(page.getByText("Verified proposal · APPLIED",{exact:true})).toBeVisible();
   await expect(page.getByText("APPLIED",{exact:true})).toBeVisible();
-  await page.screenshot({path:"/tmp/reconcileops-browser-results/resolved.png",fullPage:true});
+  await page.screenshot({path:join(process.env.E2E_OUTPUT??"/tmp/reconcileops-browser-results","resolved.png"),fullPage:true});
 });
 
 

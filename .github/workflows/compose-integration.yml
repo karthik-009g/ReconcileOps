@@ -52,6 +52,8 @@ jobs:
           docker compose run --rm --no-deps -e RESET_ISOLATED_CI=true api python -m scripts.reset_integration
           docker compose up -d --wait --wait-timeout 180
           test "$(docker compose exec -T db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc 'SELECT version_num FROM alembic_version')" = 0008_reset_scope
+          docker compose exec -T db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc 'SHOW server_version;'
+          docker image inspect --format '{{json .RepoDigests}}' postgres:16.16
           docker compose exec -T worker python -m app.worker --healthcheck
           docker compose exec -T api python -c 'from app.ml.navigation import configured_policy; p=configured_policy(); assert p.model is not None and p.fallback_reason is None; print(p.selected,p.model_digest)'
           docker compose exec -T frontend node -e 'if(process.env.JWT_SECRET||process.env.DATABASE_URL||process.env.GROQ_API_KEY)process.exit(1)'

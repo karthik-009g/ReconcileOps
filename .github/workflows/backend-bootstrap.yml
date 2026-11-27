@@ -84,6 +84,11 @@ jobs:
       - name: Train frozen supervised ranking candidates
         working-directory: backend
         run: uv run --locked python ../scripts/train_ranker.py --data ../datasets/ranking --out /tmp/reconcileops-ranker-v1
+      - name: Independently compare retrained model to frozen numeric artifact
+        working-directory: backend
+        env:
+          PYTHONPATH: .
+        run: uv run --locked python ../scripts/verify_model_reproduction.py --data ../datasets/ranking --frozen ../artifacts/models/ranker-v1 --fresh /tmp/reconcileops-ranker-v1 --out /tmp/reconcileops-ranker-v1/reproduction.json
       - uses: actions/upload-artifact@v4
         with:
           name: ranker-v1-training

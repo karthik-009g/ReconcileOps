@@ -86,7 +86,10 @@ jobs:
         if: success()
         with:
           name: browser-resolution-screenshot
-          path: /tmp/reconcileops-browser-results/resolved.png
+          path: |
+            /tmp/reconcileops-browser-results/resolved.png
+            /tmp/reconcileops-browser-results/ranked-notes.png
+            /tmp/reconcileops-browser-results/ranker-fallback.png
           if-no-files-found: error
       - if: always()
         run: docker compose down

@@ -1,11 +1,11 @@
-FROM python:3.12.16-slim-bookworm AS build
+FROM python:3.12.16-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 AS build
 ENV UV_NO_PROGRESS=1 UV_COMPILE_BYTECODE=1
 WORKDIR /app/backend
 RUN pip install --no-cache-dir uv==0.13.10
 COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --locked --no-dev
 
-FROM python:3.12.16-slim-bookworm
+FROM python:3.12.16-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PATH="/app/backend/.venv/bin:$PATH"
 RUN groupadd -g 10001 app && useradd -u 10001 -g app -m app
 WORKDIR /app/backend

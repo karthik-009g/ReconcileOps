@@ -1,7 +1,7 @@
-# Bootstrap only; pin tested image before release (T38).
+# PostgreSQL patch version observed in real CI; pinned for candidate verification.
 services:
   db:
-    image: postgres:16
+    image: postgres:16.16
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
