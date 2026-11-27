@@ -48,7 +48,7 @@ def test_upgrade_populated_0005_to_0006():
                 before=load_snapshot(conn,mid,result.revision_id)
             migrate("head")
             with scoped.connect() as conn:
-                assert conn.execute(text("select version_num from alembic_version")).scalar_one()=="0006_controlled_resolution"
+                assert conn.execute(text("select version_num from alembic_version")).scalar_one()=="0007_fixture_installation"
                 assert load_snapshot(conn,mid,result.revision_id)==before
                 assert conn.execute(select(m.investigations)).all()==[]
         finally:

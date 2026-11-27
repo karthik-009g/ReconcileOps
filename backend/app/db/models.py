@@ -224,6 +224,7 @@ fixture_ownership = sa.Table(
     "fixture_ownership", Base.metadata,
     sa.Column("id", sa.Integer(), primary_key=True),
     sa.Column("owner_tag", sa.Text(), nullable=False),
+    sa.Column("installation_id", sa.Uuid(), nullable=True),
     sa.Column("database_name", sa.Text(), nullable=False),
     sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
     sa.CheckConstraint("id = 1", name="ck_fixture_ownership_singleton"),

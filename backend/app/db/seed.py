@@ -1,5 +1,6 @@
 """Explicit synthetic fixture identities; never deletes or resets a database."""
 from datetime import UTC, datetime
+from uuid import uuid4
 
 from pwdlib import PasswordHash
 from sqlalchemy import Connection, select, text
@@ -21,7 +22,7 @@ def seed(conn: Connection, analyst_password: str, reviewer_password: str) -> dic
         if conn.execute(select(merchants.c.id).limit(1)).first():
             raise ValueError("refuse to claim a nonempty unowned database")
         conn.execute(fixture_ownership.insert().values(
-            id=1, owner_tag=OWNER, database_name=database, created_at=datetime.now(UTC)))
+            id=1, owner_tag=OWNER, installation_id=uuid4(), database_name=database, created_at=datetime.now(UTC)))
     elif marker["owner_tag"] != OWNER or marker["database_name"] != database:
         raise ValueError("invalid fixture ownership marker")
     result = {}
@@ -41,6 +42,8 @@ def seed(conn: Connection, analyst_password: str, reviewer_password: str) -> dic
             else:
                 if row["merchant_id"] != merchant_id or row["role"] != role or not row["active"]:
                     raise ValueError("fixture identity conflicts with existing identity")
+                if not PasswordHash.recommended().verify(password,row["password_hash"]):
+                    raise ValueError("existing fixture credentials do not match")
                 user_id = row["id"]
             result[f"{code}:{role}"] = user_id
     return result
