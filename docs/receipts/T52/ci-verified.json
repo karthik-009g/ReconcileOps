@@ -1,0 +1,60 @@
+{
+  "plan_version": "2.2-A1",
+  "verdict": "PASS",
+  "tested_sha": "a6b5803f0c41e9ae9ddea5aa4affb29b17c27d20",
+  "utc_timestamp": "2026-11-27T19:46:52Z",
+  "blockers": [],
+  "limitations": [
+    "Historical task acceptance; not final local release evidence. Strict relevant/evidence file hash reconciliation remains pending."
+  ],
+  "task_id": "T52",
+  "mode": "REMOTE_PR_POSTGRESQL_AND_CONTAINERIZED_PARITY",
+  "run_id": 46058767380,
+  "job_id": 140707637972,
+  "commands": [
+    {
+      "command": "uv run --locked pytest -q",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output": "218 passed, 7 warnings in 54.08s"
+    },
+    {
+      "command": "uv run --locked python ../scripts/train_ranker.py --data ../datasets/ranking --out /tmp/reconcileops-ranker-v1",
+      "expected_exit": 0,
+      "actual_exit": 0
+    },
+    {
+      "command": "PYTHONPATH=. uv run --locked python ../scripts/verify_model_reproduction.py --data ../datasets/ranking --frozen ../artifacts/models/ranker-v1 --fresh /tmp/reconcileops-ranker-v1 --out /tmp/reconcileops-ranker-v1/reproduction.json",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output": "33 parameters, 718 train/validation pairs, byte identical ranker, score delta 0"
+    },
+    {
+      "command": "Containerized local runner parity",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output": "218 tests, max learned score delta 1.942890293094024e-14; numeric reproduction PASS"
+    }
+  ],
+  "test_node_ids": [
+    "backend/tests/ml/test_navigation.py",
+    "backend/tests/test_adversarial_investigation.py"
+  ],
+  "positive_control": "Frozen manifest, ranker, report file digests, frozen corpus and training source hashes checked; same selected policy; fresh export reproduced.",
+  "negative_control": "Actual adversarial decoy highest-ranked yet no authority, map removal, forged NOTE authority rejected, corrupt model fallback, restored browser regression.",
+  "independent_db_state_check": "3 original event links and zero applied actions in adversarial PG tests; actual two browser journeys independently verified.",
+  "additional_runs": [
+    46058767405,
+    46058767395
+  ],
+  "artifacts": [
+    {
+      "id": 15227019331,
+      "archive_sha256": "d23a92d987f440aacf6a90847a7ebd18b6206179340ca8457c896397b4b6f347"
+    },
+    {
+      "id": 15227388957,
+      "archive_sha256": "2711ed58170d863b687b53f75764f8a39a08ac7fc2f7e90007f786bfae61f04c"
+    }
+  ]
+}
