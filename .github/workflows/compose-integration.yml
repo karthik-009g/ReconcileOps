@@ -47,6 +47,9 @@ jobs:
         run: |
           docker compose config --quiet
           docker compose build
+          docker compose up -d --wait --wait-timeout 120 db
+          docker compose run --rm --no-deps migrate
+          docker compose run --rm --no-deps -e RESET_ISOLATED_CI=true api python -m scripts.reset_integration
           docker compose up -d --wait --wait-timeout 180
           test "$(docker compose exec -T db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc 'SELECT version_num FROM alembic_version')" = 0007_fixture_installation
           docker compose exec -T worker python -m app.worker --healthcheck

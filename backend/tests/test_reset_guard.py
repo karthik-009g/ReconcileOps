@@ -21,7 +21,7 @@ def test_wrong_reset_target_even_with_confirm(engine,target):
         sentinel=conn.execute(m.merchants.insert().values(code="RESET-SENTINEL-"+uuid4().hex)
                               .returning(m.merchants.c.id)).scalar_one()
     result=subprocess.run([sys.executable,str(ROOT/"scripts/reset_demo.py"),
-        "--target",target,"--confirm",target,"--installation-id",str(uuid4())],
+        "--execute","--target",target,"--confirm",target,"--installation-id",str(uuid4())],
         env=os.environ,capture_output=True,check=False,timeout=15)
     assert result.returncode==2
     assert b"RESET_REFUSED" in result.stderr

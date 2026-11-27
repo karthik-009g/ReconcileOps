@@ -1,4 +1,4 @@
-"""Fail-closed reset preflight only. No destructive operations in this slice."""
+"""Explicit installation-bound synthetic reset. Default is refusal."""
 import argparse
 import sys
 from pathlib import Path
@@ -6,7 +6,7 @@ from uuid import UUID
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"backend"))
 from app.core.config import Settings
-from app.db.reset_guard import ResetRefused, validate_target
+from app.db.reset_guard import ResetRefused, reset_owned, validate_target
 from app.db.session import build_engine
 
 if __name__=="__main__":
@@ -14,14 +14,17 @@ if __name__=="__main__":
     parser.add_argument("--target",required=True)
     parser.add_argument("--confirm",required=True)
     parser.add_argument("--installation-id",required=True,type=UUID)
-    parser.add_argument("--check-only",action="store_true")
+    mode=parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--check-only",action="store_true")
+    mode.add_argument("--execute",action="store_true")
     args=parser.parse_args()
     try:
         settings=Settings()
         engine=build_engine(settings)
         try:
             with engine.begin() as conn:
-                validate_target(conn,settings.app_env,args.target,args.confirm,args.installation_id)
+                operation=reset_owned if args.execute else validate_target
+                operation(conn,settings.app_env,args.target,args.confirm,args.installation_id)
         finally:
             engine.dispose()
     except ResetRefused as exc:
@@ -30,7 +33,5 @@ if __name__=="__main__":
     except Exception:
         print("RESET_REFUSED: TARGET_OR_MARKER_UNVERIFIED",file=sys.stderr)
         raise SystemExit(2) from None
-    if not args.check_only:
-        print("RESET_REFUSED: destructive reset not enabled; use fresh isolated volume",file=sys.stderr)
-        raise SystemExit(2)
-    print("Ownership preflight passed; no data changed.")
+    print("Owned synthetic data reset; schema and marker retained." if args.execute else
+          "Ownership preflight passed; no data changed.")
