@@ -6,7 +6,7 @@ from app.core.config import Settings
 
 
 class Base(DeclarativeBase):
-    """Empty metadata until the independent oracle permits financial schema work."""
+    """Declarative metadata for the scoped PostgreSQL application."""
 
 
 def build_engine(settings: Settings) -> Engine:

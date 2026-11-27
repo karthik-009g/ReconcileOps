@@ -54,7 +54,8 @@ jobs:
       - name: Verify database revision independently
         run: |
           actual=$(docker compose exec -T db psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc 'SELECT version_num FROM alembic_version;')
-          test "$actual" = 0001_bootstrap
+          test "$actual" = 0002_core_sources
+          docker compose exec -T db psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "SELECT table_name FROM information_schema.tables WHERE table_schema='public' ORDER BY table_name;"
       - name: Verify real stopped database returns HTTP 503
         run: |
           docker compose stop db
