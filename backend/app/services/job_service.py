@@ -5,14 +5,11 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import func, select
 
-from app.agent.candidates import Candidate
-from app.agent.evidence_verifier import full_candidates, verify_candidate
-from app.agent.registry import Registry
+from app.agent.evidence_verifier import verify_candidate
+from app.agent.offline import investigate
 from app.agent.tools import load_scope
 from app.db import models as m
 from app.domain.canonical import canonical_digest, canonical_value
-from app.domain.reconciler import RulesConfig
-from app.domain.simulation import simulate_link
 from app.domain.workflow import transition
 from app.services.approval_service import (
     ResolutionError,
@@ -174,22 +171,6 @@ def append_step(engine,lease,trace):
             lease_until=min(job["deadline_at"],stamp+timedelta(seconds=30))))
 
 
-def make_candidate(snapshot,scope):
-    candidates=full_candidates(snapshot,scope.case_key,scope.as_of,RulesConfig())
-    if candidates is None or len(candidates)!=1:
-        return Candidate.model_validate({"case_key":scope.case_key,"hypotheses":[],"selected_id":None,
-            "action":None,"abstain":True,"summary":"No unique independently supported association."})
-    event=candidates[0]
-    sim=simulate_link(snapshot,event,scope.case_key,scope.as_of)
-    authority=sim["authority_keys"]
-    evidence=[event,scope.case_key,*authority,*["BANK:"+key for key in scope.observation.eligible_bank_keys]]
-    return Candidate.model_validate({"case_key":scope.case_key,"hypotheses":[{"id":"H1",
-        "cause":"MISSING_ASSOCIATION","candidate_event_key":event,"evidence_keys":evidence,
-        "claims":[{"predicate":"PROVIDER_MAP_SUPPORTS_LINK","keys":[authority[0],event,scope.case_key]}]}],
-        "selected_id":"H1","action":{"type":"LINK_EXISTING_EVENT","event_key":event,"payout_key":scope.case_key},
-        "abstain":False,"summary":"Deterministic candidate; independent verification required."})
-
-
 def finish(engine,lease,candidate,manifest):
     with engine.begin() as conn:
         merchant,case,job,stamp=fenced(conn,lease)
@@ -243,24 +224,11 @@ def execute_one(engine,merchant_id=None):
             scope=load_scope(conn,lease.merchant_id,job["revision_id"],
                              case["entity_type"]+":"+case["stable_entity_key"],job["as_of"])
         heartbeat(engine,lease)
-        candidate=make_candidate(snapshot,scope)
-        registry=Registry(scope,str(lease.job_id),arm=job["mode"],attempt=lease.attempt)
-        if job["mode"]=="RULES":
-            registry.exhaustive_rules_read()
-        else:
-            # Scripted fixture drives actual tools, not external inference.
-            calls=[("get_case_summary",{})]
-            if candidate.action is not None:
-                calls.extend(("get_source_evidence",{"stable_key":key}) for key in candidate.hypotheses[0].evidence_keys)
-            for name,args in calls:
-                heartbeat(engine,lease,reserve_tool=True)
-                try:
-                    registry.call(name,args)
-                finally:
-                    if registry.trace:
-                        append_step(engine,lease,registry.trace[-1])
+        candidate,manifest,_=investigate(snapshot,scope,lease.job_id,job["mode"],lease.attempt,
+            before_tool=lambda:heartbeat(engine,lease,reserve_tool=True),
+            after_tool=lambda trace:append_step(engine,lease,trace))
         heartbeat(engine,lease)
-        finish(engine,lease,candidate,registry.manifest.seal())
+        finish(engine,lease,candidate,manifest)
     except Exception as exc:
         try:
             with engine.begin() as conn:
