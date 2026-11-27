@@ -57,6 +57,14 @@ jobs:
           name: ranking-eda-v1
           path: artifacts/reports/ranking/eda-v1.json
           if-no-files-found: error
+      - name: Train frozen supervised ranking candidates
+        working-directory: backend
+        run: uv run --locked python ../scripts/train_ranker.py --data ../datasets/ranking --out /tmp/reconcileops-ranker-v1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ranker-v1-training
+          path: /tmp/reconcileops-ranker-v1/
+          if-no-files-found: error
       - name: Exercise actual HTTP server and shutdown
         working-directory: backend
         run: uv run --locked python scripts/smoke_http.py
