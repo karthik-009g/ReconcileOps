@@ -13,6 +13,7 @@ from app.agent.models import ManifestBuilder
 from app.agent.tools import candidate_preview
 from app.domain.canonical import canonical_digest
 from app.domain.money import parse_minor
+from app.ml.navigation import configured_policy, rank_notes
 
 MAX_CALLS=12
 PAGE_SIZE=20
@@ -43,6 +44,7 @@ class SearchEvents(Page):
 class SearchEvidence(Page):
     query: str=Field(min_length=1,max_length=128)
     kind: Literal["NOTE","PROVIDER_MAP"] | None=None
+    limit: int=Field(default=3,ge=1,le=20)
 
 
 class GetSource(Args):
@@ -67,13 +69,14 @@ def matches(query,text):
 
 
 class Registry:
-    def __init__(self,scope,job_id,arm="FIXTURE",attempt=1):
+    def __init__(self,scope,job_id,arm="FIXTURE",attempt=1,ranking_policy=None):
         if arm not in {"FIXTURE","AGENT_LIVE","RULES","FIXED_LIVE"}:
             raise ValueError("unsupported arm")
         self.scope=scope
         self.manifest=ManifestBuilder(scope,job_id,arm,attempt)
         self.trace=[]
         self.secret=secrets.token_bytes(32)
+        self.ranking_policy=ranking_policy if ranking_policy is not None else configured_policy()
 
     def _cursor(self,query_digest,after):
         body=json.dumps([self.scope.scope_digest,query_digest,after],separators=(",",":")).encode()
@@ -134,6 +137,24 @@ class Registry:
                   and (args.kind is None or r.payload["kind"]==args.kind)
                   and any(matches(args.query,str(r.payload[k] or "")) for k in
                           ("record_id","lookup_key","source_reference","text","event_ref","payout_ref"))]
+            if args.kind=="NOTE" and self.manifest.arm!="RULES":
+                ranked,rank_info,meta,order_digest=rank_notes(self.scope,args.query,rows,self.ranking_policy)
+                query_digest=canonical_digest({"tool":name,"args":args.model_dump(exclude={"cursor"}),
+                                               "ordering":order_digest})
+                after=self._after(args.cursor,query_digest)
+                offset=0
+                if after is not None:
+                    keys=[r.stable_key for r in ranked]
+                    if after not in keys:
+                        raise ToolError("INVALID_CURSOR")
+                    offset=keys.index(after)+1
+                selected=ranked[offset:offset+args.limit]
+                more=offset+len(selected)<len(ranked)
+                return {"records":[r.wire() for r in selected],"ranking":meta,
+                    "ranks":rank_info[offset:offset+args.limit],
+                    "truncated":more or meta["excluded_count"]>0,
+                    "next_cursor":self._cursor(query_digest,selected[-1].stable_key) if more else None,
+                    "remaining_count":len(ranked)-offset-len(selected)+meta["excluded_count"]},selected
             return self._page(name,args,rows)
         if name=="get_source_evidence":
             row=records.get(args.stable_key)
@@ -169,7 +190,8 @@ class Registry:
             self.manifest.delivered(delivered,cid)
             self.trace.append({"call_id":cid,"tool":name,"request_digest":request_digest,
                 "result_digest":canonical_digest(result),"evidence_keys":[r.stable_key for r in delivered],
-                "status":"OK","elapsed_ms":round((perf_counter()-started)*1000)})
+                "status":"OK","elapsed_ms":round((perf_counter()-started)*1000),
+                **({"ranking":result["ranking"],"ranks":result["ranks"]} if "ranking" in result else {})})
             return result
         except (ValidationError,ValueError,TypeError,KeyError) as exc:
             code=str(exc) if isinstance(exc,ToolError) else "INVALID_ARGUMENTS_OR_SCOPE"

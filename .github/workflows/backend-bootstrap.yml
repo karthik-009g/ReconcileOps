@@ -49,6 +49,9 @@ jobs:
           uv run --locked alembic current
           uv run --locked alembic check
           uv run --locked pytest -q
+      - name: Intentional signed arithmetic mutation control
+        working-directory: backend
+        run: uv run --locked python -m scripts.check_sign_mutation
       - name: Pre-training feature EDA
         working-directory: backend
         run: uv run --locked python -m scripts.ranking_eda --data ../datasets/ranking --out ../artifacts/reports/ranking/eda-v1.json

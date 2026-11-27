@@ -108,16 +108,16 @@ def test_pagination_records_only_delivered_and_fixture_dispatch(scoped):
     expanded=replace(scope,records=MappingProxyType(dict(scope.records)|extra),
                      scope_digest=canonical_digest(sorted(extra)))
     registry=Registry(expanded,"fixture-page")
-    first=execute_fixture(registry,[FixtureCall("search_operational_evidence",{"query":"pager","kind":"NOTE"})])[0]
+    first=execute_fixture(registry,[FixtureCall("search_operational_evidence",{"query":"pager","kind":"NOTE","limit":20})])[0]
     assert first["truncated"] and len(first["records"])==20 and first["remaining_count"]==25
     assert len(registry.manifest.seal().entries)==20
-    second=registry.call("search_operational_evidence",{"query":"pager","kind":"NOTE","cursor":first["next_cursor"]})
+    second=registry.call("search_operational_evidence",{"query":"pager","kind":"NOTE","limit":20,"cursor":first["next_cursor"]})
     assert len(second["records"])==20 and second["truncated"]
-    third=registry.call("search_operational_evidence",{"query":"pager","kind":"NOTE","cursor":second["next_cursor"]})
+    third=registry.call("search_operational_evidence",{"query":"pager","kind":"NOTE","limit":20,"cursor":second["next_cursor"]})
     assert len(third["records"])==5 and not third["truncated"]
     assert len(registry.manifest.seal().entries)==45
     with pytest.raises(ToolError,match="INVALID_CURSOR"):
-        registry.call("search_operational_evidence",{"query":"other","kind":"NOTE","cursor":first["next_cursor"]})
+        registry.call("search_operational_evidence",{"query":"other","kind":"NOTE","limit":20,"cursor":first["next_cursor"]})
     with pytest.raises(ToolError,match="INVALID_CURSOR"):
         Registry(expanded,"new-attempt").call("search_operational_evidence",
-            {"query":"pager","kind":"NOTE","cursor":first["next_cursor"]})
+            {"query":"pager","kind":"NOTE","limit":20,"cursor":first["next_cursor"]})
