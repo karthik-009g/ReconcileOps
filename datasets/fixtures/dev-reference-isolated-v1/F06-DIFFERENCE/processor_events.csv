@@ -1,0 +1,2 @@
+event_id,merchant_id,settlement_batch_id,payout_id,event_type,signed_amount_minor,currency,status,booked_at,source_reference
+EV-3,M-001,BATCH-1,PO-1001,REFUND,-9223372036854775808,INR,FINALIZED,2026-11-20T08:10:00+05:30,RF-1
