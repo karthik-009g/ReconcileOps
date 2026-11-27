@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import {test} from "node:test";
+import {csrfDigest,csrfValid,originAllowed,route} from "../src/lib/proxy-policy.ts";
+import {money} from "../src/lib/money.ts";
+test("int64 exact money",()=>{assert.equal(money("-5000"),"−₹50.00");assert.equal(money("9223372036854775807"),"₹92,23,37,20,36,85,47,758.07");assert.throws(()=>money("1.2"));assert.throws(()=>money("9223372036854775808"));});
+test("explicit route/method/query allowlist",()=>{const id="00000000-0000-4000-8000-000000000001";const empty=new URLSearchParams();
+assert.equal(route("GET",["cases",id,"evidence","EVENT:EV-1"],empty),"/api/v1/cases/"+id+"/evidence/EVENT%3AEV-1");
+assert.equal(route("POST",["proposals",id,"apply"],empty),"/api/v1/proposals/"+id+"/apply");
+for(const p of [[".."],["cases","https://bad"],["cases",id,"evidence","EVENT:../x"],["cases",id,"evidence","EVENT:%2F"],["admin"],["export"]])assert.equal(route("GET",p,empty),null);
+assert.equal(route("POST",["cases"],empty),null);assert.equal(route("GET",["cases"],new URLSearchParams("limit=2&limit=3")),null);
+assert.equal(route("GET",["cases"],new URLSearchParams("url=http://bad")),null);});
+test("origin and session-bound csrf",()=>{const secret="a".repeat(64),nonce="b".repeat(64),token=nonce+"."+csrfDigest(secret,"session",nonce);
+assert.equal(csrfValid(secret,"session",token),true);assert.equal(csrfValid(secret,"other",token),false);assert.equal(csrfValid(secret,"session",null),false);
+assert.equal(originAllowed("http://localhost:3000","http://localhost:3000"),true);assert.equal(originAllowed(null,"http://localhost:3000"),false);assert.equal(originAllowed("http://localhost:3000.evil","http://localhost:3000"),false);});

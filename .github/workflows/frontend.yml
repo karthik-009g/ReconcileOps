@@ -1,0 +1,33 @@
+name: Frontend workbench
+on:
+  pull_request:
+    branches: [main]
+    paths: ['frontend/**', '.github/workflows/frontend.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.20.0'
+      - name: Resolve initial lock or install exact lock
+        run: |
+          if test -f package-lock.json; then npm ci; else npm install --package-lock-only --ignore-scripts && npm ci; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-package-lock
+          path: frontend/package-lock.json
+          if-no-files-found: error
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
