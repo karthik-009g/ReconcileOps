@@ -96,6 +96,7 @@ def test_immutable_facts_and_finalized_raw(db,source):
         m.processor_events.c.id==eid).values(signed_amount_minor=999)))
     rejected(db,lambda:db.execute(m.processor_events.delete().where(m.processor_events.c.id==eid)))
     db.execute(m.import_batches.update().where(m.import_batches.c.id==batch).values(status="SUCCEEDED"))
+    rejected(db,lambda:db.execute(m.import_batches.update().where(m.import_batches.c.id==batch).values(status="RECEIVED")))
     rejected(db,lambda:db.execute(m.raw_import_rows.update().where(m.raw_import_rows.c.id==raw).values(payload_json={"x":1})))
     rejected(db,lambda:put(db,m.raw_import_rows,merchant_id=source[0],batch_id=batch,row_number=2,
                            payload_json={},payload_sha256="c"*64,validation_status="VALID"))

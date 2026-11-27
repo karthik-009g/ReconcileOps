@@ -4,8 +4,9 @@ Revision ID: 0002_core_sources
 Revises: 0001_bootstrap
 """
 import sqlalchemy as sa
-from alembic import op
 from sqlalchemy.dialects import postgresql as pg
+
+from alembic import op
 
 revision = "0002_core_sources"
 down_revision = "0001_bootstrap"
@@ -262,6 +263,20 @@ def upgrade() -> None:
         END;
         $$;
     """)
+    op.execute("""
+        CREATE FUNCTION reject_finalized_batch_mutation() RETURNS trigger
+        LANGUAGE plpgsql AS $
+        BEGIN
+            IF OLD.status <> 'RECEIVED' THEN
+                RAISE EXCEPTION 'finalized batch immutable' USING ERRCODE = '23514';
+            END IF;
+            IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
+            RETURN NEW;
+        END;
+        $;
+    """)
+    op.execute("CREATE TRIGGER guard_finalized_batch BEFORE UPDATE OR DELETE ON import_batches "
+               "FOR EACH ROW EXECUTE FUNCTION reject_finalized_batch_mutation()")
     op.execute("CREATE TRIGGER guard_finalized_raw BEFORE INSERT OR UPDATE OR DELETE "
                "ON raw_import_rows FOR EACH ROW EXECUTE FUNCTION guard_raw_row_finalized()")
 
@@ -280,5 +295,6 @@ def downgrade() -> None:
     op.drop_table("import_batches")
     op.drop_table("users")
     op.drop_table("merchants")
+    op.execute("DROP FUNCTION reject_finalized_batch_mutation()")
     op.execute("DROP FUNCTION guard_raw_row_finalized()")
     op.execute("DROP FUNCTION reject_immutable_source_mutation()")
