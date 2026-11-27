@@ -1,0 +1,7 @@
+# Local synthetic demo (candidate, not release)
+
+Use `docker compose -f docker-compose.yml -f docker-compose.app.yml` throughout. Copy .env.example to .env and set distinct random POSTGRES_PASSWORD, JWT_SECRET and CSRF_SECRET (32+ bytes), DATABASE_URL (host localhost), COMPOSE_DATABASE_URL (host db) with matching passwords and database, and FRONTEND_ORIGIN matching the browser URL exactly. Keep LIVE_ENABLED=false. Build and start with `docker compose -f docker-compose.yml -f docker-compose.app.yml up -d --build --wait`. Migration is a one-shot prerequisite; db, api, worker, frontend are the four steady services. Frontend only at loopback port 3000; DB loopback for local tools. No API port is published by this overlay.
+
+Seed explicit local synthetic identities using backend venv and the two distinct 12+ character environment variables DEMO_ANALYST_PASSWORD and DEMO_REVIEWER_PASSWORD. From backend run `uv run --locked python -m scripts.seed_demo --import-demo` (omit flag for just accounts). Source data is frozen F02. It prints only demo emails and installation ID, not passwords. To start fresh, use a separate Compose project and volume; never use down -v routinely. Guarded reset command currently performs ownership preflight only and refuses destructive execution.
+
+CI builds from exact application dependency locks, but image digest pinning and local clean Windows deployment remain release gates. No live provider is enabled.

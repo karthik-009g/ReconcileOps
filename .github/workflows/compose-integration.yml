@@ -1,0 +1,72 @@
+name: Compose integration
+on:
+  pull_request:
+    branches: [main]
+    paths: ['backend/**','frontend/**','docker-compose*.yml','.dockerignore','.github/workflows/compose-integration.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      APP_ENV: test
+      POSTGRES_USER: reconcileops
+      POSTGRES_DB: reconcileops_test
+      COMPOSE_PROJECT_NAME: reconcileops_compose_ci
+      COMPOSE_FILE: docker-compose.yml:docker-compose.app.yml
+      LIVE_ENABLED: 'false'
+      FRONTEND_ORIGIN: http://127.0.0.1:3000
+      NEXT_TELEMETRY_DISABLED: '1'
+      E2E_FIXTURE: /tmp/reconcileops-compose-fixture/fixture.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.10'
+          enable-cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.20.0'
+      - name: Disposable secrets
+        run: |
+          secret=$(openssl rand -hex 24)
+          jwt=$(openssl rand -hex 32)
+          csrf=$(openssl rand -hex 32)
+          url="postgresql+psycopg://reconcileops:$secret@127.0.0.1:5432/reconcileops_test"
+          internal="postgresql+psycopg://reconcileops:$secret@db:5432/reconcileops_test"
+          for v in "$secret" "$jwt" "$csrf" "$url" "$internal"; do echo "::add-mask::$v"; done
+          printf 'POSTGRES_PASSWORD=%s\nDATABASE_URL=%s\nCOMPOSE_DATABASE_URL=%s\nJWT_SECRET=%s\nCSRF_SECRET=%s\n' "$secret" "$url" "$internal" "$jwt" "$csrf" >> "$GITHUB_ENV"
+      - name: Build actual images and start healthy services
+        run: |
+          docker compose config --quiet
+          docker compose build
+          docker compose up -d --wait --wait-timeout 180
+          test "$(docker compose exec -T db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc 'SELECT version_num FROM alembic_version')" = 0007_fixture_installation
+          docker compose exec -T worker python -m app.worker --healthcheck
+          docker compose exec -T api python -c 'from app.ml.navigation import configured_policy; p=configured_policy(); assert p.model is not None and p.fallback_reason is None; print(p.selected,p.model_digest)'
+          docker compose exec -T frontend node -e 'if(process.env.JWT_SECRET||process.env.DATABASE_URL||process.env.GROQ_API_KEY)process.exit(1)'
+          curl -fsS http://127.0.0.1:3000/login >/dev/null
+      - name: Prepare isolated browser fixture
+        working-directory: backend
+        run: |
+          uv sync --locked
+          mkdir -m 700 /tmp/reconcileops-compose-fixture
+          uv run --locked python -m scripts.browser_fixture create "$E2E_FIXTURE"
+      - name: Real Chromium on Compose
+        working-directory: frontend/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm test
+      - name: Independent persisted SQL verification
+        working-directory: backend
+        run: uv run --locked python -m scripts.browser_fixture verify "$E2E_FIXTURE"
+      - if: always()
+        run: docker compose down
