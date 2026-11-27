@@ -46,3 +46,6 @@ Source: ReconcileOps_v2_Arena_Next_Pass_Checklist.md, RO-01–RO-31 (original v2
 | ML-04 | Model not authority | §8.4.4 | T49,T51,T52 | Same pool and scope, exact authority unchanged, false high score/missing map blocked, explicit fallback | SPEC_UPDATED; RUNTIME_NOT_RUN |
 | ML-05 | Fair reproducible metrics | §8.4.5 | T50,T36,T44 | Paired held-out raw rows, Recall@k/MRR/AP, pool recall, no-positive and budget, frozen policy in live arms | SPEC_UPDATED; RUNTIME_NOT_RUN |
 | ML-06 | Interview ownership and feasible scope | §8.4.6,10,11 | T42,T44,T45 | Independent feature/score and repair, no fake results, exact final candidate receipts, deadline reserve intact | SPEC_UPDATED; RUNTIME_NOT_RUN |
+
+## v2.2-A1 evaluation amendment
+ADR-005 changes oracle/relevance-label authorship and independent review timing, not any RO-01–31 runtime acceptance predicate. For RO-01–06, RO-10 and all oracle-dependent tests retain exact family splits, hashes, source-based reference expectations, negative controls, raw failures and independent SQL where applicable. Final release requires documented independent human review. Do not claim independently human-authored labels.

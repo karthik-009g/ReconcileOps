@@ -1,11 +1,8 @@
-# Status — checkpoint 07
+# Status — oracle methodology amendment v2.2-A1
 
-Release: NOT_RELEASED. Target: FULL_AGENT unchanged.
+Release: NOT_RELEASED; target FULL_AGENT unchanged.
 
-- T01 DONE / PASS under ADR-004 containerized local toolchain plus independently verified remote runner.
-- T02 DONE / PASS documentary scope freeze.
-- T03 IN_PROGRESS / NOT_RUN: independent human labels and held-out freeze remain absent. Hard gate before financial engine.
-- T04 DONE / PASS on 2bc87757f2eafbbd851903840dfbfe2ae2318474, remote run 46025876528. Six tests, locked installation, real HTTP start/stop, migration and independent PG revision and disconnected 503 verified.
-- T05–T52 NOT_STARTED. No provider calls, financial engine or model training.
-
-Warnings: Starlette HTTPX test client deprecation and GitHub action runtime deprecation; assess before release. Windows clean clone remains a final gate. CSV governs; XLSX historical. T03 is now the remaining hard prerequisite for T05, T07 and T46.
+- T01, T02, T04 DONE / PASS. T04 merged in main at 38ac056.
+- T03 IN_PROGRESS: owner approved ADR-005; written expectations and a separate reference suite are being prepared. Full pre-engine freeze still pending; no claim of human authorship.
+- T05–T52 remain unaccepted. No financial production code or external calls.
+- Final independent human review remains required. Existing deprecation warnings and clean-clone gate remain open.
