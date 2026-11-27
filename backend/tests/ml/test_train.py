@@ -25,8 +25,8 @@ def test_validation_selection_and_numeric_parity(trained):
     assert manifest["test_used_for_selection"] is False
     assert report["parity_max_abs"]<=1e-8
     h=report["selected_heuristic"]["validation"]
-    l=report["selected_logistic"]["validation"]
-    assert manifest["selected_policy"]==("LEARNED" if l["recall_at_3"]-h["recall_at_3"]>=.03 and l["mrr"]>=h["mrr"] else "HEURISTIC")
+    logistic=report["selected_logistic"]["validation"]
+    assert manifest["selected_policy"]==("LEARNED" if logistic["recall_at_3"]-h["recall_at_3"]>=.03 and logistic["mrr"]>=h["mrr"] else "HEURISTIC")
     ranker=load_ranker(trained,sha(trained/"manifest.json"))
     assert 0<=ranker.learned(load_dataset(ROOT,"VALIDATION")[0].vector)<=1
     assert len(json.loads((trained/"validation-errors.json").read_text()))>=5

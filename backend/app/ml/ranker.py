@@ -12,7 +12,10 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def vector(values, n=len(FEATURE_NAMES)):
+FEATURE_COUNT = len(FEATURE_NAMES)
+
+
+def vector(values, n=FEATURE_COUNT):
     if not isinstance(values,(tuple,list)) or len(values)!=n or any(
         type(v) not in (float,int) or not math.isfinite(v) for v in values
     ):
