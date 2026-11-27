@@ -36,6 +36,21 @@ jobs:
             frontend/package.json
             frontend/package-lock.json
           if-no-files-found: error
+      - name: Export audited lock for exact Git blob transfer
+        run: |
+          if git ls-files --error-unmatch package-lock.json >/dev/null 2>&1; then exit 0; fi
+          python - <<'PY'
+          import base64, hashlib, json
+          from pathlib import Path
+          raw=Path('package-lock.json').read_bytes()
+          lock=json.loads(raw)
+          assert all(not p.get('resolved') or p['resolved'].startswith('https://registry.npmjs.org/') for p in lock['packages'].values())
+          print('LOCK_SHA256', hashlib.sha256(raw).hexdigest())
+          print('LOCK_BLOB_SHA', hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest())
+          encoded=base64.b64encode(raw).decode()
+          for i in range(0,len(encoded),12000):
+              print('LOCK_PART',i//12000,encoded[i:i+12000])
+          PY
       - name: Capture npm security audit
         run: npm audit --json > /tmp/frontend-npm-audit.json
         continue-on-error: true
