@@ -5,6 +5,7 @@ from uuid import uuid4
 from pwdlib import PasswordHash
 from sqlalchemy import Connection, select, text
 
+from app.core.config import database_allowed
 from app.db.models import fixture_ownership, merchants, users
 
 OWNER = "reconcileops-synthetic-v2"
@@ -14,7 +15,7 @@ def seed(conn: Connection, analyst_password: str, reviewer_password: str) -> dic
     if min(len(analyst_password), len(reviewer_password)) < 12 or analyst_password == reviewer_password:
         raise ValueError("distinct passwords of at least 12 characters required")
     database = conn.execute(text("select current_database()")).scalar_one()
-    if database not in {"reconcileops_demo", "reconcileops_test"}:
+    if not (database_allowed("development",database) or database_allowed("test",database)):
         raise ValueError("not an allowed synthetic database")
     conn.execute(text("select pg_advisory_xact_lock(14032602)"))
     marker = conn.execute(select(fixture_ownership)).mappings().one_or_none()

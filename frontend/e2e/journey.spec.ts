@@ -1,6 +1,6 @@
 import {test,expect} from "@playwright/test";
-import {readFileSync} from "node:fs";
-import {join} from "node:path";
+import {readFileSync,writeFileSync} from "node:fs";
+import {join,resolve} from "node:path";
 const fixture=JSON.parse(readFileSync(process.env.E2E_FIXTURE!,"utf8"));
 const data=fixture.directory;
 test("actual analyst-to-reviewer correction and refusal controls",async({page})=>{
@@ -53,6 +53,22 @@ test("actual analyst-to-reviewer correction and refusal controls",async({page})=
   await expect(page.getByText("Delivered 1 of 1 leads (budget 3); 0 remaining.",{exact:true})).toBeVisible();
   const ranked=await (await page.request.get(caseURL.replace("/cases/","/api/proxy/cases/")+"/ranked-leads?query=RSV-1&limit=3")).json();
   expect(ranked.ranks[0].stable_key).toBe("EVIDENCE:NOTE-1");
+  if(process.env.E2E_FALLBACK_CONTROL==="true"){
+    // This modifies only a disposable CI checkout, never the frozen Git blob
+    // or deployed model. Restore exact bytes in finally.
+    const path=resolve("../../artifacts/models/ranker-v1/manifest.json");
+    const original=readFileSync(path);
+    try{
+      writeFileSync(path,'{"schema_version":1,"selected_policy":"LEARNED"}');
+      await page.getByRole("button",{name:"Rank notes"}).click();
+      await expect(page.getByText("Fallback: MODEL_UNAVAILABLE_OR_INVALID",{exact:true})).toBeVisible();
+      const corrupt=await (await page.request.get(caseURL.replace("/cases/","/api/proxy/cases/")+"/ranked-leads?query=RSV-1&limit=3")).json();
+      expect(corrupt.ranking.fallback_reason).toBe("MODEL_UNAVAILABLE_OR_INVALID");
+      expect(corrupt.ranks[0].stable_key).toBe("EVIDENCE:NOTE-1");
+    }finally{writeFileSync(path,original);}
+    await page.getByRole("button",{name:"Rank notes"}).click();
+    await expect(page.getByText("Fallback: None — frozen policy",{exact:true})).toBeVisible();
+  }
   const missing=await page.request.get(caseURL.replace("/cases/","/api/proxy/cases/")+"/evidence/EVENT:OTHER");
   expect(missing.status()).toBe(404);
   await page.getByLabel("Mode").selectOption("AGENT_LIVE");

@@ -13,7 +13,7 @@ jobs:
     env:
       APP_ENV: test
       POSTGRES_USER: reconcileops
-      POSTGRES_DB: reconcileops_test
+      POSTGRES_DB: reconcileops_test_composeci
       COMPOSE_PROJECT_NAME: reconcileops_compose_ci
       COMPOSE_FILE: docker-compose.yml:docker-compose.app.yml
       LIVE_ENABLED: 'false'
@@ -39,8 +39,8 @@ jobs:
           secret=$(openssl rand -hex 24)
           jwt=$(openssl rand -hex 32)
           csrf=$(openssl rand -hex 32)
-          url="postgresql+psycopg://reconcileops:$secret@127.0.0.1:5432/reconcileops_test"
-          internal="postgresql+psycopg://reconcileops:$secret@db:5432/reconcileops_test"
+          url="postgresql+psycopg://reconcileops:$secret@127.0.0.1:5432/reconcileops_test_composeci"
+          internal="postgresql+psycopg://reconcileops:$secret@db:5432/reconcileops_test_composeci"
           for v in "$secret" "$jwt" "$csrf" "$url" "$internal"; do echo "::add-mask::$v"; done
           printf 'POSTGRES_PASSWORD=%s\nDATABASE_URL=%s\nCOMPOSE_DATABASE_URL=%s\nJWT_SECRET=%s\nCSRF_SECRET=%s\n' "$secret" "$url" "$internal" "$jwt" "$csrf" >> "$GITHUB_ENV"
       - name: Build actual images and start healthy services
@@ -51,7 +51,7 @@ jobs:
           docker compose run --rm --no-deps migrate
           docker compose run --rm --no-deps -e RESET_ISOLATED_CI=true api python -m scripts.reset_integration
           docker compose up -d --wait --wait-timeout 180
-          test "$(docker compose exec -T db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc 'SELECT version_num FROM alembic_version')" = 0007_fixture_installation
+          test "$(docker compose exec -T db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc 'SELECT version_num FROM alembic_version')" = 0008_reset_scope
           docker compose exec -T worker python -m app.worker --healthcheck
           docker compose exec -T api python -c 'from app.ml.navigation import configured_policy; p=configured_policy(); assert p.model is not None and p.fallback_reason is None; print(p.selected,p.model_digest)'
           docker compose exec -T frontend node -e 'if(process.env.JWT_SECRET||process.env.DATABASE_URL||process.env.GROQ_API_KEY)process.exit(1)'

@@ -17,6 +17,9 @@ def main():
     if settings.app_env!="test" or os.environ.get("RESET_ISOLATED_CI")!="true":
         raise SystemExit("isolated CI only")
     engine=build_engine(settings)
+    target="reconcileops_test_composeci"
+    if engine.url.database!=target:
+        raise SystemExit("exact isolated test DB required")
     try:
         with engine.begin() as conn:
             assert conn.execute(select(func.count()).select_from(m.merchants)).scalar_one()==0
@@ -25,7 +28,7 @@ def main():
             marker=conn.execute(select(m.fixture_ownership.c.installation_id)).scalar_one()
         try:
             with engine.begin() as conn:
-                reset_owned(conn,"test","reconcileops_test","reconcileops_test",uuid4())
+                reset_owned(conn,"test",target,target,uuid4())
         except ResetRefused:
             pass
         else:
@@ -37,7 +40,7 @@ def main():
             conn.execute(text("INSERT INTO reset_unrelated_sentinel VALUES (1)"))
         try:
             with engine.begin() as conn:
-                reset_owned(conn,"test","reconcileops_test","reconcileops_test",marker)
+                reset_owned(conn,"test",target,target,marker)
         except ResetRefused as exc:
             assert str(exc)=="UNEXPECTED_SCHEMA"
         else:
@@ -47,11 +50,11 @@ def main():
             assert conn.execute(select(func.count()).select_from(m.users)).scalar_one()==4
             conn.execute(text("DROP TABLE reset_unrelated_sentinel"))
         with engine.begin() as conn:
-            reset_owned(conn,"test","reconcileops_test","reconcileops_test",marker)
+            reset_owned(conn,"test",target,target,marker)
         # Independently query persisted post-state after commit.
         with engine.connect() as conn:
             assert conn.execute(select(m.fixture_ownership.c.installation_id)).scalar_one()==marker
-            assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one()=="0007_fixture_installation"
+            assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one()=="0008_reset_scope"
             for name,table in m.Base.metadata.tables.items():
                 if name!="fixture_ownership":
                     assert conn.execute(select(func.count()).select_from(table)).scalar_one()==0

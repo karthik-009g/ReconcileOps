@@ -19,6 +19,7 @@ jobs:
       FRONTEND_ORIGIN: http://127.0.0.1:3000
       BACKEND_INTERNAL_URL: http://127.0.0.1:8000
       NEXT_TELEMETRY_DISABLED: '1'
+      E2E_FALLBACK_CONTROL: 'true'
       E2E_FIXTURE: /tmp/reconcileops-browser-fixture/fixture.json
     steps:
       - uses: actions/checkout@v4
@@ -79,6 +80,7 @@ jobs:
           curl -fsS http://127.0.0.1:8000/health/ready
           curl -fsS http://127.0.0.1:3000/login >/dev/null
           (cd frontend/e2e && npm test)
+          git diff --exit-code -- artifacts/models/ranker-v1
           (cd backend && uv run --locked python -m scripts.browser_fixture verify "$E2E_FIXTURE")
       - uses: actions/upload-artifact@v4
         if: success()

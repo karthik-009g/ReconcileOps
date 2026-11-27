@@ -1,4 +1,5 @@
 """Bootstrap settings. No external provider or financial operation is enabled."""
+import re
 from pathlib import Path
 from typing import Literal
 
@@ -7,6 +8,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 
 ROOT = Path(__file__).resolve().parents[3]
+TEST_DB = re.compile(r"reconcileops_test(?:_[a-z0-9]{1,24})?\Z",re.ASCII)
+
+
+def database_allowed(app_env, name):
+    return (name=="reconcileops_demo" if app_env=="development" else
+            app_env=="test" and isinstance(name,str) and TEST_DB.fullmatch(name) is not None)
 
 
 class Settings(BaseSettings):
@@ -43,6 +50,5 @@ class Settings(BaseSettings):
 
     def validate_database_scope(self) -> None:
         url = make_url(self.database_url.get_secret_value())
-        expected = "reconcileops_test" if self.app_env == "test" else "reconcileops_demo"
-        if url.database != expected:
+        if not database_allowed(self.app_env,url.database):
             raise ValueError("Database name does not match application environment")

@@ -1,0 +1,40 @@
+{
+  "task_id": "T33",
+  "plan_version": "2.2-A1",
+  "verdict": "PASS",
+  "tested_sha": "e2738591faee808f1d749294ae10af27a7ce1af2",
+  "utc_timestamp": "2026-11-27T18:33:31Z",
+  "mode": "REMOTE_PR_CHROMIUM_POSTGRESQL",
+  "run_id": 46050161197,
+  "job_id": 140679188896,
+  "commands": [
+    {
+      "command": "npm test (Playwright real separate services)",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output": "2 passed (12.3s)"
+    },
+    {
+      "command": "uv run --locked python -m scripts.browser_fixture verify",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output": "5 successful imports, 4 event links, 1 approval, 1 applied action, sum 1565000; stale negative no approval/action, original 3 links retained"
+    }
+  ],
+  "test_node_ids": [
+    "frontend/e2e/journey.spec.ts"
+  ],
+  "positive_control": "Actual Chromium case, evidence drill, escaped NOTE, wrong key 404, RULES/FIXTURE picker, terminal polling stops and independent verifier display.",
+  "negative_control": "Escaped malicious NOTE, cross-key 404, live disabled, analyst approval forbidden, stale approval HTTP 409, duplicate idempotency.",
+  "independent_db_state_check": "Separate verification process with actual PostgreSQL assertions.",
+  "artifacts": [
+    {
+      "id": 15223812353,
+      "archive_sha256": "04a0a5dd887d3526c3d02fa686683c537f0b3c4d942d7f7e1a2bd728296d5aed"
+    }
+  ],
+  "limitations": [
+    "Historical remote task-level pass; not user local test; no full trace retained due credential exposure risk; screenshot retained. Strict receipt metadata refresh pending."
+  ],
+  "blockers": []
+}

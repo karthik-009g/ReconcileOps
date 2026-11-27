@@ -3,10 +3,10 @@ from uuid import UUID
 
 from sqlalchemy import select, text
 
+from app.core.config import database_allowed
 from app.db.models import Base, fixture_ownership
 from app.db.seed import OWNER
 
-ALLOWED={"development":"reconcileops_demo","test":"reconcileops_test"}
 HOSTS={"localhost","127.0.0.1","::1","db"}
 
 
@@ -16,7 +16,7 @@ class ResetRefused(ValueError):
 
 def validate_target(conn,app_env,target,confirm,installation):
     url=conn.engine.url
-    if (app_env not in ALLOWED or target!=ALLOWED[app_env] or confirm!=target
+    if (not database_allowed(app_env,target) or confirm!=target
             or url.database!=target or url.host not in HOSTS or url.drivername!="postgresql+psycopg"
             or url.query or not url.username or not url.password or not isinstance(installation,UUID)):
         raise ResetRefused("TARGET_REFUSED")
@@ -39,6 +39,8 @@ def reset_owned(conn,app_env,target,confirm,installation):
     Require stopped application services. No CASCADE, no dynamic user SQL,
     no database drops, and no reset of tables outside the known application.
     """
+    if app_env=="test" and target=="reconcileops_test":
+        raise ResetRefused("SHARED_TEST_RESET_REFUSED")
     if not conn.execute(text("SELECT pg_try_advisory_xact_lock(14032602)")).scalar_one():
         raise ResetRefused("RESET_LOCK_BUSY")
     validate_target(conn,app_env,target,confirm,installation)
