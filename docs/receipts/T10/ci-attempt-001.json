@@ -1,0 +1,17 @@
+{
+  "task_id": "T10",
+  "verdict": "FAIL",
+  "tested_sha": "c5d0d8dcac7cbf3e5fb53f92e2cb77727e80b2d1",
+  "run_id": 46034852032,
+  "job_id": 140627550765,
+  "commands": [
+    {
+      "command": "uv run --locked ruff check .",
+      "actual_exit": 1,
+      "output": "I001 test_revision_snapshot.py: test_import_service import belongs in third-party block"
+    }
+  ],
+  "limitations": [
+    "Snapshot tests not reached."
+  ]
+}

@@ -9,6 +9,7 @@ from uuid import uuid4
 import pytest
 from sqlalchemy import select, text
 from sqlalchemy.engine import make_url
+from test_import_service import NAMES, fixture, rewrite
 
 from app.core.config import Settings
 from app.db import models as m
@@ -16,8 +17,6 @@ from app.db.session import build_engine
 from app.domain.canonical import source_set_digest
 from app.services.import_service import ActorContext, import_source
 from app.services.revision_service import SnapshotIntegrityError, load_snapshot
-
-from test_import_service import NAMES, fixture, rewrite
 
 pytestmark=pytest.mark.integration
 BACKEND=Path(__file__).resolve().parents[1]
