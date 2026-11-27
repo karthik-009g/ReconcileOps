@@ -11,6 +11,7 @@ from app.domain.case_state import project_case
 from app.domain.reconciler import RulesConfig, classify
 from app.services.import_service import ActorContext, ImportRejected, lock_actor
 from app.services.revision_service import load_snapshot, scoped_rows
+from app.services.workflow_state import audit, supersede
 
 
 @dataclass(frozen=True)
@@ -64,7 +65,7 @@ def update_allocations(conn,mid,rid,observations,payout_ids,bank_ids):
                 bank_entry_id=bid,amount_minor=amount,created_run_id=rid))
 
 
-def update_cases(conn,mid,observations,observation_ids,now):
+def update_cases(conn,mid,observations,observation_ids,now,applied_case_id=None):
     cases={(r["entity_type"],r["stable_entity_key"]):r for r in conn.execute(select(m.exception_cases)
         .where(m.exception_cases.c.merchant_id==mid).order_by(m.exception_cases.c.id).with_for_update()).mappings()}
     for o in observations:
@@ -82,6 +83,16 @@ def update_cases(conn,mid,observations,observation_ids,now):
             conn.execute(m.exception_cases.insert().values(merchant_id=mid,entity_type=key[0],
                 stable_entity_key=key[1],**values))
         else:
+            if old["id"]==applied_case_id:
+                if old["workflow_state"]!="APPROVED" or o.financial_classification!="MATCHED":
+                    raise ValueError("apply case not matched")
+                values.update(workflow_state="RESOLVED_BY_ACTION",
+                    evidence_version=old["evidence_version"]+1,workflow_version=old["workflow_version"]+1,
+                    updated_at=now)
+            elif "workflow_state" in values:
+                supersede(conn,mid,old["id"],now,"OBSERVATION_CHANGED")
+                audit(conn,mid,None,"CASE",old["id"],"OBSERVATION_CHANGED",now,
+                      before=prior_hash,after=o.relevant_digest)
             conn.execute(m.exception_cases.update().where(m.exception_cases.c.id==old["id"]).values(**values))
     # Bank-only observations cease to exist when a credit becomes related or
     # coverage is lost. Hide the old observation from current counts, keep its
@@ -92,6 +103,7 @@ def update_cases(conn,mid,observations,observation_ids,now):
             continue
         state="RESOLVED_BY_DATA" if key[1] in allocated else "OPEN"
         if old["current_visible"] or old["workflow_state"]!=state:
+            supersede(conn,mid,old["id"],now,"OBSERVATION_HIDDEN")
             conn.execute(m.exception_cases.update().where(m.exception_cases.c.id==old["id"]).values(
                 current_visible=False,workflow_state=state,updated_at=now,
                 evidence_version=old["evidence_version"]+1,workflow_version=old["workflow_version"]+1))

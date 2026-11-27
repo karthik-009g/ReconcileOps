@@ -10,6 +10,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.v1.auth import router as auth_router
 from app.api.v1.financial import router as financial_router
+from app.api.v1.resolution import router as resolution_router
 from app.core.config import Settings
 from app.core.errors import install_errors
 from app.core.request_limits import BoundedBodyMiddleware
@@ -36,6 +37,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.add_middleware(BoundedBodyMiddleware)
     application.include_router(auth_router,prefix="/api/v1")
     application.include_router(financial_router,prefix="/api/v1")
+    application.include_router(resolution_router,prefix="/api/v1")
 
     @application.get("/health/live")
     def live() -> dict[str, str]:
