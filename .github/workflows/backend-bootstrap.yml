@@ -87,6 +87,17 @@ jobs:
           name: ranker-v1-training
           path: /tmp/reconcileops-ranker-v1/
           if-no-files-found: error
+      - name: Frozen grouped TEST evidence ranking experiment
+        working-directory: backend
+        run: uv run --locked python ../scripts/evaluate_ranker.py --data ../datasets/ranking --model ../artifacts/models/ranker-v1 --out /tmp/reconcileops-ranking-test
+      - name: Independently recompute ranking metrics
+        run: python scripts/verify_ranking.py /tmp/reconcileops-ranking-test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frozen-ranking-test
+          path: /tmp/reconcileops-ranking-test/
+          if-no-files-found: warn
       - name: Exercise actual HTTP server and shutdown
         working-directory: backend
         run: uv run --locked python scripts/smoke_http.py
