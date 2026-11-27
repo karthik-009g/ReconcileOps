@@ -1,20 +1,29 @@
 """T04 application shell: liveness is distinct from database readiness."""
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from secrets import token_hex
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.api.v1.auth import router as auth_router
+from app.api.v1.financial import router as financial_router
 from app.core.config import Settings
+from app.core.errors import install_errors
+from app.core.request_limits import BoundedBodyMiddleware
+from app.core.security import PASSWORD
 from app.db.session import build_engine, build_session_factory
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
-        engine = build_engine(settings or Settings())
+        actual_settings = settings or Settings()
+        engine = build_engine(actual_settings)
+        application.state.settings = actual_settings
+        application.state.dummy_password_hash = PASSWORD.hash(token_hex(32))
         application.state.engine = engine
         application.state.session_factory = build_session_factory(engine)
         try:
@@ -23,6 +32,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             engine.dispose()
 
     application = FastAPI(title="ReconcileOps", version="0.1.0", lifespan=lifespan)
+    install_errors(application)
+    application.add_middleware(BoundedBodyMiddleware)
+    application.include_router(auth_router,prefix="/api/v1")
+    application.include_router(financial_router,prefix="/api/v1")
 
     @application.get("/health/live")
     def live() -> dict[str, str]:

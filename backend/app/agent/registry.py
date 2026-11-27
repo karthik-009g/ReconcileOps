@@ -1,0 +1,195 @@
+"""Strict JSON tool allowlist, bounded actual deliveries and replayable safe trace."""
+import base64
+import hashlib
+import hmac
+import json
+import secrets
+from time import perf_counter
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from app.agent.models import ManifestBuilder
+from app.agent.tools import candidate_preview
+from app.domain.canonical import canonical_digest
+from app.domain.money import parse_minor
+
+MAX_CALLS=12
+PAGE_SIZE=20
+
+
+class ToolError(ValueError):
+    pass
+
+
+class Args(BaseModel):
+    model_config=ConfigDict(strict=True,extra="forbid")
+
+
+class Empty(Args):
+    pass
+
+
+class Page(Args):
+    cursor: str | None=Field(default=None,max_length=4096)
+
+
+class SearchEvents(Page):
+    reference: str | None=Field(default=None,min_length=1,max_length=128)
+    event_type: Literal["PAYMENT","FEE","REFUND","RESERVE","ADJUSTMENT"] | None=None
+    amount_minor: str | None=Field(default=None,max_length=20)
+
+
+class SearchEvidence(Page):
+    query: str=Field(min_length=1,max_length=128)
+    kind: Literal["NOTE","PROVIDER_MAP"] | None=None
+
+
+class GetSource(Args):
+    stable_key: str=Field(min_length=1,max_length=2058)
+
+
+class Simulate(Args):
+    event_key: str=Field(min_length=1,max_length=2058)
+
+
+SCHEMAS={"get_case_summary":Empty,"list_payout_events":Page,"search_related_events":SearchEvents,
+         "search_operational_evidence":SearchEvidence,"get_source_evidence":GetSource,
+         "simulate_candidate_link":Simulate}
+
+
+def schemas():
+    return [{"name":name,"parameters":schema.model_json_schema()} for name,schema in SCHEMAS.items()]
+
+
+def matches(query,text):
+    return query.casefold() in text.casefold()
+
+
+class Registry:
+    def __init__(self,scope,job_id,arm="FIXTURE",attempt=1):
+        if arm not in {"FIXTURE","AGENT_LIVE","RULES","FIXED_LIVE"}:
+            raise ValueError("unsupported arm")
+        self.scope=scope
+        self.manifest=ManifestBuilder(scope,job_id,arm,attempt)
+        self.trace=[]
+        self.secret=secrets.token_bytes(32)
+
+    def _cursor(self,query_digest,after):
+        body=json.dumps([self.scope.scope_digest,query_digest,after],separators=(",",":")).encode()
+        return base64.urlsafe_b64encode(hmac.new(self.secret,body,hashlib.sha256).digest()+body).decode().rstrip("=")
+
+    def _after(self,token,query_digest):
+        if token is None:
+            return None
+        try:
+            raw=base64.b64decode(token+"="*(-len(token)%4),altchars=b"-_",validate=True)
+            sig,body=raw[:32],raw[32:]
+            if not hmac.compare_digest(sig,hmac.new(self.secret,body,hashlib.sha256).digest()):
+                raise ValueError
+            scope,query,after=json.loads(body)
+            if scope!=self.scope.scope_digest or query!=query_digest or not isinstance(after,str):
+                raise ValueError
+            return after
+        except (ValueError,TypeError,UnicodeError):
+            raise ToolError("INVALID_CURSOR") from None
+
+    def _page(self,name,args,records):
+        query_digest=canonical_digest({"tool":name,"args":args.model_dump(exclude={"cursor"})})
+        after=self._after(args.cursor,query_digest)
+        ordered=sorted(records,key=lambda r:r.stable_key)
+        if after is not None:
+            if not any(r.stable_key==after for r in ordered):
+                raise ToolError("INVALID_CURSOR")
+            ordered=[r for r in ordered if r.stable_key>after]
+        selected=ordered[:PAGE_SIZE]
+        more=len(ordered)>PAGE_SIZE
+        return {"records":[r.wire() for r in selected],"truncated":more,
+                "next_cursor":self._cursor(query_digest,selected[-1].stable_key) if more else None,
+                "remaining_count":max(0,len(ordered)-len(selected))},selected
+
+    def _execute(self,name,args):
+        records=self.scope.records
+        if name=="get_case_summary":
+            # Summary only reveals calculated keys, not full payload records.
+            return {"case_key":self.scope.case_key,"observation":self.scope.observation.payload(),
+                    "coverage":dict(self.scope.coverage),"scope_digest":self.scope.scope_digest},[]
+        if name=="list_payout_events":
+            return self._page(name,args,[records[k] for k in self.scope.linked_events])
+        if name=="search_related_events":
+            if args.reference is None and args.event_type is None and args.amount_minor is None:
+                raise ToolError("FILTER_REQUIRED")
+            amount=parse_minor(args.amount_minor) if args.amount_minor is not None else None
+            rows=[r for r in records.values() if r.source_type=="EVENTS"
+                  and r.stable_key not in self.scope.assigned_events
+                  and (args.event_type is None or r.payload["event_type"]==args.event_type)
+                  and (amount is None or parse_minor(r.payload["signed_amount_minor"])==amount)
+                  and (args.reference is None or any(matches(args.reference,r.payload[k])
+                       for k in ("event_id","source_reference","settlement_batch_id")))]
+            return self._page(name,args,rows)
+        if name=="search_operational_evidence":
+            if not args.query.strip():
+                raise ToolError("FILTER_REQUIRED")
+            rows=[r for r in records.values() if r.source_type=="EVIDENCE"
+                  and (args.kind is None or r.payload["kind"]==args.kind)
+                  and any(matches(args.query,str(r.payload[k] or "")) for k in
+                          ("record_id","lookup_key","source_reference","text","event_ref","payout_ref"))]
+            return self._page(name,args,rows)
+        if name=="get_source_evidence":
+            row=records.get(args.stable_key)
+            if row is None:
+                raise ToolError("NOT_FOUND")
+            return {"record":row.wire()},[row]
+        if name=="simulate_candidate_link":
+            result=candidate_preview(self.scope,args.event_key)
+            # Preview deliberately does not deliver undisclosed full facts.
+            return result,[]
+        raise ToolError("UNKNOWN_TOOL")
+
+    def call(self,name,arguments,call_id=None):
+        started=perf_counter()
+        if self.manifest.budget_consumed>=MAX_CALLS and self.manifest.arm!="RULES":
+            raise ToolError("CALL_BUDGET_EXHAUSTED")
+        self.manifest.budget_consumed+=1
+        sequence=self.manifest.budget_consumed
+        cid=call_id or f"call-{sequence}"
+        if not isinstance(cid,str) or not cid or len(cid)>128:
+            raise ToolError("INVALID_CALL_ID")
+        if any(row["call_id"]==cid for row in self.trace):
+            raise ToolError("DUPLICATE_CALL_ID")
+        request_digest=None
+        try:
+            if name not in SCHEMAS:
+                raise ToolError("UNKNOWN_TOOL")
+            if not isinstance(arguments,dict) or len(json.dumps(arguments,ensure_ascii=True))>8192:
+                raise ToolError("INVALID_ARGUMENTS")
+            args=SCHEMAS[name].model_validate(arguments)
+            request_digest=canonical_digest({"tool":name,"args":args.model_dump()})
+            result,delivered=self._execute(name,args)
+            self.manifest.delivered(delivered,cid)
+            self.trace.append({"call_id":cid,"tool":name,"request_digest":request_digest,
+                "result_digest":canonical_digest(result),"evidence_keys":[r.stable_key for r in delivered],
+                "status":"OK","elapsed_ms":round((perf_counter()-started)*1000)})
+            return result
+        except (ValidationError,ValueError,TypeError,KeyError) as exc:
+            code=str(exc) if isinstance(exc,ToolError) else "INVALID_ARGUMENTS_OR_SCOPE"
+            self.trace.append({"call_id":cid,"tool":name if name in SCHEMAS else "UNKNOWN",
+                "request_digest":request_digest,"result_digest":None,"evidence_keys":[],
+                "status":code,"elapsed_ms":round((perf_counter()-started)*1000)})
+            raise ToolError(code) from None
+
+    def exhaustive_rules_read(self):
+        """Unrestricted deterministic baseline, no artificial call cap."""
+        if self.manifest.arm!="RULES":
+            raise ToolError("WRONG_ARM")
+        records=[self.scope.records[k] for k in sorted(self.scope.records)]
+        self.manifest.delivered(records,"rules-exhaustive")
+        return [r.wire() for r in records]
+
+    def fixed_context(self):
+        """Exact serialized delivered records, never count accessible-only facts."""
+        if self.manifest.arm!="FIXED_LIVE":
+            raise ToolError("WRONG_ARM")
+        records=[self.scope.records[k] for k in sorted(self.scope.records)[:PAGE_SIZE]]
+        self.manifest.delivered(records,"fixed-context")
+        return {"records":[r.wire() for r in records],"truncated":len(self.scope.records)>PAGE_SIZE}

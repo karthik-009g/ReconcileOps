@@ -1,0 +1,33 @@
+{
+  "task_id": "T46",
+  "plan_version": "2.2-A1",
+  "verdict": "PASS",
+  "tested_sha": "30ab7dc661ba15013c911014212f9825c877d753",
+  "run_id": 46034329095,
+  "job_id": 140625783241,
+  "commands": [
+    {
+      "command": "python -m pytest -q -rs tests/ranking",
+      "actual_exit": 0,
+      "output": "2 passed in 0.17s"
+    },
+    {
+      "command": "python scripts/generate_ranking_data.py --seed 42 --out /tmp/reconcileops-ranking",
+      "actual_exit": 0,
+      "output": "120 contexts, 1076 candidates, 100 positives, 32 no-positive; TRAIN 60, VALIDATION 20, TEST 40"
+    },
+    {
+      "command": "cmp all six frozen generated files against regeneration",
+      "actual_exit": 0
+    }
+  ],
+  "artifacts": {
+    "manifest_blob": "0d8091e048b3fa20428c1f048d04e7d2fed22909",
+    "manifest_sha256": "677a21b1c041b0c65356b73785463a6edf52bc040fb4418d4aeefc69babe7e77",
+    "source_ci": "https://github.com/karthik-009g/ReconcileOps/actions/runs/46034329095",
+    "spot_checks": "docs/evaluation/ranking-corpus-review.md"
+  },
+  "limitations": [
+    "AI-assisted synthetic source graph labels; six distinct predeclared template groups, exact masked-template checks are not complete semantic near-duplicate detection. No human review or model training yet."
+  ]
+}

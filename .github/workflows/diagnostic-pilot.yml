@@ -1,0 +1,28 @@
+name: Diagnostic pilot
+on:
+  pull_request:
+    branches: [main]
+    paths: ['scripts/diagnostic_pilot.py', 'tests/pilot/**', 'datasets/fixtures/PILOT-*/**', '.github/workflows/diagnostic-pilot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pytest==8.3.5
+      - run: python -m pytest -q tests/pilot
+      - run: python scripts/diagnostic_pilot.py --out artifacts/reports/pilot/diagnostic.jsonl
+      - run: git diff --exit-code -- datasets/fixtures
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diagnostic-pilot-traces
+          path: artifacts/reports/pilot/diagnostic.jsonl
+          if-no-files-found: error

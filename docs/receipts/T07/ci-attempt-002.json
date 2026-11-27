@@ -1,0 +1,22 @@
+{
+  "task_id": "T07",
+  "plan_version": "2.2-A1",
+  "verdict": "FAIL",
+  "tested_sha": "83aad1ecaed78be063e3cd31b1152bc5b69ec304",
+  "run_id": 46031152329,
+  "job_id": 140614982166,
+  "commands": [
+    {
+      "command": "uv run --locked ruff check .",
+      "actual_exit": 0
+    },
+    {
+      "command": "uv run --locked alembic upgrade head",
+      "actual_exit": 1,
+      "output": "Dollar-quote delimiter collapsed to a single dollar during text replacement; PostgreSQL syntax error in reject_finalized_batch_mutation(). Transaction failed; no schema acceptance."
+    }
+  ],
+  "limitations": [
+    "No schema tests reached."
+  ]
+}

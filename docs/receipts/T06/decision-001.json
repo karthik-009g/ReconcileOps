@@ -1,0 +1,13 @@
+{
+  "task_id": "T06",
+  "decision": "LIVE_BLOCKED",
+  "current_operating_mode": "RULES_FIRST_WITH_OFFLINE_FIXTURE_DIAGNOSTIC",
+  "reason": "No explicit provider/model/data/spending authorization supplied. Pilot deterministic RULES and scripted FIXTURE agree on all 5 scenarios; no evidence of actual adaptive model behavior or superiority.",
+  "runtime_verdict": "NOT_RUN",
+  "provider": null,
+  "model": null,
+  "external_requests": 0,
+  "authorized_spend_usd": 0,
+  "revisit": "Request explicit provider, model, synthetic-only data policy and maximum request/token/USD caps before any live call; continue BASE tasks. FULL_AGENT remains target, contingent on actual authorized LIVE evidence.",
+  "source_receipt": "docs/receipts/T05/ci-attempt-001.json"
+}

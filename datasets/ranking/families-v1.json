@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "authorship": "AI-assisted predeclared navigation graph families, separate from end-to-end fixtures; no model/features selected",
+  "families": [
+    {
+      "id": "terminal-shift-register",
+      "split": "TRAIN",
+      "count": 30,
+      "kind": "PAYMENT",
+      "namespace": "TS",
+      "memo": "terminal shift settlement",
+      "path": [
+        "shift-register",
+        "terminal-journal"
+      ],
+      "positive": [
+        "Till {ref} closed against shift register {lead}; open journal {authority}.",
+        "Cashier handover for {ref}: shift {lead} points to journal {authority}."
+      ],
+      "negative": [
+        "Terminal shift {ref} is a duplicate display entry; journal {wrong} belongs to another till.",
+        "Till {other} completed at the same amount {amount}; its shift register is {wrong}.",
+        "Shift {ref} closed; no journal pointer was recorded.",
+        "Cashier {other} requested a new printer; register {wrong} is hardware inventory.",
+        "Till {ref} shift supervisor requested cash-count recount; the log {wrong} contains no settlement pointer.",
+        "Journal {wrong} concerns damaged receipt stock for till {other}.",
+        "The terminal {ref} display was reset after close; audit copy has no financial journal.",
+        "Drawer {other} shows cash variance {amount}; no connection to selected till.",
+        "Shift roster for till {ref} names a replacement cashier, not a journal entry.",
+        "A reconciliation note for till {other} references a receipt printer, not a settlement."
+      ]
+    },
+    {
+      "id": "remittance-counterfoil",
+      "split": "TRAIN",
+      "count": 30,
+      "kind": "ADJUSTMENT",
+      "namespace": "RC",
+      "memo": "remittance counterfoil",
+      "path": [
+        "counterfoil-index",
+        "remittance-advice"
+      ],
+      "positive": [
+        "Counterfoil {ref} was filed under advice locator {lead}; retrieve advice {authority}.",
+        "Bank back-office index {lead} cross-references counterfoil {ref} and remittance advice {authority}."
+      ],
+      "negative": [
+        "Counterfoil {ref} appears on an unverified draft; advice {wrong} covers a different remittance.",
+        "Advice {wrong} shows {amount} on counterfoil {other}.",
+        "Bank scan for {ref} is unreadable; no advice locator exists.",
+        "Remittance envelope {other} was returned to sender, reference {wrong}.",
+        "Counterfoil {ref} has a postage stamp but no bank advice identifier.",
+        "Mailroom index {wrong} lists envelope {other} as misplaced, not a posted payment.",
+        "A handwritten total {amount} for counterfoil {other} was never validated.",
+        "The bank agent annotated counterfoil {ref} as copied; no advice cross-reference.",
+        "Remittance batch {other} was stored in a different ledger under {wrong}.",
+        "Envelope routing for {ref} lists office destination only; no transaction locator."
+      ]
+    },
+    {
+      "id": "gateway-abort-trace",
+      "split": "VALIDATION",
+      "count": 10,
+      "kind": "PAYMENT",
+      "namespace": "GA",
+      "memo": "gateway aborted batch trace",
+      "path": [
+        "gateway-trace-index",
+        "processor-export"
+      ],
+      "positive": [
+        "Abort sequence {ref}: correlate trace {lead} with processor export {authority} to verify whether capture survived.",
+        "Trace bridge {lead} lists {authority} for sequence {ref}; check actual capture state."
+      ],
+      "negative": [
+        "Retry sequence {other} used the same amount {amount}; trace {wrong} is not the original.",
+        "Abort {ref} is mentioned in a heartbeat; there is no capture pointer.",
+        "A dashboard claimed {ref} was captured; it references only unrelated trace {wrong}.",
+        "Trace {wrong} is a gateway maintenance event for {other}.",
+        "Sequence {ref} appears in a latency histogram; it has no processor export reference.",
+        "Gateway alert {wrong} recorded retry storm for sequence {other} only.",
+        "The timeout estimate {amount} attached to {other} is not a settled amount.",
+        "Sequence {ref} was included in an uptime ticket without transaction identity.",
+        "Trace {wrong} records a health check, not a payment capture.",
+        "A local dashboard suppressed duplicate telemetry for {ref}; no export link is provided."
+      ]
+    },
+    {
+      "id": "withholding-tax-register",
+      "split": "VALIDATION",
+      "count": 10,
+      "kind": "FEE",
+      "namespace": "WT",
+      "memo": "withholding tax adjustment",
+      "path": [
+        "certificate-index",
+        "tax-register"
+      ],
+      "positive": [
+        "Withholding docket {ref} has certificate locator {lead}; compare register line {authority}.",
+        "Certificate {lead} records a cross-index for docket {ref}; inspect register {authority} for the actual amount."
+      ],
+      "negative": [
+        "Docket {ref} has a preliminary amount {amount}, but certificate {wrong} is for another period.",
+        "Certificate {wrong} covers docket {other}, same amount {amount}.",
+        "Register display for {ref} omits certificate identity.",
+        "Tax office announcement {other} was attached to unrelated certificate {wrong}.",
+        "Tax docket {ref} is in a filing checklist with no register location.",
+        "Register {wrong} holds a previous-period withholding line for {other}.",
+        "A draft estimate {amount} for docket {other} is not an issued certificate.",
+        "Certificate scan for {ref} contains an unreadable index; no ledger pointer.",
+        "The tax clerk requested a new form for {ref}; no finalized record is cited.",
+        "Register {wrong} is a blank sample associated with docket {other}."
+      ]
+    },
+    {
+      "id": "account-migration-alias",
+      "split": "TEST",
+      "count": 20,
+      "kind": "PAYMENT",
+      "namespace": "AM",
+      "memo": "merchant account migration alias",
+      "path": [
+        "migration-crosswalk",
+        "account-history"
+      ],
+      "positive": [
+        "Legacy alias {ref} resolves through crosswalk {lead}; inspect account-history record {authority} before matching.",
+        "Migration bundle {lead} contains alias {ref} and historical account locator {authority}; confirm ownership."
+      ],
+      "negative": [
+        "Alias {ref} also appears in a training example; history {wrong} is for a different account.",
+        "Merchant alias {other} paid {amount}; migration bundle {wrong} does not contain the selected alias.",
+        "Migration checklist mentions {ref}, but no historical account locator is supplied.",
+        "Alias table {wrong} describes a sandbox account {other}, not a settlement.",
+        "Alias {ref} was present in an onboarding email with no historical account locator.",
+        "Migration bundle {wrong} concerns disabled sandbox alias {other}.",
+        "A dashboard shows legacy alias {ref} but does not resolve current ownership.",
+        "A coincident payment {amount} for alias {other} was posted to an unrelated account.",
+        "Migration policy for {ref} lists the effective date without account history.",
+        "The identity crosswalk {wrong} is a rejected draft for alias {other}."
+      ]
+    },
+    {
+      "id": "incident-chronology",
+      "split": "TEST",
+      "count": 20,
+      "kind": "ADJUSTMENT",
+      "namespace": "IC",
+      "memo": "provider incident timeline",
+      "path": [
+        "incident-chronology",
+        "provider-recovery-record"
+      ],
+      "positive": [
+        "Timeline for incident {ref} points via chronology {lead} to provider recovery record {authority}; verify the correction independently.",
+        "Incident chronology {lead} associates {ref} with recovery evidence locator {authority}, including conflicting recovery attempts."
+      ],
+      "negative": [
+        "Incident {other} has the same impact {amount}; recovery locator {wrong} belongs to another outage.",
+        "Timeline mentions {ref} but the entry is speculation with no source pointer.",
+        "The support chat claims incident {ref} is resolved; recovery {wrong} predates it.",
+        "Incident {other} was a scheduled drill; chronology {wrong} concerns training.",
+        "Incident {ref} is listed in a service-status summary without recovery record locator.",
+        "Recovery {wrong} relates to scheduled maintenance for incident {other}.",
+        "A monitoring estimate of impact {amount} for incident {other} was never reconciled.",
+        "Incident {ref} has a retrospective meeting invite but no source evidence.",
+        "Chronology {wrong} references a synthetic incident drill {other}.",
+        "Incident {ref} was marked resolved in chat; no provider recovery reference exists."
+      ]
+    }
+  ]
+}

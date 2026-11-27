@@ -1,10 +1,3 @@
-# Status — reference freeze, checkpoint 10
+# Status — financial API and scoped evidence tools verified
 
-Release: NOT_RELEASED. Target FULL_AGENT unchanged; ADR-005 evaluation methodology.
-
-- T01, T02, T04 DONE / PASS; backend merged at 38ac056.
-- T03 DONE / PASS under revised pre-engine reference-freeze gate, tested candidate 75bed5e49cff2c387feaa432596a71ad133d75dc, run 46029685417: 124 tests; 58 labeled scenarios, 305 unique raw source files with exact SHA-256, 12 heldout scenarios, six abstentions. Human review deferred to final release. See freeze-v1.json and reference-freeze-004.json.
-- T05, T07 and T46 now dependency-ready following merge of this freeze. Runtime financial assertions, PostgreSQL transactions and agent/model training not executed.
-- Remaining final gates: independent human review, clean clone, full financial/security/replay/UI/live evidence. No external model calls authorized.
-
-Frozen evaluator inputs must not be modified without documented version and rerun. Do not use heldout labels for feature/prompt tuning. Original XLSX remains historical; CSV authoritative.
+Release NOT_RELEASED; target FULL_AGENT. T01–T05,T07–T14,T16,T19,T46–T48 DONE/PASS (18 historical task passes). T06 LIVE_BLOCKED decision. T14 actual TCP authenticated financial workflow, 159 backend tests, independent SQL total; T19 scoped registry and manifest verified; T16 metadata tests passed, actual G1 remains NOT_RELEASED (historical receipts need complete digest refresh; T15 pending). T18 dependency-ready. No live provider requests or authorization, no independent apply verifier, approval workflow, worker or frontend. Final clean-clone and human review required. PR #4 open until full final checks; CSV authoritative.

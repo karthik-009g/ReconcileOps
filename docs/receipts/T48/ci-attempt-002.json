@@ -1,0 +1,29 @@
+{
+  "task_id": "T48",
+  "verdict": "PASS",
+  "tested_sha": "2d3bcf55ed0fbdf9bc020391a251c2f2ea17137b",
+  "run_id": 46037286221,
+  "job_id": 140635790158,
+  "commands": [
+    {
+      "command": "uv run --locked pytest -q",
+      "actual_exit": 0,
+      "output": "137 passed, 7 warnings"
+    },
+    {
+      "command": "uv run --locked python ../scripts/train_ranker.py --data ../datasets/ranking --out /tmp/reconcileops-ranker-v1",
+      "actual_exit": 0,
+      "output": "HEURISTIC; Recall@3 0.75 both; MRR heuristic .645238 logistic .665476; AP .267312/.270805; parity 2.7755575615628914e-16; 104 concrete ranked errors."
+    }
+  ],
+  "artifacts": {
+    "path": "artifacts/models/ranker-v1",
+    "artifact_id": 15217797051,
+    "archive_sha256": "f73cb7e86549758c95ccdbc5b1d32ebcc3891b0f10361020003809e91eaf1eef",
+    "manifest_sha256": "673598f1525ec949112e954c22cf193ce31bb1e0ad1c0546a9acc8d3b74aa1c2",
+    "ranker_sha256": "4d241687b30e2fe651d44302324b8206943e2067499bbb3d58157a210612a9b0"
+  },
+  "limitations": [
+    "Synthetic six-family corpus; validation only, 14 positive contexts; negative learned-vs-heuristic result, no generalization or financial authority claim. TEST experiment T50 deferred; forest offline only. sklearn penalty parameter deprecation warning on locked version retained."
+  ]
+}
