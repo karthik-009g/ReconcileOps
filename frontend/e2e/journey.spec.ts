@@ -21,12 +21,15 @@ test("actual analyst-to-reviewer correction and refusal controls",async({page})=
   await page.getByLabel("Source file").setInputFiles({name:"bad.csv",mimeType:"text/csv",buffer:Buffer.from("broken_header\nbad\n")});
   await upload.click();
   await expect(page.getByRole("alert")).toBeVisible();
+  await expect(upload).toBeEnabled();
   for(const [kind,name] of Object.entries(fixture.files) as [string,string][]){
     await page.getByLabel("Source type").selectOption(kind);
     await page.getByLabel("Source file").setInputFiles(join(data,name));
     const response=page.waitForResponse(r=>r.url().endsWith("/api/proxy/imports")&&r.request().method()==="POST");
     await upload.click();
-    expect((await response).status()).toBe(201);
+    const received=await response;
+    const outcome=await received.json();
+    expect(received.status(),kind+" import returned "+(outcome.error?.code??"success")).toBe(201);
     await expect(page.getByText('"filename": "'+name+'"',{exact:false})).toBeVisible();
     await expect(page.getByText('"status": "SUCCEEDED"',{exact:false})).toBeVisible();
   }

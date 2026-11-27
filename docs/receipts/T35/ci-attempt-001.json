@@ -1,0 +1,21 @@
+{
+  "task_id": "T35",
+  "verdict": "FAIL",
+  "tested_sha": "981a6aec42dff1f24ccaaf728794cc14af310c9c",
+  "run_id": 46048663952,
+  "job_id": 140674215792,
+  "commands": [
+    {
+      "command": "npm ci; npm audit --audit-level=high; npx playwright install --with-deps chromium",
+      "actual_exit": 0
+    },
+    {
+      "command": "npm test (actual browser)",
+      "actual_exit": 1,
+      "output": "Expected upload HTTP 201, received 422; initial login passed; downstream assertions not executed."
+    }
+  ],
+  "limitations": [
+    "Failure retained; add sanitized source type/error code and real form extraction, exact browser lock. No claim E2E success."
+  ]
+}

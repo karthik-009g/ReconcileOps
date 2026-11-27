@@ -56,7 +56,6 @@ jobs:
         run: npm ci && npm run build
       - working-directory: frontend/e2e
         run: |
-          if ! test -f package-lock.json; then npm install --package-lock-only --ignore-scripts; fi
           npm ci
           npm audit --audit-level=high
           npx playwright install --with-deps chromium
