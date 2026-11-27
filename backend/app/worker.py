@@ -9,7 +9,6 @@ from app.core.config import Settings
 from app.db.session import build_engine
 from app.services.job_service import execute_one
 
-
 HEARTBEAT=Path("/tmp/reconcileops-worker-heartbeat")
 
 

@@ -63,6 +63,12 @@ test("actual analyst-to-reviewer correction and refusal controls",async({page})=
   await page.getByRole("button",{name:"Start investigation"}).click();
   await expect(page.getByText("FIXTURE · COMPLETED",{exact:true})).toBeVisible({timeout:45000});
   await expect(page.getByText("Verified proposal · PROPOSED",{exact:true})).toBeVisible();
+  let terminalPolls=0;
+  const watch=(r:{url:()=>string})=>{if(r.url().includes("/api/proxy/investigations/"))terminalPolls++;};
+  page.on("request",watch);
+  await page.waitForTimeout(1800);
+  page.off("request",watch);
+  expect(terminalPolls).toBe(0);
   await expect(page.getByRole("button",{name:"Approve",exact:true})).toHaveCount(0);
   const history=await (await page.request.get(caseURL.replace("/cases/","/api/proxy/cases/")+"/history")).json();
   const pid=history.jobs[0].proposal_id;
@@ -97,4 +103,51 @@ test("actual analyst-to-reviewer correction and refusal controls",async({page})=
   await expect(page.getByText("Verified proposal · APPLIED",{exact:true})).toBeVisible();
   await expect(page.getByText("APPLIED",{exact:true})).toBeVisible();
   await page.screenshot({path:"/tmp/reconcileops-browser-results/resolved.png",fullPage:true});
+});
+
+
+test("stale reviewer view refuses correction after actual source revision change",async({browser})=>{
+  const stale=JSON.parse(readFileSync(join(data,"..","stale","fixture.json"),"utf8"));
+  const analyst=await browser.newContext();
+  const reviewer=await browser.newContext();
+  try{
+    const a=await analyst.newPage(),r=await reviewer.newPage();
+    async function login(page:typeof a,email:string,password:string,role:string){
+      await page.goto("http://127.0.0.1:3000/login");
+      await page.getByLabel("Email").fill(email);await page.getByLabel("Password").fill(password);
+      await page.getByRole("button",{name:"Sign in"}).click();
+      await expect(page.getByText(role,{exact:true})).toBeVisible();
+    }
+    await login(a,stale.analyst_email,stale.analyst_password,"ANALYST");
+    async function post(path:string,body:unknown,multipart=false){
+      const {csrf}=await (await a.request.get("http://127.0.0.1:3000/api/csrf")).json();
+      const headers={origin:"http://127.0.0.1:3000","x-csrf-token":csrf};
+      return a.request.post("http://127.0.0.1:3000/api/proxy/"+path,multipart?{headers,multipart:body as Record<string,string|{name:string;mimeType:string;buffer:Buffer}>}:{headers,data:body});
+    }
+    for(const [kind,name] of Object.entries(stale.files) as [string,string][]){
+      const response=await post("imports",{source_type:kind,file:{name,mimeType:kind==="COVERAGE"?"application/json":"text/csv",buffer:readFileSync(join(stale.directory,name))}},true);
+      expect(response.status(),kind).toBe(201);
+    }
+    expect((await post("reconciliation-runs",{mode:"CURRENT",as_of:"2026-11-24T12:00:00+05:30"})).status()).toBe(201);
+    const cases=await (await a.request.get("http://127.0.0.1:3000/api/proxy/cases")).json();
+    const cid=cases.items[0].case_id;
+    const url="http://127.0.0.1:3000/cases/"+cid;
+    await a.goto(url);
+    await a.getByRole("button",{name:"Start investigation"}).click();
+    await expect(a.getByText("Verified proposal · PROPOSED",{exact:true})).toBeVisible({timeout:45000});
+    await login(r,stale.reviewer_email,stale.reviewer_password,"REVIEWER");
+    await r.goto(url);
+    await expect(r.getByText("Verified proposal · PROPOSED",{exact:true})).toBeVisible();
+    await r.getByLabel("Decision reason").fill("Review from previously loaded context");
+    const late=await post("imports",{source_type:"EVIDENCE",file:{name:"late-note.csv",mimeType:"text/csv",buffer:readFileSync(join(stale.directory,"late-note.csv"))}},true);
+    expect(late.status()).toBe(201);
+    const response=r.waitForResponse(x=>x.url().endsWith("/approve")&&x.request().method()==="POST");
+    await r.getByRole("button",{name:"Approve",exact:true}).click();
+    expect((await response).status()).toBe(409);
+    await expect(r.getByText("Conflict or stale proposal. Refresh before another decision.",{exact:true})).toBeVisible();
+    await expect(r.getByRole("button",{name:"Approve",exact:true})).toBeDisabled();
+    await r.getByRole("button",{name:"Refresh case"}).click();
+    await expect(r.getByText("Verified proposal · STALE",{exact:true})).toBeVisible();
+    await expect(r.getByRole("button",{name:"Apply verified correction"})).toHaveCount(0);
+  }finally{await analyst.close();await reviewer.close();}
 });

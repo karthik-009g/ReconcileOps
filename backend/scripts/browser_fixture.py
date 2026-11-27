@@ -1,5 +1,6 @@
 """Disposable browser fixture and independent SQL verification; credentials never printed."""
 import argparse
+import csv
 import json
 from pathlib import Path
 from secrets import token_hex
@@ -15,7 +16,7 @@ from app.domain.parser import parse_csv
 from scripts.smoke_financial_http import NAMES, ROOT, rewrite
 
 
-def create(engine,path):
+def create(engine,path,with_stale=True):
     code="BROWSER-"+uuid4().hex
     account={}
     with engine.begin() as conn:
@@ -46,6 +47,23 @@ def create(engine,path):
         (directory/NAMES[kind]).write_bytes(raw)
     path.write_text(json.dumps(account|{"merchant_id":str(mid),"directory":str(directory),"files":NAMES}))
     path.chmod(0o600)
+    if with_stale:
+        stale=path.parent/"stale"
+        stale.mkdir(mode=0o700)
+        create(engine,stale/"fixture.json",False)
+        late=raw_note(code_from_fixture(stale/"fixture.json"))
+        (stale/"sources"/"late-note.csv").write_bytes(late)
+
+
+def code_from_fixture(path):
+    # Read the exact merchant code from the synthetic source file.
+    with (path.parent/"sources"/NAMES["PAYOUTS"]).open() as stream:
+        return next(csv.DictReader(stream))["merchant_id"]
+
+
+def raw_note(code):
+    return ("record_id,merchant_id,kind,lookup_key,event_ref,payout_ref,observed_at,source_reference,text\n"
+            f"NOTE-LATE,{code},NOTE,RSV-1,,,2026-11-23T10:06:00+05:30,LATE-1,New synthetic note\n").encode()
 
 
 def verify(engine,path):
@@ -59,6 +77,18 @@ def verify(engine,path):
         assert total==1565000
         assert conn.execute(select(func.count()).select_from(m.import_batches).where(
             m.import_batches.c.merchant_id==mid,m.import_batches.c.status=="SUCCEEDED")).scalar_one()==5
+    stale_path=path.parent/"stale"/"fixture.json"
+    stale_mid=UUID(json.loads(stale_path.read_text())["merchant_id"])
+    with engine.connect() as conn:
+        assert conn.execute(select(func.count()).select_from(m.applied_actions).where(
+            m.applied_actions.c.merchant_id==stale_mid)).scalar_one()==0
+        assert conn.execute(select(func.count()).select_from(m.approval_decisions).where(
+            m.approval_decisions.c.merchant_id==stale_mid)).scalar_one()==0
+        assert conn.execute(select(m.resolution_proposals.c.state).where(
+            m.resolution_proposals.c.merchant_id==stale_mid)).scalar_one()=="STALE"
+        assert conn.execute(select(func.count()).select_from(m.event_payout_links).where(
+            m.event_payout_links.c.merchant_id==stale_mid)).scalar_one()==3
+    print("Browser stale negative: no approval/action, original 3 links retained PASS")
     print("Browser independent SQL: 5 successful imports, 4 event links, 1 approval, 1 applied action, sum 1565000 PASS")
 
 

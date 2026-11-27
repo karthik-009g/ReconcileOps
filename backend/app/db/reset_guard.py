@@ -39,8 +39,9 @@ def reset_owned(conn,app_env,target,confirm,installation):
     Require stopped application services. No CASCADE, no dynamic user SQL,
     no database drops, and no reset of tables outside the known application.
     """
+    if not conn.execute(text("SELECT pg_try_advisory_xact_lock(14032602)")).scalar_one():
+        raise ResetRefused("RESET_LOCK_BUSY")
     validate_target(conn,app_env,target,confirm,installation)
-    conn.execute(text("SELECT pg_advisory_xact_lock(14032602)"))
     # Refuse unrelated sessions, including idle application pools. This is
     # an operational safeguard, not a substitute for stopping the services.
     others=conn.execute(text("SELECT count(*) FROM pg_stat_activity WHERE datname=current_database() "
