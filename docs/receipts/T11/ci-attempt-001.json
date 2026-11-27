@@ -1,0 +1,23 @@
+{
+  "task_id": "T11",
+  "verdict": "PASS",
+  "tested_sha": "c2ca2992e63bedf651e923e5ea6b595d6bd567f5",
+  "run_id": 46036914799,
+  "job_id": 140634531340,
+  "commands": [
+    {
+      "command": "uv run --locked ruff check .; alembic upgrade head; alembic check",
+      "actual_exit": 0
+    },
+    {
+      "command": "uv run --locked pytest -q",
+      "actual_exit": 0,
+      "output": "133 passed, 1 warning in 25.72s"
+    }
+  ],
+  "positive_control": "24 frozen materialized operational DEV outcomes; 3 isolated overflow/conflict controls and shared-bank ambiguity; independent SQL SUM on explicit links.",
+  "negative_control": "No allocation on incomplete equal totals, global ambiguity, overflow, invalid authority, timing/reference mismatch; no greedy matching.",
+  "limitations": [
+    "Pure matcher only; persistence T12. Due uses inclusive IST calendar date per frozen H05 and F08. Rejected source uploads verified by T09, not reconciled as normalized data. Heldout end-to-end suite not run."
+  ]
+}
