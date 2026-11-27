@@ -1,6 +1,5 @@
 """Alembic runtime uses the same validated environment as the application."""
 from alembic import context
-
 from app.core.config import Settings
 from app.db.session import Base, build_engine
 
