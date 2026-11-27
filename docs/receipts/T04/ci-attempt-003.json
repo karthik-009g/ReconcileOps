@@ -1,0 +1,71 @@
+{
+  "plan_version": "2.2",
+  "task_id": "T04",
+  "mode": "REMOTE_CI_LOCKED",
+  "verdict": "PASS",
+  "tested_sha": "2bc87757f2eafbbd851903840dfbfe2ae2318474",
+  "utc_timestamp": "2026-11-27T15:33:30Z",
+  "run_id": 46025876528,
+  "job_id": 140597023266,
+  "commands": [
+    {
+      "command": "docker compose config --quiet; docker compose up -d --wait --wait-timeout 120 db; psql SELECT 1",
+      "actual_exit": 0
+    },
+    {
+      "command": "uv sync --locked",
+      "actual_exit": 0,
+      "output": "60 resolved; 57 installed on Python 3.12"
+    },
+    {
+      "command": "uv run --locked ruff check .",
+      "actual_exit": 0,
+      "output": "All checks passed"
+    },
+    {
+      "command": "uv run --locked alembic upgrade head; uv run --locked alembic current",
+      "actual_exit": 0,
+      "output": "0001_bootstrap (head)"
+    },
+    {
+      "command": "uv run --locked pytest -q",
+      "actual_exit": 0,
+      "output": "6 passed, 1 warning in 1.10s"
+    },
+    {
+      "command": "uv run --locked python scripts/smoke_http.py",
+      "actual_exit": 0,
+      "output": "Actual HTTP live, ready and OpenAPI checks PASS; Actual HTTP server unreachable after shutdown: PASS"
+    },
+    {
+      "command": "psql SELECT version_num FROM alembic_version",
+      "actual_exit": 0,
+      "output": "independent assertion 0001_bootstrap passed"
+    },
+    {
+      "command": "docker compose stop db; TestClient live 200, ready 503",
+      "actual_exit": 0
+    }
+  ],
+  "relevant_files": {
+    "backend/uv.lock": "git blob c3c3171e5714683726c0eb9ebf421b7f03bfb337"
+  },
+  "test_node_ids": [
+    "tests/test_health.py::test_import_and_liveness_without_database",
+    "tests/test_health.py::test_unreachable_database_is_not_ready",
+    "tests/test_health.py::test_reject_sqlite",
+    "tests/test_health.py::test_reject_wrong_database_scope",
+    "tests/test_health.py::test_live_disabled",
+    "tests/test_health.py::test_real_postgres_readiness"
+  ],
+  "independent_db_state_check": "SELECT 1 and SELECT version_num independently verified using psql",
+  "positive_control": "Actual Uvicorn HTTP and real PG",
+  "negative_control": "Stopped PG returns 503 while liveness remains 200; actual HTTP server unreachable after shutdown",
+  "artifacts": {
+    "ci": "https://github.com/karthik-009g/ReconcileOps/actions/runs/46025876528"
+  },
+  "blockers": [],
+  "limitations": [
+    "Remote CI acceptance, not local Windows clean clone. Empty baseline only; no financial tables or authorization. Starlette httpx deprecation warning and GitHub action runtime warnings retained; investigate before final release."
+  ]
+}
