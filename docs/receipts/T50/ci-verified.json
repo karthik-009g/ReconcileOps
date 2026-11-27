@@ -1,0 +1,52 @@
+{
+  "plan_version": "2.2-A1",
+  "tested_sha": "2b836304cdee325c904485fe2f2b0fd6926b56fe",
+  "utc_timestamp": "2026-11-27T18:14:34Z",
+  "mode": "REMOTE_PR_POSTGRESQL",
+  "verdict": "PASS",
+  "run_id": 46047774924,
+  "job_id": 140671234420,
+  "limitations": [
+    "Historical task-level evidence, full release receipt digest refresh required.",
+    "AI-assisted synthetic corpus; independent human semantic review outstanding. No live model inference."
+  ],
+  "blockers": [],
+  "task_id": "T50",
+  "commands": [
+    {
+      "command": "uv run --locked python ../scripts/evaluate_ranker.py --data ../datasets/ranking --model ../artifacts/models/ranker-v1 --out /tmp/reconcileops-ranking-test",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output": "40 contexts, logistic Recall@3 .9667 vs heuristic .8000"
+    },
+    {
+      "command": "python scripts/verify_ranking.py /tmp/reconcileops-ranking-test",
+      "expected_exit": 0,
+      "actual_exit": 0
+    },
+    {
+      "command": "uv run --locked pytest -q",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output": "211 passed, 7 warnings"
+    }
+  ],
+  "test_node_ids": [
+    "tests/test_adversarial_investigation.py",
+    "tests/ml/test_navigation.py"
+  ],
+  "positive_control": "Same candidate pool across 4 policies, positive and no-positive denominators, exact AP/recall/MRR recomputed. 5 failure examples in report.",
+  "negative_control": "Adversarial NOTE and removal of authority cannot authorize link; absent map ineligible; corrupt model fallback; no TEST-based runtime switch.",
+  "independent_db_state_check": "DEV perturbation asserts 3 original links and zero applied actions.",
+  "artifacts": [
+    {
+      "id": 15223157683,
+      "archive_sha256": "14dffb341aebb083c451dc9aad4cc4c49a4a275650b2883dae01a1ea2785fb5c"
+    },
+    {
+      "id": 15223312372,
+      "archive_sha256": "3e6432ea7d127476461a02be496831748258cb26b47071941c80104c80a870fd"
+    }
+  ],
+  "report": "docs/evaluation/RANKER_REPORT.md"
+}
