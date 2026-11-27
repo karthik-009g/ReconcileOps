@@ -54,11 +54,13 @@ jobs:
         run: uv run --locked python -m scripts.check_sign_mutation
       - name: Generate actual DEV financial regression report
         working-directory: backend
-        run: uv run --locked python -m scripts.financial_regression_report --out /tmp/reconcileops-financial-report.json
+        run: uv run --locked python ../scripts/run_benchmark.py --suite deterministic --out /tmp/reconcileops-financial
+      - name: Independently verify deterministic financial metrics
+        run: python scripts/verify_deterministic.py /tmp/reconcileops-financial
       - uses: actions/upload-artifact@v4
         with:
           name: financial-regression-report
-          path: /tmp/reconcileops-financial-report.json
+          path: /tmp/reconcileops-financial/
           if-no-files-found: error
       - name: Execute frozen heldout offline benchmark
         working-directory: backend
