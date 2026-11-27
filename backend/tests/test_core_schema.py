@@ -61,7 +61,7 @@ def source(db):
 def test_real_schema_and_revision(db):
     expected=set(m.Base.metadata.tables)
     assert expected <= set(inspect(db).get_table_names())
-    assert db.execute(text("select version_num from alembic_version")).scalar_one()=="0005_case_visibility"
+    assert db.execute(text("select version_num from alembic_version")).scalar_one()=="0006_controlled_resolution"
     assert db.execute(text("select current_database()")).scalar_one()=="reconcileops_test"
 
 
