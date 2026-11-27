@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "names": [
+    "memo_token_jaccard",
+    "memo_trigram_jaccard",
+    "partial_reference_overlap",
+    "event_type_keyword",
+    "description_token_jaccard",
+    "time_gap_clipped",
+    "time_missing",
+    "amount_mentioned"
+  ],
+  "bounds": [
+    0,
+    1
+  ],
+  "normalization": "NFC casefold ASCII alphanumeric tokens; trigrams over normalized space-separated text; partial reference contiguous overlap min four chars against compact note tokens",
+  "time_window_hours": 168,
+  "missing_time": "gap=1, indicator=1; future rows excluded",
+  "amount": "exact canonical integer-paise text with digit boundaries; no target event inspected",
+  "forbidden": [
+    "IDs except visible business references",
+    "family",
+    "seed",
+    "label",
+    "graph",
+    "authority",
+    "future data",
+    "outcome",
+    "approval"
+  ],
+  "heuristic_weights": [
+    0.2,
+    0.15,
+    0.3,
+    0.1,
+    0.1,
+    -0.1,
+    -0.05,
+    0.05
+  ],
+  "selection": "Fixed predeclared baseline; validation-only weight grid selection in T48. No test-driven tuning."
+}
