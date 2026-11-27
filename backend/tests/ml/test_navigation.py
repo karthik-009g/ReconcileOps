@@ -31,8 +31,8 @@ def test_ranker_pool_policy_and_exact_lookup(scoped):
     assert policy.model is not None and policy.selected=="HEURISTIC"
     learned=NavigationPolicy(replace(policy.model,policy="LEARNED"),policy.model_digest,None)
     h,_,hm,_=rank_notes(scope,"pager",rows,policy)
-    l,_,lm,_=rank_notes(scope,"pager",rows,learned)
-    assert {r.stable_key for r in h}=={r.stable_key for r in l}
+    learned_rows,_,lm,_=rank_notes(scope,"pager",rows,learned)
+    assert {r.stable_key for r in h}=={r.stable_key for r in learned_rows}
     assert hm["pool_count"]==lm["pool_count"]==200 and hm["excluded_count"]==5
     registry=Registry(scope,"ranked",ranking_policy=policy)
     args={"query":"pager","kind":"NOTE"}
