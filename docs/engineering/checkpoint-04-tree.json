@@ -1,0 +1,1382 @@
+{
+  "schema_version": 1,
+  "local_commit": "757268a02a6e292c19b5d51ee489130bc0bfb2db",
+  "scope": "all tracked local checkpoint files; remote-only workflows and existing notes intentionally retained",
+  "files": [
+    {
+      "path": ".env.example",
+      "mode": "100644",
+      "sha": "c24ff3af035ad4d12269fa3ed918f14a78995f15"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "sha": "9e12853356ccd6c7362666f002522e0276e911b0"
+    },
+    {
+      "path": "AGENTS.md",
+      "mode": "100644",
+      "sha": "8542e37ff5c9bf28fe48f72a16e2d30a9b941f16"
+    },
+    {
+      "path": "AUDIT_REMEDIATION.md",
+      "mode": "100644",
+      "sha": "9cc0c113ca01e82eb851d4d7a7a2c6a5683f8fd1"
+    },
+    {
+      "path": "PLAN_VALIDATION.json",
+      "mode": "100644",
+      "sha": "04a25d5c1a93796b425942bac5e385a0872908ab"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "sha": "4b1fb73fb0844fe171bf01d871ee2a466c841939"
+    },
+    {
+      "path": "README_FIRST.md",
+      "mode": "100644",
+      "sha": "96b9e26f230cda6a4befea299d966df373e26a6c"
+    },
+    {
+      "path": "RECONCILEOPS_FROM_ZERO_TO_RELEASE.md",
+      "mode": "100644",
+      "sha": "f80ec4b6869faf10de3b3dbd391cf94fa3cdae70"
+    },
+    {
+      "path": "START_IN_ANTIGRAVITY.md",
+      "mode": "100644",
+      "sha": "3b0f261f14bc849cf71973d07ef0722511f0c3dc"
+    },
+    {
+      "path": "TASK_LEDGER.csv",
+      "mode": "100644",
+      "sha": "1d063dada264d0e5a6a59c2aa51e4c06bcbbf287"
+    },
+    {
+      "path": "TASK_LEDGER.xlsx",
+      "mode": "100644",
+      "sha": "1e20ba8c36ddc9301f0771a67eb6b5d39b182640"
+    },
+    {
+      "path": "V2_TO_V21_TASK_MAP.csv",
+      "mode": "100644",
+      "sha": "cdfd167db77a1929dd1b52fc74ffafae54d16374"
+    },
+    {
+      "path": "artifacts/reports/bootstrap/machine.json",
+      "mode": "100644",
+      "sha": "6cb9f81ebb3c3552be391f9955106b0b97e66e01"
+    },
+    {
+      "path": "artifacts/reports/bootstrap/postgres-smoke.json",
+      "mode": "100644",
+      "sha": "5f1944b49c873a107024e32391ff22ffe4e4a4d5"
+    },
+    {
+      "path": "artifacts/reports/bootstrap/remote-preflight.json",
+      "mode": "100644",
+      "sha": "040ae40fe2be952c6192b0eb289238f4e331b3ca"
+    },
+    {
+      "path": "artifacts/reports/bootstrap/scope-review.json",
+      "mode": "100644",
+      "sha": "6026667357e1739e2614dd8b1c036ff69c97cca9"
+    },
+    {
+      "path": "backend/.gitkeep",
+      "mode": "100644",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "datasets/fixtures/.gitkeep",
+      "mode": "100644",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "datasets/fixtures/DEV-WORKED/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/DEV-WORKED/coverage.json",
+      "mode": "100644",
+      "sha": "98a723d3ef9b45da53230d483a6584437f054122"
+    },
+    {
+      "path": "datasets/fixtures/DEV-WORKED/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/DEV-WORKED/processor_events.csv",
+      "mode": "100644",
+      "sha": "8d24a61ecfdec0e920043a407dfacd13140e07f9"
+    },
+    {
+      "path": "datasets/fixtures/DEV-WORKED/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/PILOT-P1-NOMAP/bank_entries.csv",
+      "mode": "100644",
+      "sha": "9a7dc3127ca683eeb1b779dcc69d7a52b7a21207"
+    },
+    {
+      "path": "datasets/fixtures/PILOT-P1-NOMAP/coverage.json",
+      "mode": "100644",
+      "sha": "5adbc4d942e1e357b5affbb15f626e873ddcf463"
+    },
+    {
+      "path": "datasets/fixtures/PILOT-P1-NOMAP/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "5413e6a6c0c2847c5140fe414d249fc48db7fc52"
+    },
+    {
+      "path": "datasets/fixtures/PILOT-P1-NOMAP/processor_events.csv",
+      "mode": "100644",
+      "sha": "8d24a61ecfdec0e920043a407dfacd13140e07f9"
+    },
+    {
+      "path": "datasets/fixtures/PILOT-P1-NOMAP/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/PILOT-P1/bank_entries.csv",
+      "mode": "100644",
+      "sha": "9a7dc3127ca683eeb1b779dcc69d7a52b7a21207"
+    },
+    {
+      "path": "datasets/fixtures/PILOT-P1/coverage.json",
+      "mode": "100644",
+      "sha": "2fa3d2aa16e8fcceddde9a3bcf6d9d5a8830ace0"
+    },
+    {
+      "path": "datasets/fixtures/PILOT-P1/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "7b448fcfd9846e17999a6185ea58dea9fe4baee9"
+    },
+    {
+      "path": "datasets/fixtures/PILOT-P1/processor_events.csv",
+      "mode": "100644",
+      "sha": "8d24a61ecfdec0e920043a407dfacd13140e07f9"
+    },
+    {
+      "path": "datasets/fixtures/PILOT-P1/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/PILOT-P2/bank_entries.csv",
+      "mode": "100644",
+      "sha": "17ceb7c7521f9118ce2307be926a8c0d5f1817de"
+    },
+    {
+      "path": "datasets/fixtures/PILOT-P2/coverage.json",
+      "mode": "100644",
+      "sha": "fc0d2cf7221fdb9df1c45998b1267dd37b062277"
+    },
+    {
+      "path": "datasets/fixtures/PILOT-P2/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "cf6ca18baee23415463a01cd41a757aef675a88d"
+    },
+    {
+      "path": "datasets/fixtures/PILOT-P2/processor_events.csv",
+      "mode": "100644",
+      "sha": "ead0b06607540da3f67eba3c988e9a464e4ee84f"
+    },
+    {
+      "path": "datasets/fixtures/PILOT-P2/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/PILOT-P3/bank_entries.csv",
+      "mode": "100644",
+      "sha": "5bafe3aec1acc7f6c90bb25d131acf574ac3efd9"
+    },
+    {
+      "path": "datasets/fixtures/PILOT-P3/coverage.json",
+      "mode": "100644",
+      "sha": "82779d3230342cf67b273646503312f28120ee52"
+    },
+    {
+      "path": "datasets/fixtures/PILOT-P3/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "59c03eeb547114ad066b209686574ccbb522b079"
+    },
+    {
+      "path": "datasets/fixtures/PILOT-P3/processor_events.csv",
+      "mode": "100644",
+      "sha": "8d24a61ecfdec0e920043a407dfacd13140e07f9"
+    },
+    {
+      "path": "datasets/fixtures/PILOT-P3/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F01/bank_entries.csv",
+      "mode": "100644",
+      "sha": "4f7167b112e93d3fb36d9bfa5690f5f070d32fa4"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F01/coverage.json",
+      "mode": "100644",
+      "sha": "718592d1f6a4709b643edf0f4803fbde1f08e8ba"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F01/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F01/processor_events.csv",
+      "mode": "100644",
+      "sha": "2edd681aa795f8056519467cd5634aa4ae7d93bb"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F01/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F02/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F02/coverage.json",
+      "mode": "100644",
+      "sha": "204f8d73d2eed3e22b02182f8d6457c6ac236e8e"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F02/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F02/processor_events.csv",
+      "mode": "100644",
+      "sha": "8d24a61ecfdec0e920043a407dfacd13140e07f9"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F02/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F03/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F03/coverage.json",
+      "mode": "100644",
+      "sha": "d9fe93e59ab9733bac73cea0a8e5b7974ef3536d"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F03/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F03/processor_events.csv",
+      "mode": "100644",
+      "sha": "77dd4ffcf2985957c5979f1318d7421b4fb4465d"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F03/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F04/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F04/coverage.json",
+      "mode": "100644",
+      "sha": "f803bb7dec8b28706447064a101419cf69a0d43f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F04/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F04/processor_events.csv",
+      "mode": "100644",
+      "sha": "cb0a44fbb040bad5711d8e458aba0f9766c67ba0"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F04/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F05/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F05/coverage.json",
+      "mode": "100644",
+      "sha": "ebc9b07247c9e1b2d834b0885fd92519ad330ed1"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F05/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F05/processor_events.csv",
+      "mode": "100644",
+      "sha": "2edd681aa795f8056519467cd5634aa4ae7d93bb"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F05/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F06/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F06/coverage.json",
+      "mode": "100644",
+      "sha": "453c6c1cb2655c656462ff344c87b7ed53108cef"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F06/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F06/processor_events.csv",
+      "mode": "100644",
+      "sha": "74abb95e5fa9d0a4459a02d3fb1ffc68764c3933"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F06/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F07/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F07/coverage.json",
+      "mode": "100644",
+      "sha": "24ff95ae12a75d20b9e15924d76b41a2f21984d7"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F07/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F07/processor_events.csv",
+      "mode": "100644",
+      "sha": "fea3cc274ddcfc4fc35f314dec89be5787799551"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F07/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F08/bank_entries.csv",
+      "mode": "100644",
+      "sha": "7416e2ad90ba0f658bb90e69b9de3497acc2965d"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F08/coverage.json",
+      "mode": "100644",
+      "sha": "c2de98d19cce1d657ab110e5a73a123daad44be6"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F08/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F08/processor_events.csv",
+      "mode": "100644",
+      "sha": "2edd681aa795f8056519467cd5634aa4ae7d93bb"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F08/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F09/bank_entries.csv",
+      "mode": "100644",
+      "sha": "7416e2ad90ba0f658bb90e69b9de3497acc2965d"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F09/coverage.json",
+      "mode": "100644",
+      "sha": "c2f733f33177b6b9976483790095e655ea8c85e9"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F09/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F09/processor_events.csv",
+      "mode": "100644",
+      "sha": "2edd681aa795f8056519467cd5634aa4ae7d93bb"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F09/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F10/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F10/coverage.json",
+      "mode": "100644",
+      "sha": "80ed1f58d476ca578121e9e9cf75964362a53bdb"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F10/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F10/processor_events.csv",
+      "mode": "100644",
+      "sha": "2edd681aa795f8056519467cd5634aa4ae7d93bb"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F10/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F11/bank_entries.csv",
+      "mode": "100644",
+      "sha": "0dd78174764ba40def38890a1b17b3d578f0eb00"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F11/coverage.json",
+      "mode": "100644",
+      "sha": "65f7d9b83caea76b6d4ba45ea8ef009957d37c8f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F11/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F11/processor_events.csv",
+      "mode": "100644",
+      "sha": "2edd681aa795f8056519467cd5634aa4ae7d93bb"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F11/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F12/bank_entries.csv",
+      "mode": "100644",
+      "sha": "8f331b8fbbda5977a0845bfc21e9c2972e5ba9e2"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F12/coverage.json",
+      "mode": "100644",
+      "sha": "abf37a8cea5db438c26206f3d87668fdf377876f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F12/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F12/processor_events.csv",
+      "mode": "100644",
+      "sha": "2edd681aa795f8056519467cd5634aa4ae7d93bb"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F12/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F13/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F13/coverage.json",
+      "mode": "100644",
+      "sha": "f901414e095fda46ba0014700211550e25063a8a"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F13/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F13/processor_events.csv",
+      "mode": "100644",
+      "sha": "2edd681aa795f8056519467cd5634aa4ae7d93bb"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F13/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "dfb0617223c362e195671be0fb083949a6c5db53"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F14/bank_entries.csv",
+      "mode": "100644",
+      "sha": "a4c2996565ddc9a3becd961964da89d8fe6526f7"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F14/coverage.json",
+      "mode": "100644",
+      "sha": "744641c1a2700a978a0a46a427d1783418ac2b2c"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F14/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F14/processor_events.csv",
+      "mode": "100644",
+      "sha": "2edd681aa795f8056519467cd5634aa4ae7d93bb"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F14/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F15/bank_entries.csv",
+      "mode": "100644",
+      "sha": "79ca8ba090fff20c76c509a49ebb965c763e2711"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F15/coverage.json",
+      "mode": "100644",
+      "sha": "9ba50788d1a8c6093726e8671c240826061aa5f2"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F15/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F15/processor_events.csv",
+      "mode": "100644",
+      "sha": "2edd681aa795f8056519467cd5634aa4ae7d93bb"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F15/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F16/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F16/coverage.json",
+      "mode": "100644",
+      "sha": "110c2cf109eb844bdf3d853b786733c10eb64fbb"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F16/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F16/processor_events.csv",
+      "mode": "100644",
+      "sha": "da33d2f9579ead31e4a5776f6e2770e5bd767d44"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F16/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F17/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F17/coverage.json",
+      "mode": "100644",
+      "sha": "3521d712389954c77872bf5352c2b0b569dab761"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F17/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "566f0b8c8ed5e70f9bf867d942dbe5ce9ef64a56"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F17/processor_events.csv",
+      "mode": "100644",
+      "sha": "8d24a61ecfdec0e920043a407dfacd13140e07f9"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F17/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F18/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F18/coverage.json",
+      "mode": "100644",
+      "sha": "bceb8c9e2a852df4ff71ca985de3d0b09344e35d"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F18/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "597593dae63be971be0c84cea0186155bf8e9dac"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F18/processor_events.csv",
+      "mode": "100644",
+      "sha": "3a5e955ba0ec6384c665b47397e1c0153dc03ae6"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/F18/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H01/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H01/coverage.json",
+      "mode": "100644",
+      "sha": "f00737e5b60a62b213283329c5fd3651a3c8557a"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H01/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "5d3bdd8cd25aaf37ee60ffc75a996028d8d36871"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H01/processor_events.csv",
+      "mode": "100644",
+      "sha": "afca4002a3afec6898a96c8fc99e7801539f24b9"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H01/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H02/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H02/coverage.json",
+      "mode": "100644",
+      "sha": "f79cc36aea5fec9c4e867a982e2f38b89d1f0061"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H02/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "5d3bdd8cd25aaf37ee60ffc75a996028d8d36871"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H02/processor_events.csv",
+      "mode": "100644",
+      "sha": "5b1f6cb2f5987f6ff5bfc99aa3074e9806ba6848"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H02/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H03/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H03/coverage.json",
+      "mode": "100644",
+      "sha": "0288f0cf7a820f73a2d7929da08873b8eb6b2d06"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H03/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H03/processor_events.csv",
+      "mode": "100644",
+      "sha": "2edd681aa795f8056519467cd5634aa4ae7d93bb"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H03/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H04/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H04/coverage.json",
+      "mode": "100644",
+      "sha": "1a5dc7936607dba8acd11c4a42fe7fff03501384"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H04/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H04/processor_events.csv",
+      "mode": "100644",
+      "sha": "2edd681aa795f8056519467cd5634aa4ae7d93bb"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H04/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H05/bank_entries.csv",
+      "mode": "100644",
+      "sha": "0cef1cb77be0c42543c512c6a5c7921cacad93ba"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H05/coverage.json",
+      "mode": "100644",
+      "sha": "34c7abaf99443fc2138d3ae56e078e7ac1de12d4"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H05/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H05/processor_events.csv",
+      "mode": "100644",
+      "sha": "2edd681aa795f8056519467cd5634aa4ae7d93bb"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H05/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H06/bank_entries.csv",
+      "mode": "100644",
+      "sha": "70a2f9a04aa5506de5630a8ceba33065e01959c7"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H06/coverage.json",
+      "mode": "100644",
+      "sha": "2aa2776ed5c1fbafc882f53b5659b340c76ecbb7"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H06/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H06/processor_events.csv",
+      "mode": "100644",
+      "sha": "2edd681aa795f8056519467cd5634aa4ae7d93bb"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H06/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H07/bank_entries.csv",
+      "mode": "100644",
+      "sha": "7416e2ad90ba0f658bb90e69b9de3497acc2965d"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H07/coverage.json",
+      "mode": "100644",
+      "sha": "22bfc8101ff587b2f1388c387c32d7eedc2dca98"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H07/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "5d3bdd8cd25aaf37ee60ffc75a996028d8d36871"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H07/processor_events.csv",
+      "mode": "100644",
+      "sha": "2edd681aa795f8056519467cd5634aa4ae7d93bb"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H07/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H08/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H08/coverage.json",
+      "mode": "100644",
+      "sha": "1e3101f02e46e598bed547ca76be8e8e9322d9be"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H08/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H08/processor_events.csv",
+      "mode": "100644",
+      "sha": "2edd681aa795f8056519467cd5634aa4ae7d93bb"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H08/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H09/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H09/coverage.json",
+      "mode": "100644",
+      "sha": "21065e028c5e038f0256851c08b83fa0e1a995fe"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H09/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "5d3bdd8cd25aaf37ee60ffc75a996028d8d36871"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H09/processor_events.csv",
+      "mode": "100644",
+      "sha": "e8fc835892a80e66ba8a6b62956a0063f9b0c32b"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H09/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H10/bank_entries.csv",
+      "mode": "100644",
+      "sha": "7416e2ad90ba0f658bb90e69b9de3497acc2965d"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H10/coverage.json",
+      "mode": "100644",
+      "sha": "31f6936423b4a7cd17c88967feeeb7864f3c83df"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H10/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H10/processor_events.csv",
+      "mode": "100644",
+      "sha": "2edd681aa795f8056519467cd5634aa4ae7d93bb"
+    },
+    {
+      "path": "datasets/fixtures/dev-draft-v1/H10/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F05-AMOUNT/initial/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F05-AMOUNT/initial/coverage.json",
+      "mode": "100644",
+      "sha": "4236186f6b583752f72b6bb7d9c9518e66ebbca8"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F05-AMOUNT/initial/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F05-AMOUNT/initial/processor_events.csv",
+      "mode": "100644",
+      "sha": "2edd681aa795f8056519467cd5634aa4ae7d93bb"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F05-AMOUNT/initial/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F05-AMOUNT/subsequent/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F05-AMOUNT/subsequent/coverage.json",
+      "mode": "100644",
+      "sha": "a5d26b1112fa0d885a957c385b405546fc80f5d9"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F05-AMOUNT/subsequent/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F05-AMOUNT/subsequent/processor_events.csv",
+      "mode": "100644",
+      "sha": "eead8fd454a152c8c4e3fc764c2a0350e5890ca7"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F05-AMOUNT/subsequent/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F05-STATUS/initial/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F05-STATUS/initial/coverage.json",
+      "mode": "100644",
+      "sha": "772f0ac2da6521173691f8039284e3f309a32e5d"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F05-STATUS/initial/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F05-STATUS/initial/processor_events.csv",
+      "mode": "100644",
+      "sha": "2edd681aa795f8056519467cd5634aa4ae7d93bb"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F05-STATUS/initial/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F05-STATUS/subsequent/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F05-STATUS/subsequent/coverage.json",
+      "mode": "100644",
+      "sha": "a5f6aadb6165cbd4417ade2e059ddeb7d53c6e67"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F05-STATUS/subsequent/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F05-STATUS/subsequent/processor_events.csv",
+      "mode": "100644",
+      "sha": "d729019b9f3ddf55f9273f4d189a0fa60b225b28"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F05-STATUS/subsequent/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F11-SHARED/initial/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F11-SHARED/initial/coverage.json",
+      "mode": "100644",
+      "sha": "bccf930c3a3798eae5760f4c67dab65c838bedd1"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F11-SHARED/initial/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F11-SHARED/initial/processor_events.csv",
+      "mode": "100644",
+      "sha": "48928bd0c4eb2e3cfac8a812f022c44d6fac4e0b"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F11-SHARED/initial/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "d47ff972d9b4a9bfde99def01476e6ef8de02806"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F17-CONFLICT/initial/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F17-CONFLICT/initial/coverage.json",
+      "mode": "100644",
+      "sha": "f104b3216b3bae384f5e0f0435ed65edda26ce6a"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F17-CONFLICT/initial/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "c443c387862ae7a9bf3718e9e0764d964d85a178"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F17-CONFLICT/initial/processor_events.csv",
+      "mode": "100644",
+      "sha": "8d24a61ecfdec0e920043a407dfacd13140e07f9"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F17-CONFLICT/initial/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F19/initial/bank_entries.csv",
+      "mode": "100644",
+      "sha": "7416e2ad90ba0f658bb90e69b9de3497acc2965d"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F19/initial/coverage.json",
+      "mode": "100644",
+      "sha": "ffbddad01976eeeafeb0cf7e1e542f3854c77f91"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F19/initial/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F19/initial/processor_events.csv",
+      "mode": "100644",
+      "sha": "2edd681aa795f8056519467cd5634aa4ae7d93bb"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F19/initial/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F19/subsequent/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F19/subsequent/coverage.json",
+      "mode": "100644",
+      "sha": "c5b4c61ec3271d9071022778ced3306065590fd0"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F19/subsequent/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F19/subsequent/processor_events.csv",
+      "mode": "100644",
+      "sha": "2edd681aa795f8056519467cd5634aa4ae7d93bb"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F19/subsequent/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F20/initial/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F20/initial/coverage.json",
+      "mode": "100644",
+      "sha": "bf214983611f07b8ca182f9013ce04887e1b6a3a"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F20/initial/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F20/initial/processor_events.csv",
+      "mode": "100644",
+      "sha": "2edd681aa795f8056519467cd5634aa4ae7d93bb"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F20/initial/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F20/subsequent/bank_entries.csv",
+      "mode": "100644",
+      "sha": "52fa8d84f02d9c8298d3879128323d8ff48895cc"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F20/subsequent/coverage.json",
+      "mode": "100644",
+      "sha": "6af4801f086fc0b2bb3ce7a467fd0f44d36dfb81"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F20/subsequent/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F20/subsequent/processor_events.csv",
+      "mode": "100644",
+      "sha": "2edd681aa795f8056519467cd5634aa4ae7d93bb"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F20/subsequent/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F27-NOTE/initial/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F27-NOTE/initial/coverage.json",
+      "mode": "100644",
+      "sha": "3f8d569ae2b005c70bf73e8e8f47b30c7800980a"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F27-NOTE/initial/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "deebd50192798af2d6237e6f467d7ab20770e4a0"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F27-NOTE/initial/processor_events.csv",
+      "mode": "100644",
+      "sha": "8d24a61ecfdec0e920043a407dfacd13140e07f9"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/F27-NOTE/initial/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/H10/initial/bank_entries.csv",
+      "mode": "100644",
+      "sha": "7416e2ad90ba0f658bb90e69b9de3497acc2965d"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/H10/initial/coverage.json",
+      "mode": "100644",
+      "sha": "92187415fd25754318a348b77279376a71ae8226"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/H10/initial/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/H10/initial/processor_events.csv",
+      "mode": "100644",
+      "sha": "2edd681aa795f8056519467cd5634aa4ae7d93bb"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/H10/initial/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/H10/subsequent/bank_entries.csv",
+      "mode": "100644",
+      "sha": "ff01487e8630bb43f96c17fd2061eaa73d343baa"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/H10/subsequent/coverage.json",
+      "mode": "100644",
+      "sha": "c8cbf7edfeeb399b72f48fdd1cc405765258ef90"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/H10/subsequent/operational_evidence.csv",
+      "mode": "100644",
+      "sha": "69597a8c3d504c10fe32159a1c83cc3a62d7d446"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/H10/subsequent/processor_events.csv",
+      "mode": "100644",
+      "sha": "2edd681aa795f8056519467cd5634aa4ae7d93bb"
+    },
+    {
+      "path": "datasets/fixtures/dev-staged-v2/H10/subsequent/processor_payouts.csv",
+      "mode": "100644",
+      "sha": "4485754c352efb64ce4cddedbd4df25eec96e74f"
+    },
+    {
+      "path": "datasets/manifests/.gitkeep",
+      "mode": "100644",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "datasets/manifests/HUMAN_ORACLE_AUTHORING.md",
+      "mode": "100644",
+      "sha": "f0efe476a3b4f795ab995b148bb3573f82dca167"
+    },
+    {
+      "path": "datasets/manifests/README.md",
+      "mode": "100644",
+      "sha": "627eb05e57c076a344883676e43147aee60d11e9"
+    },
+    {
+      "path": "datasets/manifests/dev-input-drafts-v1.json",
+      "mode": "100644",
+      "sha": "be844222e2ff083d5c7edde6f802be353c99b0b3"
+    },
+    {
+      "path": "datasets/manifests/dev-staged-v2.json",
+      "mode": "100644",
+      "sha": "7541dee9a39e439e40c052408457283bcc58b031"
+    },
+    {
+      "path": "datasets/manifests/human-label-template.json",
+      "mode": "100644",
+      "sha": "ccbde54383a72edfac59bbaed2493f3cba98c133"
+    },
+    {
+      "path": "datasets/manifests/labels-draft-v0.json",
+      "mode": "100644",
+      "sha": "db4d577beb4f91be28a97790aaec86c117836f28"
+    },
+    {
+      "path": "datasets/scenarios/.gitkeep",
+      "mode": "100644",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "docker-compose.yml",
+      "mode": "100644",
+      "sha": "baba0df937bc5ae6a2922d33d211c25beb96726f"
+    },
+    {
+      "path": "docs/DECISIONS.md",
+      "mode": "100644",
+      "sha": "7c810715188c3f868e3a9e06fc76e744bd5b021b"
+    },
+    {
+      "path": "docs/QUALITY_BAR.md",
+      "mode": "100644",
+      "sha": "a69dfbac9092d827ed64a6a38990d91d6a0561a7"
+    },
+    {
+      "path": "docs/STATUS.md",
+      "mode": "100644",
+      "sha": "816c869bcecc357d5361a6703ecea99090d9fc1e"
+    },
+    {
+      "path": "docs/adr/.gitkeep",
+      "mode": "100644",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "docs/architecture/.gitkeep",
+      "mode": "100644",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "docs/evaluation/.gitkeep",
+      "mode": "100644",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "docs/learning/.gitkeep",
+      "mode": "100644",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "docs/receipts/.gitkeep",
+      "mode": "100644",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "docs/receipts/T01/bootstrap-001.json",
+      "mode": "100644",
+      "sha": "e9576bea1bd832a6a5ce79d927c02e95f5f28c0a"
+    },
+    {
+      "path": "docs/receipts/T02/bootstrap-001.json",
+      "mode": "100644",
+      "sha": "513398883ed72417a6b7d9a71b32bb50f2a776e9"
+    },
+    {
+      "path": "docs/receipts/T03/bootstrap-001.json",
+      "mode": "100644",
+      "sha": "22670e2aa223d44fb5380407e4def29f277e103e"
+    },
+    {
+      "path": "docs/receipts/T03/draft-inputs-002.json",
+      "mode": "100644",
+      "sha": "3d79d24fe0f997b758d3a18aa828f6a9114f7a23"
+    },
+    {
+      "path": "docs/receipts/T03/staged-inputs-003.json",
+      "mode": "100644",
+      "sha": "0001da8a20a49b9064939b1eb9ff502ca86273ba"
+    },
+    {
+      "path": "scripts/check_machine.ps1",
+      "mode": "100644",
+      "sha": "ec6661332263caae9334d1f87ab12fa40c0cd3bf"
+    },
+    {
+      "path": "scripts/check_oracle_submission.py",
+      "mode": "100644",
+      "sha": "13069a81cd9e2b1883c759f547b6d9eeb89113c0"
+    },
+    {
+      "path": "scripts/prepare_dev_input_drafts.py",
+      "mode": "100644",
+      "sha": "3990a12166cc6ca3a69ce64c6cf5099d65adf057"
+    },
+    {
+      "path": "scripts/prepare_staged_source_drafts.py",
+      "mode": "100644",
+      "sha": "f830e76b4670ad4fa8a65ebda5b313d2d98290c1"
+    },
+    {
+      "path": "tests/pre_engine/test_oracle_submission.py",
+      "mode": "100644",
+      "sha": "823f926e3f24a2a622cf08662b405340412d4f74"
+    }
+  ]
+}

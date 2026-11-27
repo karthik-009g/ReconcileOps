@@ -1,0 +1,132 @@
+{
+  "plan_version": "2.2",
+  "utc_timestamp": "2026-11-27T14:46:24.178430+00:00",
+  "mode": "LOCAL_BOOTSTRAP",
+  "test_node_ids": [],
+  "independent_db_state_check": "NOT_RUN: PostgreSQL unavailable",
+  "task_id": "T01",
+  "verdict": "FAIL",
+  "tested_sha": "8916fa08f71760d22b6cb9a0b3ac8f6669782982",
+  "commands": [
+    {
+      "command": [
+        "git",
+        "--version"
+      ],
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output": "git version 2.47.3\n"
+    },
+    {
+      "command": [
+        "python",
+        "--version"
+      ],
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output": "Python 3.13.5\n"
+    },
+    {
+      "command": [
+        "python3.12",
+        "--version"
+      ],
+      "expected_exit": 0,
+      "actual_exit": 127,
+      "output": "Executable not found"
+    },
+    {
+      "command": [
+        "node",
+        "--version"
+      ],
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output": "v22.16.0\n"
+    },
+    {
+      "command": [
+        "npm",
+        "--version"
+      ],
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output": "10.9.2\n"
+    },
+    {
+      "command": [
+        "uv",
+        "--version"
+      ],
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output": "uv 0.10.0\n"
+    },
+    {
+      "command": [
+        "docker",
+        "--version"
+      ],
+      "expected_exit": 0,
+      "actual_exit": 127,
+      "output": "Executable not found"
+    },
+    {
+      "command": [
+        "docker",
+        "compose",
+        "version"
+      ],
+      "expected_exit": 0,
+      "actual_exit": 127,
+      "output": "Executable not found"
+    },
+    {
+      "command": [
+        "docker",
+        "info"
+      ],
+      "expected_exit": 0,
+      "actual_exit": 127,
+      "output": "Executable not found"
+    },
+    {
+      "command": [
+        "git",
+        "status",
+        "--short"
+      ],
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "git",
+        "branch",
+        "--show-current"
+      ],
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output": "main\n"
+    }
+  ],
+  "relevant_files": {
+    ".gitignore": "301d47c10dbbb8571c5b74e4ac931034b5fb88bd94123199d6bad801d6478229",
+    ".env.example": "a865a356ca8ed82ed168fdaa39c0f7369efee8a716b30eb3b8bff81358bccbc5",
+    "docker-compose.yml": "e4514e76d5f3257d0b14ccc9ff12e0e93262c1c33150905bdebb7336537eb2cf",
+    "scripts/check_machine.ps1": "d9e88562250fb4c4cc18ace6d403fe597b43c22b45b7bedea3be85f7ad8c7cc1"
+  },
+  "artifacts": {
+    "artifacts/reports/bootstrap/machine.json": "e336bf19313b740d53a450c2fa1afa417e4206d4d08bd583d1e1371b3a0fac6d"
+  },
+  "positive_control": "Git repository and main branch exist; ignore checks pass; original archive unchanged at first scope check.",
+  "negative_control": ".env.example is not ignored; docker and python3.12 actually fail with 127.",
+  "blockers": [
+    "Python 3.12 executable absent",
+    "Docker executable/daemon absent"
+  ],
+  "limitations": [
+    "Windows local preflight not executed; no application code."
+  ]
+}
