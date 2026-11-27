@@ -19,7 +19,8 @@ CASE="PAYOUT:PO-1001"
 KEYS=["EVENT:EV-4",CASE,"EVIDENCE:MAP-1","BANK:BK-1"]
 
 
-def candidate(keys=KEYS,map_key="EVIDENCE:MAP-1",event_key="EVENT:EV-4"):
+def candidate(keys=None,map_key="EVIDENCE:MAP-1",event_key="EVENT:EV-4"):
+    keys=list(KEYS) if keys is None else keys
     return Candidate.model_validate({"case_key":CASE,"hypotheses":[{"id":"H1","cause":"MISSING_ASSOCIATION",
         "candidate_event_key":event_key,"evidence_keys":keys,
         "claims":[{"predicate":"PROVIDER_MAP_SUPPORTS_LINK","keys":[map_key,event_key,CASE]}]}],

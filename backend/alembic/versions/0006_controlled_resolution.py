@@ -276,7 +276,7 @@ def upgrade() -> None:
         $$;
     """)
     op.execute("""
-        CREATE FUNCTION guard_approval_identity() RETURNS trigger LANGUAGE plpgsql AS $
+        CREATE FUNCTION guard_approval_identity() RETURNS trigger LANGUAGE plpgsql AS $$
         BEGIN
             IF NOT EXISTS (
                 SELECT 1 FROM resolution_proposals p JOIN users u
@@ -289,7 +289,7 @@ def upgrade() -> None:
             END IF;
             RETURN NEW;
         END;
-        $;
+        $$;
     """)
     op.execute("CREATE TRIGGER guard_approval_identity BEFORE INSERT ON approval_decisions "
                "FOR EACH ROW EXECUTE FUNCTION guard_approval_identity()")
