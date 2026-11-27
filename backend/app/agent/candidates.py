@@ -31,8 +31,8 @@ class Hypothesis(CandidateModel):
 
 class LinkAction(CandidateModel):
     type: Literal["LINK_EXISTING_EVENT"]
-    event_key: str=Field(min_length=1,max_length=2058)
-    payout_key: str=Field(min_length=1,max_length=2058)
+    event_key: str=Field(min_length=7,max_length=2058,pattern=r"^EVENT:.+$")
+    payout_key: str=Field(min_length=8,max_length=2058,pattern=r"^PAYOUT:.+$")
 
 
 class Candidate(CandidateModel):
@@ -56,7 +56,7 @@ class Candidate(CandidateModel):
             for values in (h.evidence_keys,h.contradictory_keys,h.next_evidence_needed):
                 if any(not v or len(v)>2058 for v in values) or len(values)!=len(set(values)):
                     raise ValueError("invalid bounded list")
-            if h.candidate_event_key is not None and not 0<len(h.candidate_event_key)<=2058:
+            if h.candidate_event_key is not None and (not h.candidate_event_key.startswith("EVENT:") or not 6<len(h.candidate_event_key)<=2058):
                 raise ValueError("invalid candidate event")
             if any(any(not k or len(k)>2058 for k in c.keys) for c in h.claims):
                 raise ValueError("invalid claim keys")
