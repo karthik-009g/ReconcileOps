@@ -1,3 +1,3 @@
-# Status — financial API and scoped evidence tools verified
+# Status — controlled resolution foundation
 
-Release NOT_RELEASED; target FULL_AGENT. T01–T05,T07–T14,T16,T19,T46–T48 DONE/PASS (18 historical task passes). T06 LIVE_BLOCKED decision. T14 actual TCP authenticated financial workflow, 159 backend tests, independent SQL total; T19 scoped registry and manifest verified; T16 metadata tests passed, actual G1 remains NOT_RELEASED (historical receipts need complete digest refresh; T15 pending). T18 dependency-ready. No live provider requests or authorization, no independent apply verifier, approval workflow, worker or frontend. Final clean-clone and human review required. PR #4 open until full final checks; CSV authoritative.
+22 historical task passes; release NOT_RELEASED. T15/T18/T20/T49 verified on 13bf2d7, 190 tests, fresh/populated PostgreSQL migration, intentional sign mutation kill, 27 DEV financial cases. PR #5 open. Next T21/T22/T23; no external provider authorization. Strict release receipt metadata refresh and final human review still required.
