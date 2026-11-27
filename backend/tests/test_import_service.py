@@ -3,6 +3,7 @@ import csv
 import io
 import json
 from concurrent.futures import ThreadPoolExecutor
+from itertools import permutations
 from pathlib import Path
 from uuid import uuid4
 
@@ -213,3 +214,38 @@ def test_concurrent_identical_attempt(world):
     assert count(world,m.import_batches)==1
     assert count(world,m.processor_events)==4
     assert count(world,m.dataset_revisions)==1
+
+
+def test_every_source_import_permutation(world):
+    """All 5! orderings, actual transactions, identical financial semantics."""
+    engine=world[0]
+    baseline=None
+    for order in permutations(NAMES):
+        with engine.begin() as conn:
+            code=f"P-{uuid4().hex}"
+            mid=conn.execute(m.merchants.insert().values(code=code).returning(m.merchants.c.id)).scalar_one()
+            uid=conn.execute(m.users.insert().values(merchant_id=mid,email=f"{uuid4()}@test.invalid",
+                password_hash="test-only",role="ANALYST").returning(m.users.c.id)).scalar_one()
+        scope=(engine,mid,code,ActorContext(uid,1),None)
+        data=fixture(code)
+        for kind in order:
+            result=send(scope,kind,data[kind])
+            assert result.status=="SUCCEEDED",(order,kind,result.error_code)
+        current=revision(scope)
+        manifest=current["manifest_json"]
+        assert all(manifest["coverage_readiness"].values()),order
+        assert manifest["source_link_issues"]==[]
+        assert len(manifest["links"])==4
+        assert canonical_digest(manifest)==current["manifest_sha256"]
+        # Different test merchants intentionally have distinct scope-bound
+        # hashes. Compare business keys, links and independent SQL money.
+        with engine.connect() as conn:
+            total=conn.execute(select(func.sum(m.processor_events.c.signed_amount_minor)).join(
+                m.event_payout_links,m.processor_events.c.id==m.event_payout_links.c.event_id
+            ).where(m.processor_events.c.merchant_id==mid,m.event_payout_links.c.merchant_id==mid)).scalar_one()
+        assert total==1565000
+        signature=([tuple(r["key"][1:]) for r in manifest["facts"]],
+                   manifest["links"],manifest["known_sources"],manifest["coverage_readiness"],total)
+        if baseline is None:
+            baseline=signature
+        assert signature==baseline,order
