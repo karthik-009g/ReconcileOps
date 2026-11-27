@@ -213,10 +213,19 @@ def finish(engine,lease,candidate,manifest):
         snapshot=load_snapshot(conn,lease.merchant_id,job["revision_id"])
         scope=load_scope(conn,lease.merchant_id,job["revision_id"],
                          case["entity_type"]+":"+case["stable_entity_key"],job["as_of"])
+        if job["mode"]=="FIXTURE":
+            delivered=set()
+            for keys in conn.execute(select(m.investigation_steps.c.evidence_keys_json).where(
+                m.investigation_steps.c.investigation_id==job["id"],
+                m.investigation_steps.c.attempt_no==lease.attempt,m.investigation_steps.c.status=="OK")).scalars():
+                delivered.update(keys)
+            if delivered!={entry.stable_key for entry in manifest.entries} or manifest.budget_consumed>job["counters_json"]["tools"]:
+                terminate(conn,job,case,"FAILED","MANIFEST_TRACE_MISMATCH",stamp)
+                return None
         result=verify_candidate(snapshot,scope,manifest,candidate)
         if result["action_status"]=="ELIGIBLE":
             return publish_verified(conn,merchant,case,job,candidate,manifest)
-        terminate(conn,job,case,"NEEDS_EVIDENCE",None,stamp,finding=result)
+        terminate(conn,job,case,"NEEDS_EVIDENCE",None,stamp,finding=result|{"access_manifest":manifest.model_dump()})
         return None
 
 
