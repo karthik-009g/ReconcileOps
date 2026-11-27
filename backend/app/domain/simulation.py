@@ -25,7 +25,7 @@ def link_predicates(snapshot,event_id,payout_id,as_of):
         reasons.append("WRONG_MERCHANT")
     if event["currency"]!="INR" or payout["currency"]!="INR" or event["status"]!="FINALIZED" or payout["status"]!="FINALIZED":
         reasons.append("NOT_FINALIZED_INR")
-    if event["payout_id"] is not None or any(l["event_key"]==event_id for l in snapshot.links):
+    if event["payout_id"] is not None or any(link["event_key"]==event_id for link in snapshot.links):
         reasons.append("ALREADY_ASSIGNED_OR_EXPLICIT")
     if event["settlement_batch_id"]!=payout["settlement_batch_id"]:
         reasons.append("WRONG_BATCH")
@@ -56,7 +56,8 @@ def link_predicates(snapshot,event_id,payout_id,as_of):
     return sorted(set(reasons)),authority
 
 
-def simulate_link(snapshot,event_key,payout_key,as_of,config=RulesConfig()):
+def simulate_link(snapshot,event_key,payout_key,as_of,config=None):
+    config=RulesConfig() if config is None else config
     if not event_key.startswith("EVENT:") or not payout_key.startswith("PAYOUT:"):
         raise ValueError("typed stable keys required")
     event_id,payout_id=event_key.split(":",1)[1],payout_key.split(":",1)[1]

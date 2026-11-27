@@ -1,0 +1,14 @@
+{
+  "task_id": "T20",
+  "verdict": "FAIL",
+  "tested_sha": "d8ceb83e18ceaf58799528da70fca23d1e39e52f",
+  "run_id": 46041951111,
+  "job_id": 140651612088,
+  "commands": [
+    {
+      "command": "uv run --locked ruff check .",
+      "actual_exit": 1,
+      "output": "B008 default RulesConfig() twice; E741 ambiguous link variable. No runtime tests reached."
+    }
+  ]
+}

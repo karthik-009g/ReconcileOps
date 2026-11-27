@@ -54,7 +54,8 @@ def claim_truth(scope,snapshot,claim,config):
     return False
 
 
-def verify_candidate(snapshot,scope,manifest,candidate,config=RulesConfig()):
+def verify_candidate(snapshot,scope,manifest,candidate,config=None):
+    config=RulesConfig() if config is None else config
     checks=[]
     missing=[]
     conflicts=[]
