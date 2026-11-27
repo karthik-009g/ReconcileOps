@@ -43,6 +43,12 @@ test("actual analyst-to-reviewer correction and refusal controls",async({page})=
   await expect(page.getByText("UNTRUSTED_NOTE",{exact:true})).toBeVisible();
   await expect(page.getByText("<img src=x onerror=alert(1)>",{exact:false})).toBeVisible();
   expect(await page.locator('img[src="x"]').count()).toBe(0);
+  await page.getByLabel("Note search").fill("RSV-1");
+  await page.getByRole("button",{name:"Rank notes"}).click();
+  await expect(page.getByText("HEURISTIC · NAVIGATION_RELEVANCE_NOT_AUTHORITY",{exact:true})).toBeVisible();
+  await expect(page.getByText("Delivered 1 of 1 leads (budget 3); 0 remaining.",{exact:true})).toBeVisible();
+  const ranked=await (await page.request.get(caseURL.replace("/cases/","/api/proxy/cases/")+"/ranked-leads?query=RSV-1&limit=3")).json();
+  expect(ranked.ranks[0].stable_key).toBe("EVIDENCE:NOTE-1");
   const missing=await page.request.get(caseURL.replace("/cases/","/api/proxy/cases/")+"/evidence/EVENT:OTHER");
   expect(missing.status()).toBe(404);
   await page.getByLabel("Mode").selectOption("AGENT_LIVE");

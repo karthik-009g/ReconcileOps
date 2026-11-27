@@ -11,7 +11,7 @@ export function route(method:string,parts:string[],search:URLSearchParams):strin
     allowed=(n===2&&a==="auth"&&b==="me")||
       (n===1&&a==="cases")||
       (n===2&&id&&["cases","imports","reconciliation-runs","investigations","proposals"].includes(a))||
-      (n===3&&a==="cases"&&id&&c==="history")||
+      (n===3&&a==="cases"&&id&&["history","ranked-leads"].includes(c))||
       (n===4&&a==="cases"&&id&&c==="evidence"&&KEY.test(d));
   }else if(method==="POST"){
     allowed=(n===2&&a==="auth"&&["login","logout"].includes(b))||
@@ -20,11 +20,12 @@ export function route(method:string,parts:string[],search:URLSearchParams):strin
   }
   if(!allowed)return null;
   for(const [k,v] of search){
-    if(method!=="GET"||!["cursor","limit","financial","workflow"].includes(k)||search.getAll(k).length!==1)return null;
+    if(method!=="GET"||!["cursor","limit","financial","workflow","query"].includes(k)||search.getAll(k).length!==1)return null;
+    if(k==="query"&&(!(a==="cases"&&n===3&&c==="ranked-leads")||v.length<1||v.length>128||/[\u0000-\u001f]/.test(v)))return null;
     if(["financial","workflow"].includes(k)&&(!(a==="cases"&&n===1)||! /^[A-Z_]{1,40}$/.test(v)))return null;
     if(k==="limit"&&(!/^[1-9][0-9]{0,2}$/.test(v)||Number(v)>100))return null;
     if(k==="cursor"&&(!/^[A-Za-z0-9_-]{1,4096}$/.test(v)))return null;
-    if(!(a==="cases"&&n===1)&&!(n===2&&["imports","reconciliation-runs"].includes(a)))return null;
+    if(!(a==="cases"&&n===1)&&!(n===2&&["imports","reconciliation-runs"].includes(a))&&!(a==="cases"&&n===3&&c==="ranked-leads"&&["query","limit"].includes(k)))return null;
   }
   return "/api/v1/"+parts.map(encodeURIComponent).join("/")+(search.size?"?"+search.toString():"");
 }

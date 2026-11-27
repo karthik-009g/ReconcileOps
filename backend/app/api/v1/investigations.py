@@ -2,14 +2,16 @@
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import and_, or_, select
 
-from app.api.v1.financial import User, reader
+from app.agent.tools import load_scope
+from app.api.v1.financial import PREFIX, User, case_context, reader
 from app.api.v1.resolution import failure
 from app.core.security import Identity, require_role, scoped_one
 from app.db import models as m
+from app.ml.navigation import configured_policy, rank_notes
 from app.services.approval_service import ResolutionError
 from app.services.job_service import enqueue
 
@@ -85,3 +87,29 @@ def history(case_id: UUID,request: Request,user: User):
                     "occurred_at":e["occurred_at"].isoformat(),"actor_id":str(e["actor_id"]) if e["actor_id"] else None,
                     "after_digest":e["after_digest"],"before_digest":e["before_digest"]} for e in events[:100]],
                 "audit_truncated":len(events)>100}
+
+
+
+@router.get("/cases/{case_id}/ranked-leads")
+def ranked_leads(case_id: UUID,request: Request,user: User,
+                 query: Annotated[str,Query(min_length=1,max_length=128)],
+                 limit: Annotated[int,Query(ge=1,le=20)]=3):
+    """User-requested read-only NOTE navigation, not investigation authority.
+
+    The case evidence endpoint's narrower click-through scope is authoritative
+    for browser disclosure. No raw unrelated merchant note leaves this route.
+    """
+    with reader(request,user) as (conn,_):
+        case=scoped_one(conn,m.exception_cases,case_id,user)
+        run,_,facts=case_context(conn,user,case)
+        scope=load_scope(conn,user.merchant_id,run["revision_id"],
+                         case["entity_type"]+":"+case["stable_entity_key"],run["as_of"])
+        keys={PREFIX[k]+":"+v for k,v in facts}
+        records=[r for r in scope.records.values() if r.stable_key in keys and r.payload.get("kind")=="NOTE"
+                 and any(query.casefold() in str(r.payload.get(k) or "").casefold()
+                         for k in ("record_id","lookup_key","source_reference","text"))]
+        _,ranks,meta,order_digest=rank_notes(scope,query,records,configured_policy())
+        return {"ranks":ranks[:limit],"ranking":meta,"order_digest":order_digest,
+                "truncated":len(ranks)>limit or meta["excluded_count"]>0,"remaining_count":
+                max(0,len(ranks)-limit)+meta["excluded_count"],
+                "mode":"USER_NAVIGATION_READ_ONLY","revision_id":str(run["revision_id"])}

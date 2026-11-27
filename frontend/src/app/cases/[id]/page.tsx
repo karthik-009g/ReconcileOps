@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useState,useRef,useCallback} from "react";
 import {useParams} from "next/navigation";
-import {api,ApiError,type Case,type User,type Job,type Proposal,type History,type Evidence} from "@/lib/client";
+import {api,ApiError,type Case,type User,type Job,type Proposal,type History,type Evidence,type RankedLeads} from "@/lib/client";
 import {money} from "@/lib/money";
 const ACTIVE=new Set(["QUEUED","RUNNING"]);
 const modes=["RULES","FIXTURE","FIXED_LIVE","AGENT_LIVE"];
@@ -12,6 +12,7 @@ export default function Detail(){
   const [user,setUser]=useState<User|null>(null);
   const [history,setHistory]=useState<History|null>(null);
   const [evidence,setEvidence]=useState<Evidence|null>(null);
+  const [query,setQuery]=useState(""),[leads,setLeads]=useState<RankedLeads|null>(null);
   const [job,setJob]=useState<Job|null>(null);
   const [proposal,setProposal]=useState<Proposal|null>(null);
   const [mode,setMode]=useState("FIXTURE"),[reason,setReason]=useState("");
@@ -51,6 +52,7 @@ export default function Detail(){
     return()=>{stopped=true;clearTimeout(timer);};
   },[jid,active,pollPaused,refresh]);
   async function source(key:string){setError("");setEvidence(null);try{setEvidence(await api<Evidence>(path+"/evidence/"+encodeURIComponent(key)));}catch(e){setError(String(e));}}
+  async function rank(){setError("");try{setLeads(await api<RankedLeads>(path+"/ranked-leads?"+new URLSearchParams({query,limit:"3"})));}catch(e){setError(String(e));}}
   async function start(){setBusy(true);setError("");try{await api(path+"/investigations",{mode});setPollPaused(false);await refresh();}catch(e){setError(String(e));}finally{setBusy(false);}}
   async function action(operation:"approve"|"reject"|"apply"){
     if(!proposal||stale)return;
@@ -72,6 +74,7 @@ export default function Detail(){
     {user&&<p className="muted">Signed in as {user.role} · {user.email}</p>}
     {item&&<><section><div className="grid2"><div>Financial state <strong>{item.observation.financial_classification}</strong></div><div>Workflow <strong>{item.workflow_state}</strong></div><div>Computed <strong>{money(item.observation.computed_minor)}</strong></div><div>Declared {money(item.observation.declared_minor)}</div><div>Bank {money(item.observation.actual_minor)}</div><div>Difference <strong>{money(item.observation.difference_minor)}</strong></div></div><p>As of {item.as_of}</p><p className="muted">Revision {item.revision_id} · evidence version {item.evidence_version} · workflow version {item.workflow_version}</p><p>Calculation reasons: {item.observation.reasons.join(", ")||"None"}</p></section>
     <section><h2>Source evidence</h2>{item.evidence_keys.map(k=><button key={k} onClick={()=>source(k)}>{k}</button>)}{evidence&&<div><strong>{evidence.authority}</strong>{evidence.authority==="UNTRUSTED_NOTE"&&<p>Unverified note — navigation only, not authorization.</p>}<p>{evidence.filename} · row {evidence.row_number}</p><pre>{JSON.stringify(evidence.fields,null,2)}</pre><code>{evidence.payload_digest}</code></div>}</section>
+    <section><h2>Ranked evidence navigation</h2><p>Read-only search of case-scoped notes. A navigation score is not financial evidence or authority.</p><label htmlFor="lead-query">Note search</label><input id="lead-query" value={query} maxLength={128} onChange={e=>setQuery(e.target.value)}/><button disabled={!query.trim()} onClick={rank}>Rank notes</button>{leads&&<><p>{leads.ranking.policy} · {leads.ranking.score_type}</p><p>Model digest: <code>{leads.ranking.model_digest??"Unavailable"}</code></p><p>Fallback: {leads.ranking.fallback_reason??"None — frozen policy"}</p><p>Delivered {leads.ranks.length} of {leads.ranking.candidate_count} leads (budget 3); {leads.remaining_count} remaining.</p>{leads.ranks.map(r=><p key={r.stable_key}>#{r.rank} <button onClick={()=>source(r.stable_key)}>{r.stable_key}</button> score {r.score??"unscored"}</p>)}</>}</section>
     <section><h2>Investigation</h2><p>FIXTURE is scripted offline evidence retrieval, not live AI. RULES is deterministic. Live modes are disabled.</p>
       {user?.role==="ANALYST"&&<><label htmlFor="mode">Mode</label><select id="mode" value={mode} onChange={e=>setMode(e.target.value)}>{modes.map(m=><option key={m}>{m}</option>)}</select><button disabled={busy||active||!["OPEN","NEEDS_EVIDENCE"].includes(item.workflow_state)} onClick={start}>Start investigation</button></>}
       {job&&<><p><strong>{job.mode} · {job.status}</strong> · attempt {job.attempt}</p><pre>{JSON.stringify(job.counters,null,2)}</pre>{job.error&&<p role="alert">{job.error.code}</p>}{pollPaused&&<p>Polling paused after repeated errors. Refresh to resume.</p>}{!proposal&&job.finding!=null&&<pre>{JSON.stringify(job.finding,null,2)}</pre>}</>}

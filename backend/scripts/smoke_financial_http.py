@@ -96,6 +96,10 @@ def main():
             assert client.get("/api/v1/cases",params={"financial":"MATCHED"}).json()["items"]==[]
             evidence=client.get(f"/api/v1/cases/{case['case_id']}/evidence/EVIDENCE:MAP-1")
             assert evidence.status_code==200 and evidence.json()["authority"]=="TYPED_PROVIDER_MAP"
+            ranked=client.get(f"/api/v1/cases/{case['case_id']}/ranked-leads",params={"query":"RSV-1"})
+            assert ranked.status_code==200
+            assert ranked.json()["ranks"][0]["stable_key"]=="EVIDENCE:NOTE-1"
+            assert ranked.json()["ranking"]["score_type"]=="NAVIGATION_RELEVANCE_NOT_AUTHORITY"
             replay=client.post("/api/v1/reconciliation-runs",json={"mode":"REPLAY","prior_run_id":run_id})
             assert replay.status_code==201 and replay.json()["output_digest"]==run.json()["output_digest"]
             assert client.get(f"/api/v1/cases/{case['case_id']}").json()==case
