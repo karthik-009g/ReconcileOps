@@ -43,11 +43,14 @@ jobs:
       - name: Resolve dependencies and run checks
         working-directory: backend
         run: |
-          if test -f uv.lock; then uv sync --locked; else uv sync; fi
+          uv sync --locked
           uv run --locked ruff check .
           uv run --locked alembic upgrade head
           uv run --locked alembic current
           uv run --locked pytest -q
+      - name: Exercise actual HTTP server and shutdown
+        working-directory: backend
+        run: uv run --locked python scripts/smoke_http.py
       - name: Verify database revision independently
         run: |
           actual=$(docker compose exec -T db psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc 'SELECT version_num FROM alembic_version;')
@@ -66,12 +69,11 @@ jobs:
               assert r.json() == {'status': 'unavailable'}
           PY
       - name: Upload resolved lockfile
-        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: backend-uv-lock
           path: backend/uv.lock
-          if-no-files-found: warn
+          if-no-files-found: error
       - name: Cleanup disposable database
         if: always()
         run: docker compose down
