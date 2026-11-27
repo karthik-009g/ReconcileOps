@@ -1,0 +1,59 @@
+{
+  "task_id": "T31",
+  "plan_version": "2.2-A1",
+  "verdict": "PASS",
+  "tested_sha": "2791be41a40692afeaeefe37ec4906af85bf720a",
+  "utc_timestamp": "2026-11-27T18:18:19Z",
+  "mode": "REMOTE_PR_NEXT_HTTP",
+  "run_id": 46048377357,
+  "job_id": 140673230837,
+  "commands": [
+    {
+      "command": "npm ci",
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "output": "Audited exact lock, zero reported vulnerabilities"
+    },
+    {
+      "command": "npm run lint",
+      "actual_exit": 0,
+      "expected_exit": 0
+    },
+    {
+      "command": "npm test",
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "output": "3 pass, 0 fail"
+    },
+    {
+      "command": "npm run build",
+      "actual_exit": 0,
+      "expected_exit": 0
+    },
+    {
+      "command": "npm audit --audit-level=high",
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "output": "found 0 vulnerabilities"
+    },
+    {
+      "command": "node scripts/proxy-smoke.mjs (running Next server)",
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "output": "page render, origin, CSRF, session binding, unauthenticated and allowlist refusals PASS"
+    }
+  ],
+  "lock_sha256": "6ebb23aa491115c7e68411e58f2076a5333b3a429ff6974af602cba8ff9cc1ae",
+  "lock_git_blob": "383c893f8e78aad2198da3ca920aa977eb60f02f",
+  "test_node_ids": [
+    "frontend/tests/policy.test.ts",
+    "frontend/scripts/proxy-smoke.mjs"
+  ],
+  "positive_control": "Exact BigInt money; four route build; valid proxy login request reaches deliberately unavailable upstream and gets 503.",
+  "negative_control": "Wrong/missing Origin, CSRF, cookie-bound mismatch, absent session and unallowlisted export rejected.",
+  "independent_db_state_check": "Not applicable to scaffold; actual browser/PG test T32–T35.",
+  "blockers": [],
+  "limitations": [
+    "Historical task pass; full release metadata refresh required; browser auth and actual DB integration verified separately."
+  ]
+}

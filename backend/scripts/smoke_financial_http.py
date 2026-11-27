@@ -92,6 +92,8 @@ def main():
             assert obs["financial_classification"]=="AMOUNT_MISMATCH"
             assert obs["computed_minor"]=="1570000" and obs["difference_minor"]=="-5000"
             case=client.get("/api/v1/cases").json()["items"][0]
+            assert client.get("/api/v1/cases",params={"financial":"AMOUNT_MISMATCH","workflow":"OPEN"}).json()["items"]==[case]
+            assert client.get("/api/v1/cases",params={"financial":"MATCHED"}).json()["items"]==[]
             evidence=client.get(f"/api/v1/cases/{case['case_id']}/evidence/EVIDENCE:MAP-1")
             assert evidence.status_code==200 and evidence.json()["authority"]=="TYPED_PROVIDER_MAP"
             replay=client.post("/api/v1/reconciliation-runs",json={"mode":"REPLAY","prior_run_id":run_id})

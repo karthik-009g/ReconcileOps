@@ -20,7 +20,8 @@ export function route(method:string,parts:string[],search:URLSearchParams):strin
   }
   if(!allowed)return null;
   for(const [k,v] of search){
-    if(method!=="GET"||!["cursor","limit"].includes(k)||search.getAll(k).length!==1)return null;
+    if(method!=="GET"||!["cursor","limit","financial","workflow"].includes(k)||search.getAll(k).length!==1)return null;
+    if(["financial","workflow"].includes(k)&&(!(a==="cases"&&n===1)||! /^[A-Z_]{1,40}$/.test(v)))return null;
     if(k==="limit"&&(!/^[1-9][0-9]{0,2}$/.test(v)||Number(v)>100))return null;
     if(k==="cursor"&&(!/^[A-Za-z0-9_-]{1,4096}$/.test(v)))return null;
     if(!(a==="cases"&&n===1)&&!(n===2&&["imports","reconciliation-runs"].includes(a)))return null;

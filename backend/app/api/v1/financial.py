@@ -395,11 +395,24 @@ def public_case(conn,user,case):
 
 
 @router.get("/cases",response_model=CasePage)
-def cases(request: Request,user: User,limit: Limit=25,cursor: Cursor=None):
+def cases(request: Request,user: User,limit: Limit=25,cursor: Cursor=None,
+          financial: Annotated[str | None,Query(max_length=40)]=None,
+          workflow: Annotated[str | None,Query(max_length=40)]=None):
     with reader(request,user) as (conn,merchant):
-        rows=conn.execute(select(m.exception_cases).where(m.exception_cases.c.merchant_id==user.merchant_id,
-                    m.exception_cases.c.current_visible.is_(True))).mappings().all()
-        selected,nxt=page(request,user,["cases",str(merchant["current_run_id"])],rows,
+        query=select(m.exception_cases).where(m.exception_cases.c.merchant_id==user.merchant_id,
+                    m.exception_cases.c.current_visible.is_(True))
+        if workflow is not None:
+            query=query.where(m.exception_cases.c.workflow_state==workflow)
+        if financial is not None:
+            query=query.join(m.reconciliation_observations,
+                m.reconciliation_observations.c.id==m.exception_cases.c.latest_observation_id).where(
+                m.reconciliation_observations.c.merchant_id==user.merchant_id,
+                m.reconciliation_observations.c.classification==financial)
+        rows=conn.execute(query).mappings().all()
+        scope=["cases",str(merchant["current_run_id"])]
+        if financial is not None or workflow is not None:
+            scope.extend([financial,workflow])
+        selected,nxt=page(request,user,scope,rows,
                           lambda r:r["entity_type"]+":"+r["stable_entity_key"],limit,cursor)
         return CasePage(items=[public_case(conn,user,row) for row in selected],next_cursor=nxt)
 
