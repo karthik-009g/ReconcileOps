@@ -1,0 +1,15 @@
+{
+  "task_id": "T13",
+  "verdict": "FAIL",
+  "tested_sha": "11940aad7b518d1d090ca160f0a8533c075a7e98",
+  "run_id": 46037389046,
+  "job_id": 140636137022,
+  "commands": [
+    {
+      "command": "uv run --locked pytest -q",
+      "actual_exit": 1,
+      "output": "149 passed, 1 failed; seed correctly refused nonempty unowned DB after committed auth fixtures."
+    }
+  ],
+  "correction": "Isolate seed test in newly created rollback-only schema. Guard retained."
+}

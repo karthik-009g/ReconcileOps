@@ -359,6 +359,7 @@ exception_cases = sa.Table(
     sa.Column("entity_type", sa.Text(), nullable=False),
     sa.Column("stable_entity_key", sa.Text(), nullable=False),
     sa.Column("latest_observation_id", sa.Uuid(), nullable=False),
+    sa.Column("current_visible", sa.Boolean(), nullable=False, server_default=sa.true()),
     sa.Column("episode", sa.Integer(), nullable=False),
     sa.Column("workflow_state", sa.Text(), nullable=False),
     sa.Column("evidence_version", sa.Integer(), nullable=False),

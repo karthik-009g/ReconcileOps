@@ -1,0 +1,17 @@
+{
+  "task_id": "T12",
+  "verdict": "NOT_RUN",
+  "tested_sha": "2d3bcf55ed0fbdf9bc020391a251c2f2ea17137b",
+  "run_id": 46037286221,
+  "job_id": 140635790158,
+  "commands": [
+    {
+      "command": "uv run --locked pytest -q",
+      "actual_exit": 0,
+      "output": "137 passed; two persistence lifecycle tests passed"
+    }
+  ],
+  "limitations": [
+    "Additional same-revision time-change and bank-case visibility controls pending."
+  ]
+}

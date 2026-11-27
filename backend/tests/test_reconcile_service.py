@@ -113,3 +113,46 @@ def test_late_bank_resolves_then_ambiguity_reopens(scope):
     replay=run_reconciliation(scope[0],scope[3],mode="REPLAY",prior_run_id=first.run_id)
     assert replay.output_digest==first.output_digest
     assert before==(rows(scope,m.exception_cases),rows(scope,m.match_allocations))
+
+
+
+def test_same_revision_time_change_resolves_and_replays(scope):
+    all_imports(scope,fixture(scope[2]))
+    early=current(scope,datetime.fromisoformat("2026-11-22T12:00:00+05:30"))
+    before=rows(scope,m.exception_cases)[0]
+    assert before["workflow_state"]=="OPEN"
+    later=current(scope)
+    assert early.revision_id==later.revision_id and early.output_digest!=later.output_digest
+    after=rows(scope,m.exception_cases)[0]
+    assert before["id"]==after["id"] and after["workflow_state"]=="RESOLVED_BY_DATA"
+    replay=run_reconciliation(scope[0],scope[3],mode="REPLAY",prior_run_id=early.run_id)
+    assert replay.output_digest==early.output_digest and rows(scope,m.exception_cases)[0]==after
+
+
+def test_unclaimed_credit_becomes_matched_without_double_counting(scope):
+    data=fixture(scope[2])
+    initial=json.loads(data["COVERAGE"])
+    for kind in ("PAYOUTS","EVENTS"):
+        initial["sources"][kind]["expected_ids"]=[]
+        initial["sources"][kind]["payload_sha256"]=source_set_digest([])
+        send(scope,kind,data[kind].splitlines(keepends=True)[0])
+    for kind in ("BANK","EVIDENCE"):
+        send(scope,kind,data[kind])
+    send(scope,"COVERAGE",json.dumps(initial).encode())
+    first=current(scope)
+    old=rows(scope,m.exception_cases)[0]
+    assert old["entity_type"]=="BANK" and old["current_visible"]
+    for kind in ("EVENTS","PAYOUTS"):
+        send(scope,kind,data[kind])
+    complete=json.loads(data["COVERAGE"])
+    complete["coverage_id"]="LATE-PAYOUT"
+    complete["supersedes_id"]=initial["coverage_id"]
+    send(scope,"COVERAGE",json.dumps(complete).encode())
+    matched=current(scope)
+    assert matched.observation_count==1
+    new=rows(scope,m.exception_cases)[0]
+    assert new["id"]==old["id"] and not new["current_visible"]
+    assert new["workflow_state"]=="RESOLVED_BY_DATA"
+    assert len(rows(scope,m.match_allocations))==1
+    replay=run_reconciliation(scope[0],scope[3],mode="REPLAY",prior_run_id=first.run_id)
+    assert replay.output_digest==first.output_digest and rows(scope,m.exception_cases)[0]==new

@@ -79,7 +79,8 @@ def classify(snapshot,as_of: datetime,config: RulesConfig=RulesConfig()) -> tupl
     events={r["event_id"]:r for r in visible(snapshot,"EVENTS",as_of)}
     bank={r["bank_entry_id"]:r for r in visible(snapshot,"BANK",as_of)
           if parse_minor(r["signed_amount_minor"])>0}
-    maps=[r for r in visible(snapshot,"EVIDENCE",as_of) if r["kind"]=="PROVIDER_MAP"]
+    visible_evidence=visible(snapshot,"EVIDENCE",as_of)
+    maps=[r for r in visible_evidence if r["kind"]=="PROVIDER_MAP"]
     # Positive credits only; index by normalized exact reference and currency.
     by_ref=defaultdict(list)
     for key,r in bank.items():
@@ -189,6 +190,16 @@ def classify(snapshot,as_of: datetime,config: RulesConfig=RulesConfig()) -> tupl
                   "classification":category,"reasons":sorted(set(reasons)),
                   "eligible":candidates,"unique":unique,"coverage_complete":complete,
                   "rules":config.payload()}
+        if category!="MATCHED":
+            # Conservative invalidation: all visible navigation notes can be
+            # queried for this unresolved merchant, plus same-batch candidates
+            # and their typed maps. Unrelated merchant data never participates.
+            possible=[e for e in events.values() if e["settlement_batch_id"]==p["settlement_batch_id"]]
+            possible_keys={e["event_id"] for e in possible}
+            relevant["investigation_scope"]={"events":possible,
+                "evidence":[r for r in visible_evidence if r["kind"]=="NOTE"
+                    or r["event_ref"] in possible_keys or r["payout_ref"]==key],
+                "evidence_coverage":ready["EVIDENCE"]}
         result.append(Observation("PAYOUT",key,category,declared,computed,observed,delta,declared_delta,
             links,candidates,related[key],allocation,tuple(sorted(set(reasons))),canonical_digest(relevant)))
     for key,b in sorted(bank.items()):

@@ -40,3 +40,19 @@ def test_strict_export_rejects_corruption(trained):
             parse_model(data|change)
     with pytest.raises(ValueError,match="untrusted"):
         load_ranker(trained,"0"*64)
+
+
+
+def test_frozen_export_and_reports(trained):
+    directory=ROOT.parents[1]/"artifacts/models/ranker-v1"
+    expected="673598f1525ec949112e954c22cf193ce31bb1e0ad1c0546a9acc8d3b74aa1c2"
+    model=load_ranker(directory,expected)
+    manifest=json.loads((directory/"manifest.json").read_text())
+    for name,digest in manifest["report_sha256"].items():
+        assert sha(directory/name)==digest
+    for name,digest in manifest["code_sha256"].items():
+        assert sha(Path(__file__).resolve().parents[2]/"app/ml"/name)==digest
+    fresh=load_ranker(trained,sha(trained/"manifest.json"))
+    assert fresh.policy==model.policy
+    assert fresh.coefficients==pytest.approx(model.coefficients,abs=1e-8)
+    assert fresh.weights==model.weights

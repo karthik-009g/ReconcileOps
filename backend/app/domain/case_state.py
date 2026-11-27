@@ -10,8 +10,8 @@ def project_case(previous, previous_hash, observation, observation_id, now):
         return {"episode":1,"workflow_state":"OPEN","evidence_version":1,
                 "workflow_version":1,"latest_observation_id":observation_id,
                 "opened_at":now,"updated_at":now}
-    values={"latest_observation_id":observation_id}
-    if previous_hash==observation.relevant_digest:
+    values={"latest_observation_id":observation_id,"current_visible":True}
+    if previous_hash==observation.relevant_digest and previous["current_visible"]:
         return values
     state=previous["workflow_state"]
     # T18 must supersede proposals/jobs in the same transaction when they exist.

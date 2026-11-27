@@ -83,9 +83,18 @@ def update_cases(conn,mid,observations,observation_ids,now):
                 stable_entity_key=key[1],**values))
         else:
             conn.execute(m.exception_cases.update().where(m.exception_cases.c.id==old["id"]).values(**values))
-    # A previously unclaimed bank credit can become a candidate rather than a
-    # bank-only observation. Do not call it reconciled unless actually matched.
-    # Preserve its prior case until T18 defines the operational transition.
+    # Bank-only observations cease to exist when a credit becomes related or
+    # coverage is lost. Hide the old observation from current counts, keep its
+    # historical case, and mark resolved only when a valid allocation exists.
+    allocated={o.allocated_bank_key for o in observations if o.allocated_bank_key is not None}
+    for key,old in cases.items():
+        if key in observation_ids or key[0]!="BANK":
+            continue
+        state="RESOLVED_BY_DATA" if key[1] in allocated else "OPEN"
+        if old["current_visible"] or old["workflow_state"]!=state:
+            conn.execute(m.exception_cases.update().where(m.exception_cases.c.id==old["id"]).values(
+                current_visible=False,workflow_state=state,updated_at=now,
+                evidence_version=old["evidence_version"]+1,workflow_version=old["workflow_version"]+1))
 
 
 def run_reconciliation(engine: Engine,actor: ActorContext,as_of: datetime | None=None,
