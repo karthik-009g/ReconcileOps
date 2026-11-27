@@ -14,7 +14,13 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.db import models as m
 from app.domain.canonical import canonical_value, sha256_bytes
-from app.domain.parser import MAX_UPLOAD, SourceValidationError, parse_coverage, parse_csv, validate_row
+from app.domain.parser import (
+    MAX_UPLOAD,
+    SourceValidationError,
+    parse_coverage,
+    parse_csv,
+    validate_row,
+)
 from app.services.revision_service import TABLES, active_coverage, publish_revision
 
 

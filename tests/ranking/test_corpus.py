@@ -96,6 +96,5 @@ def test_generate_reproduce_and_validate(tmp_path):
 
 def test_frozen_corpus_if_present():
     path=ROOT/"datasets/ranking"
-    if not (path/"manifest.json").exists():
-        pytest.skip("generation candidate only; freeze not yet committed")
+    assert (path/"manifest.json").is_file(), "committed corpus required"
     validate(path)

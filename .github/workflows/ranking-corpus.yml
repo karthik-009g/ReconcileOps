@@ -22,11 +22,10 @@ jobs:
       - run: python scripts/generate_ranking_data.py --seed 42 --out /tmp/reconcileops-ranking
       - name: Compare committed corpus when frozen
         run: |
-          if test -f datasets/ranking/manifest.json; then
-            for f in cases.jsonl candidates.jsonl labels.jsonl scenario-graphs.jsonl splits.json manifest.json; do
-              cmp "datasets/ranking/$f" "/tmp/reconcileops-ranking/$f"
-            done
-          fi
+          test -f datasets/ranking/manifest.json
+          for f in cases.jsonl candidates.jsonl labels.jsonl scenario-graphs.jsonl splits.json manifest.json; do
+            cmp "datasets/ranking/$f" "/tmp/reconcileops-ranking/$f"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: ranking-corpus-v1
