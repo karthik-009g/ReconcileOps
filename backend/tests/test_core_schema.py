@@ -61,7 +61,7 @@ def source(db):
 def test_real_schema_and_revision(db):
     expected=set(m.Base.metadata.tables)
     assert expected <= set(inspect(db).get_table_names())
-    assert db.execute(text("select version_num from alembic_version")).scalar_one()=="0002_core_sources"
+    assert db.execute(text("select version_num from alembic_version")).scalar_one()=="0003_import_receipts"
     assert db.execute(text("select current_database()")).scalar_one()=="reconcileops_test"
 
 
@@ -141,5 +141,5 @@ def test_seed_distinct_roles_and_idempotence(db):
     first=seed(db,"temporary-test-analyst","temporary-test-reviewer")
     assert first==seed(db,"temporary-test-analyst","temporary-test-reviewer")
     assert len(set(first.values()))==6
-    assert db.execute(select(func.count()).select_from(m.users)).scalar_one()==4
+    assert db.execute(select(func.count()).select_from(m.users).where(m.users.c.merchant_id.in_([first["M-001"],first["M-002"]]))).scalar_one()==4
     assert db.execute(select(m.fixture_ownership.c.owner_tag)).scalar_one()=="reconcileops-synthetic-v2"

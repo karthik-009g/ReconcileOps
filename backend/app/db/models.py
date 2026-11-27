@@ -44,6 +44,9 @@ import_batches = sa.Table(
     sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
     sa.Column("published_at", sa.DateTime(timezone=True), nullable=True),
     sa.Column("error_json", pg.JSONB(), nullable=True),
+    sa.Column("raw_content", sa.LargeBinary(), nullable=True),
+    sa.Column("published_revision_id", sa.Uuid(), nullable=True),
+    sa.CheckConstraint("raw_content IS NULL OR octet_length(raw_content) <= 5242880", name="ck_batch_raw_size"),
     sa.ForeignKeyConstraint(["merchant_id"], ["merchants.id"], name="fk_import_batches_merchant"),
     sa.ForeignKeyConstraint(["merchant_id","actor_id"], ["users.merchant_id","users.id"], name="fk_import_batches_actor_id_scope"),
     sa.UniqueConstraint("merchant_id", "source_type", "content_sha256", name="uq_import_batches_identity"),
@@ -231,6 +234,11 @@ fixture_ownership = sa.Table(
 merchants.append_constraint(sa.ForeignKeyConstraint(
     ["id", "current_revision_id"], ["dataset_revisions.merchant_id", "dataset_revisions.id"],
     name="fk_merchants_current_revision_scope", use_alter=True,
+))
+
+import_batches.append_constraint(sa.ForeignKeyConstraint(
+    ["merchant_id", "published_revision_id"], ["dataset_revisions.merchant_id", "dataset_revisions.id"],
+    name="fk_batches_published_revision_scope", use_alter=True,
 ))
 
 class Merchant(Base):
