@@ -1,5 +1,7 @@
 """Real PostgreSQL pinned scope and read-only tool controls."""
+from dataclasses import replace
 from datetime import datetime
+from types import MappingProxyType
 from uuid import uuid4
 
 import pytest
@@ -7,9 +9,11 @@ from sqlalchemy import select
 from test_reconciler import ROOT, load
 from test_reconciler import engine as engine
 
+from app.agent.fixture_provider import FixtureCall, execute_fixture
 from app.agent.registry import Registry, ToolError, schemas
 from app.agent.tools import load_scope
 from app.db import models as m
+from app.domain.canonical import canonical_digest
 
 AS_OF=datetime.fromisoformat("2026-11-24T12:00:00+05:30")
 
@@ -89,3 +93,31 @@ def test_rules_fixed_and_attempt_isolation(scoped):
     with pytest.raises(ToolError,match="BUDGET"):
         retry.call("get_case_summary",{})
     assert len(schemas())==6
+
+
+
+def test_pagination_records_only_delivered_and_fixture_dispatch(scoped):
+    _,_,scope=scoped
+    original=scope.records["EVIDENCE:NOTE-1"]
+    extra={}
+    for i in range(45):
+        key=f"EVIDENCE:NOTE-PAGE-{i:02d}"
+        payload=dict(original.payload)|{"record_id":key.split(":",1)[1],"text":"pager synthetic navigation"}
+        extra[key]=replace(original,stable_key=key,payload=MappingProxyType(payload),
+                           payload_digest=canonical_digest(payload))
+    expanded=replace(scope,records=MappingProxyType(dict(scope.records)|extra),
+                     scope_digest=canonical_digest(sorted(extra)))
+    registry=Registry(expanded,"fixture-page")
+    first=execute_fixture(registry,[FixtureCall("search_operational_evidence",{"query":"pager","kind":"NOTE"})])[0]
+    assert first["truncated"] and len(first["records"])==20 and first["remaining_count"]==25
+    assert len(registry.manifest.seal().entries)==20
+    second=registry.call("search_operational_evidence",{"query":"pager","kind":"NOTE","cursor":first["next_cursor"]})
+    assert len(second["records"])==20 and second["truncated"]
+    third=registry.call("search_operational_evidence",{"query":"pager","kind":"NOTE","cursor":second["next_cursor"]})
+    assert len(third["records"])==5 and not third["truncated"]
+    assert len(registry.manifest.seal().entries)==45
+    with pytest.raises(ToolError,match="INVALID_CURSOR"):
+        registry.call("search_operational_evidence",{"query":"other","kind":"NOTE","cursor":first["next_cursor"]})
+    with pytest.raises(ToolError,match="INVALID_CURSOR"):
+        Registry(expanded,"new-attempt").call("search_operational_evidence",
+            {"query":"pager","kind":"NOTE","cursor":first["next_cursor"]})

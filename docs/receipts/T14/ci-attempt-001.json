@@ -1,0 +1,14 @@
+{
+  "task_id": "T14",
+  "verdict": "FAIL",
+  "tested_sha": "6f29cf9d97712db0d50b5c139046f74b08e39772",
+  "run_id": 46038946171,
+  "job_id": 140641421450,
+  "commands": [
+    {
+      "command": "uv run --locked ruff check .",
+      "actual_exit": 1,
+      "output": "F401 unused pydantic.Field; removed in 85bbb3d. No integration tests reached."
+    }
+  ]
+}

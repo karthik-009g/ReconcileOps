@@ -10,7 +10,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 from sqlalchemy import select
 
 from app.core.errors import ApiError
@@ -18,7 +18,7 @@ from app.core.security import Identity, current_identity, require_role, scoped_o
 from app.db import models as m
 from app.domain.canonical import canonical_value
 from app.domain.money import minor_string
-from app.domain.parser import MAX_UPLOAD
+from app.domain.parser import MAX_UPLOAD, parse_timestamp
 from app.domain.reconciler import visible
 from app.services.import_service import ActorContext, ImportRejected, import_source
 from app.services.reconcile_service import run_reconciliation
@@ -68,6 +68,15 @@ class RunRequest(Schema):
     as_of: datetime | None=None
     prior_run_id: UUID | None=None
     rules_version: Literal["financial-v1"]="financial-v1"
+
+    @field_validator("as_of",mode="before")
+    @classmethod
+    def explicit_iso_timestamp(cls,value):
+        if value is None:
+            return None
+        if not isinstance(value,str):
+            raise ValueError("explicit ISO timestamp required")
+        return parse_timestamp(value)
 
 
 class RunResponse(Schema):
