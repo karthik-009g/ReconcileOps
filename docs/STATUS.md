@@ -1,10 +1,3 @@
-# Status — reference freeze, checkpoint 10
+# Status — financial foundation
 
-Release: NOT_RELEASED. Target FULL_AGENT unchanged; ADR-005 evaluation methodology.
-
-- T01, T02, T04 DONE / PASS; backend merged at 38ac056.
-- T03 DONE / PASS under revised pre-engine reference-freeze gate, tested candidate 75bed5e49cff2c387feaa432596a71ad133d75dc, run 46029685417: 124 tests; 58 labeled scenarios, 305 unique raw source files with exact SHA-256, 12 heldout scenarios, six abstentions. Human review deferred to final release. See freeze-v1.json and reference-freeze-004.json.
-- T05, T07 and T46 now dependency-ready following merge of this freeze. Runtime financial assertions, PostgreSQL transactions and agent/model training not executed.
-- Remaining final gates: independent human review, clean clone, full financial/security/replay/UI/live evidence. No external model calls authorized.
-
-Frozen evaluator inputs must not be modified without documented version and rerun. Do not use heldout labels for feature/prompt tuning. Original XLSX remains historical; CSV authoritative.
+Release NOT_RELEASED; target FULL_AGENT. T01–T05 and T07 DONE/PASS under ADR-005 (6 accepted). T06 decision LIVE_BLOCKED, not a runtime pass. T07 on 7164b304f55e0f6245c1e04f2742ab0234081d47 CI 46031278879; 21 tests passed, PG core schema and model parity verified. T05 on 8ac2ad96191c93789e324e673326505f4b8e635d, CI 46031084305, 12 tests, 10 exact CI-produced offline pilot rows retained. T03 frozen 58 cases; 124 reference tests. T08 and T46 dependency-ready. No production reconciliation, external model calls, ML training or UI yet. Final independent review, integration, safety, clean clone and LIVE evidence remain required. Canonical CSV governs; XLSX historical.
