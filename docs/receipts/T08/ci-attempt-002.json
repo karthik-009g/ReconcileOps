@@ -1,0 +1,18 @@
+{
+  "task_id": "T08",
+  "verdict": "FAIL",
+  "tested_sha": "fa6e58bcf1a1e3835caaa1037aedebd2a975c012",
+  "run_id": 46033284877,
+  "job_id": 140622234917,
+  "commands": [
+    {
+      "command": "uv run --locked ruff check .; alembic upgrade head; alembic check",
+      "actual_exit": 0
+    },
+    {
+      "command": "uv run --locked pytest -q",
+      "actual_exit": 1,
+      "output": "81 passed; 1 failed. Test helper parameter kind collided with evidence field kind. Correct helper; no disabled assertion."
+    }
+  ]
+}

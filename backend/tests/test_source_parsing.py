@@ -35,12 +35,12 @@ NAMES = {"PAYOUTS":"processor_payouts.csv","EVENTS":"processor_events.csv",
          "BANK":"bank_entries.csv","EVIDENCE":"operational_evidence.csv"}
 
 
-def source(kind, **changes):
-    with (FIXTURE/NAMES[kind]).open(encoding="utf-8",newline="") as stream:
+def source(source_type, **changes):
+    with (FIXTURE/NAMES[source_type]).open(encoding="utf-8",newline="") as stream:
         row=next(csv.DictReader(stream))
     row.update(changes)
     output=io.StringIO(newline="")
-    writer=csv.DictWriter(output,fieldnames=HEADERS[kind],lineterminator="\n")
+    writer=csv.DictWriter(output,fieldnames=HEADERS[source_type],lineterminator="\n")
     writer.writeheader()
     writer.writerow(row)
     return output.getvalue().encode()
