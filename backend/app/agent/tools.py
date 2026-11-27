@@ -67,9 +67,11 @@ def build_scope(snapshot,case_key,as_of,provenance=None):
         rows["PAYOUTS"]=[payout]
         # Include same batch and explicit linked facts; typed conflicting maps
         # to other payouts remain visible as conflicting evidence, not a link.
+        referenced={r["event_ref"] for r in visible(snapshot,"EVIDENCE",as_of)
+                    if r["kind"]=="PROVIDER_MAP" and r["payout_ref"]==key}
         rows["EVENTS"]=[r for r in visible(snapshot,"EVENTS",as_of)
                         if r["settlement_batch_id"]==payout["settlement_batch_id"]
-                        or r["event_id"] in obs.linked_event_keys or r["payout_id"]==key]
+                        or r["event_id"] in obs.linked_event_keys or r["payout_id"]==key or r["event_id"] in referenced]
         event_keys={r["event_id"] for r in rows["EVENTS"]}
         rows["BANK"]=[r for r in visible(snapshot,"BANK",as_of)
                       if r["bank_entry_id"] in obs.related_bank_keys]
