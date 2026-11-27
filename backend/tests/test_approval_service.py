@@ -1,4 +1,6 @@
 """Real PostgreSQL review/apply, idempotency, freshness, rollback and concurrency."""
+import json
+import shutil
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from secrets import token_hex
@@ -17,8 +19,10 @@ from app.agent.tools import build_scope
 from app.core.config import Settings
 from app.core.security import Identity, issue_token
 from app.db import models as m
+from app.domain.parser import parse_csv
 from app.main import create_app
 from app.services import approval_service as svc
+from app.services import job_service as jobs
 from app.services.import_service import ActorContext, import_source
 from app.services.reconcile_service import run_reconciliation
 from app.services.revision_service import load_snapshot
@@ -200,3 +204,66 @@ def test_reject_is_terminal_and_no_financial_write(engine,ready):
     with pytest.raises(svc.ResolutionError,match="NOT_APPROVED"):
         svc.apply(engine,reviewers[0],pid,digest,"apply")
     assert counts(engine,mid)==before|{"approval_decisions":1}
+
+
+
+def test_self_review_after_role_change(engine,ready):
+    mid,analyst,_,pid,digest,*_=ready
+    before=counts(engine,mid)
+    with engine.begin() as conn:
+        conn.execute(m.users.update().where(m.users.c.id==analyst.user_id).values(
+            role="REVIEWER",auth_version=2))
+    changed=Identity(analyst.user_id,mid,analyst.email,"REVIEWER",2)
+    settings=Settings(jwt_secret=token_hex(32))
+    with TestClient(create_app(settings)) as client:
+        response=client.post(f"/api/v1/proposals/{pid}/approve",
+            headers={"Authorization":"Bearer "+issue_token(changed,settings),"Idempotency-Key":"self"},
+            json={"expected_proposal_digest":digest,"reason":"self-review control"})
+        assert response.status_code==403 and response.json()["error"]["code"]=="SELF_REVIEW"
+    assert counts(engine,mid)==before
+
+
+def test_same_revision_later_bank_visibility_stales_approval(engine,tmp_path):
+    # Derived test-only input, not a change to the frozen F02 oracle.
+    folder=tmp_path/"fixture"
+    shutil.copytree(ROOT/"datasets/fixtures/dev-draft-v1/F02",folder)
+    bank=folder/"bank_entries.csv"
+    raw=bank.read_bytes()
+    extra=raw.splitlines()[1].replace(b"BK-1,",b"BK-LATER,",1).replace(b"2026-11-23",b"2026-11-25")
+    bank.write_bytes(raw.rstrip(b"\r\n")+b"\n"+extra+b"\n")
+    coverage=folder/"coverage.json"
+    cov=json.loads(coverage.read_text())
+    cov["sources"]["BANK"]["expected_ids"].append("BK-LATER")
+    cov["sources"]["BANK"]["payload_sha256"]=parse_csv(bank.read_bytes(),"BANK").payload_sha256
+    coverage.write_text(json.dumps(cov))
+    mid,snap=load(engine,folder)
+    with engine.begin() as conn:
+        row=conn.execute(select(m.users).where(m.users.c.merchant_id==mid)).mappings().one()
+        analyst=Identity(row["id"],mid,row["email"],"ANALYST",1)
+        email=f"{uuid4()}@test.invalid"
+        uid=conn.execute(m.users.insert().values(merchant_id=mid,email=email,role="REVIEWER",
+            password_hash="test-only").returning(m.users.c.id)).scalar_one()
+        reviewer=Identity(uid,mid,email,"REVIEWER",1)
+    actor=ActorContext(analyst.user_id,1,mid)
+    first=run_reconciliation(engine,actor,AS_OF)
+    with engine.connect() as conn:
+        cid=conn.execute(select(m.exception_cases.c.id).where(m.exception_cases.c.merchant_id==mid)).scalar_one()
+    jid=jobs.enqueue(engine,analyst,cid,"RULES")
+    assert jobs.execute_one(engine,mid)
+    with engine.connect() as conn:
+        proposal=conn.execute(select(m.resolution_proposals).where(
+            m.resolution_proposals.c.investigation_id==jid)).mappings().one()
+    pid,digest=proposal["id"],proposal["proposal_digest"]
+    svc.decide(engine,reviewer,pid,digest,"review","APPROVE","checked")
+    second=run_reconciliation(engine,actor,AS_OF+timedelta(days=1))
+    assert first.revision_id==second.revision_id==snap.revision_id
+    with engine.connect() as conn:
+        assert conn.execute(select(m.resolution_proposals.c.state).where(
+            m.resolution_proposals.c.id==pid)).scalar_one()=="STALE"
+        assert conn.execute(select(m.reconciliation_observations.c.classification).where(
+            m.reconciliation_observations.c.run_id==second.run_id,
+            m.reconciliation_observations.c.entity_type=="PAYOUT")).scalar_one()=="AMBIGUOUS_MATCH"
+    before=counts(engine,mid)
+    with pytest.raises(svc.ResolutionError,match="STALE_CONTEXT"):
+        svc.apply(engine,reviewer,pid,digest,"apply")
+    assert counts(engine,mid)==before

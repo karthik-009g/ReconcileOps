@@ -1,4 +1,7 @@
 """Real PostgreSQL lease recovery, fencing and actual offline investigation API."""
+import subprocess
+import sys
+import time
 from datetime import timedelta
 from secrets import token_hex
 from uuid import uuid4
@@ -50,7 +53,7 @@ def test_actual_job_review_and_apply(engine,mode):
         ah={"Authorization":"Bearer "+issue_token(analyst,settings)}
         rh={"Authorization":"Bearer "+issue_token(reviewer,settings),"Idempotency-Key":"review"}
         path=f"/api/v1/cases/{cid}/investigations"
-        assert client.post(path,headers=ah,json={"mode":"AGENT_LIVE"}).status_code==409
+        assert client.post(path,headers=ah,json={"mode":"AGENT_LIVE"}).status_code==503
         started=client.post(path,headers=ah,json={"mode":mode})
         assert started.status_code==202,started.text
         jid=started.json()["investigation_id"]
@@ -140,3 +143,69 @@ def test_note_only_worker_abstains(engine):
     result=row(engine,jid)
     assert result["status"]=="NEEDS_EVIDENCE",result["error_json"]
     assert result["finding_json"]["action_status"]=="NONE"
+
+
+
+def test_killed_worker_reclaim_in_separate_process(engine):
+    mid,_,analyst,_,cid=world(engine)
+    jid=jobs.enqueue(engine,analyst,cid,"FIXTURE")
+    code="""from uuid import UUID
+import sys,time
+from app.core.config import Settings
+from app.db.session import build_engine
+from app.services.job_service import claim_next,heartbeat
+engine=build_engine(Settings())
+lease=claim_next(engine,UUID(sys.argv[1]))
+assert lease is not None
+heartbeat(engine,lease,reserve_tool=True)
+print(str(lease.job_id),flush=True)
+time.sleep(60)
+"""
+    proc=subprocess.Popen([sys.executable,"-c",code,str(mid)],stdout=subprocess.PIPE,
+                          stderr=subprocess.DEVNULL,text=True)
+    try:
+        deadline=time.monotonic()+15
+        while time.monotonic()<deadline:
+            if row(engine,jid)["counters_json"]["tools"]==1:
+                break
+            assert proc.poll() is None
+            time.sleep(.1)
+        else:
+            pytest.fail("worker failed to claim and reserve")
+        first=row(engine,jid)
+        assert first["attempt_no"]==1
+        proc.kill()
+        assert proc.wait(timeout=5)!=0
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait(timeout=5)
+        if proc.stdout:
+            proc.stdout.close()
+    # Test-only clock boundary setup: no sleeping or production lease bypass.
+    with engine.begin() as conn:
+        conn.execute(m.investigations.update().where(m.investigations.c.id==jid).values(
+            lease_until=jobs.clock(conn)-timedelta(seconds=1)))
+    code="""from uuid import UUID
+import sys
+from app.core.config import Settings
+from app.db.session import build_engine
+from app.services.job_service import execute_one
+engine=build_engine(Settings())
+try:
+    assert execute_one(engine,UUID(sys.argv[1]))
+finally:
+    engine.dispose()
+"""
+    result=subprocess.run([sys.executable,"-c",code,str(mid)],capture_output=True,check=False,timeout=25)
+    assert result.returncode==0,"replacement worker failed"
+    second=row(engine,jid)
+    assert second["status"]=="COMPLETED",second["error_json"]
+    assert second["attempt_no"]==2 and second["counters_json"]["tools"]==6
+    assert second["first_claim_at"]==first["first_claim_at"]
+    assert second["deadline_at"]==first["deadline_at"]
+    with engine.connect() as conn:
+        assert conn.execute(select(func.count()).select_from(m.resolution_proposals).where(
+            m.resolution_proposals.c.investigation_id==jid)).scalar_one()==1
+        assert conn.execute(select(func.count()).select_from(m.applied_actions).where(
+            m.applied_actions.c.merchant_id==mid)).scalar_one()==0
