@@ -20,7 +20,7 @@ test("actual analyst-to-reviewer correction and refusal controls",async({page})=
   await page.getByLabel("Source type").selectOption("EVENTS");
   await page.getByLabel("Source file").setInputFiles({name:"bad.csv",mimeType:"text/csv",buffer:Buffer.from("broken_header\nbad\n")});
   await upload.click();
-  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.locator("main p[role=alert].error")).toBeVisible();
   await expect(upload).toBeEnabled();
   for(const [kind,name] of Object.entries(fixture.files) as [string,string][]){
     await page.getByLabel("Source type").selectOption(kind);
@@ -57,7 +57,8 @@ test("actual analyst-to-reviewer correction and refusal controls",async({page})=
   expect(missing.status()).toBe(404);
   await page.getByLabel("Mode").selectOption("AGENT_LIVE");
   await page.getByRole("button",{name:"Start investigation"}).click();
-  await expect(page.getByRole("alert")).toContainText("LIVE_DISABLED");
+  await expect(page.locator("main p[role=alert].error")).toContainText("LIVE_DISABLED");
+  await expect(page.getByRole("button",{name:"Start investigation"})).toBeEnabled();
   await page.getByLabel("Mode").selectOption("FIXTURE");
   await page.getByRole("button",{name:"Start investigation"}).click();
   await expect(page.getByText("FIXTURE · COMPLETED",{exact:true})).toBeVisible({timeout:45000});
@@ -92,7 +93,8 @@ test("actual analyst-to-reviewer correction and refusal controls",async({page})=
   expect(await repeat.json()).toEqual(await applied.json());
   await expect(page.getByText("MATCHED",{exact:true})).toBeVisible();
   await expect(page.getByText("RESOLVED_BY_ACTION",{exact:true})).toBeVisible();
-  await expect(page.getByText("₹15,650.00",{exact:true})).toBeVisible();
+  await expect(page.locator("main section").first().getByText("₹15,650.00",{exact:true})).toBeVisible();
+  await expect(page.getByText("Verified proposal · APPLIED",{exact:true})).toBeVisible();
   await expect(page.getByText("APPLIED",{exact:true})).toBeVisible();
   await page.screenshot({path:"/tmp/reconcileops-browser-results/resolved.png",fullPage:true});
 });
