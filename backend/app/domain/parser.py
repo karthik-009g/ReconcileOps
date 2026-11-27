@@ -27,8 +27,8 @@ from app.domain.input_schemas import (
     CoverageInput,
     CoverageScope,
     CoverageSource,
-    EvidenceInput,
     EventInput,
+    EvidenceInput,
     NormalizedInput,
     PayoutInput,
 )

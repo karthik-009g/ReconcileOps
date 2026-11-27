@@ -187,7 +187,8 @@ def test_coverage_contract_and_reordered_ids():
                    lambda x:x["sources"]["BANK"].update(expected_ids=["A","A"]),
                    lambda x:x["sources"]["BANK"].update(payload_sha256="bad"),
                    lambda x:x.update(supersedes_id=x["coverage_id"])]:
-        d=json.loads(raw);change(d)
+        d=json.loads(raw)
+        change(d)
         with pytest.raises(SourceValidationError):
             parse_coverage(json.dumps(d).encode())
     with pytest.raises(SourceValidationError):
