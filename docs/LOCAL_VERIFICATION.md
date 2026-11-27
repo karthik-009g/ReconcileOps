@@ -11,3 +11,7 @@ The helper generates a unique Compose project, private DB network and temporary 
 For T29/T42, the developer must independently trace the money and verifier paths, author a failing regression and repair it, explain the feature/ranking calculations, and retain the actual failed/passed evidence. Do not mark these tasks PASS from generated example solutions.
 
 Browser and full application deployment: see COMPOSE_DEMO.md and the two actual Chromium workflows. Re-run on the final clean candidate; no release authorization from historical test counts.
+
+## Full clean-candidate drill
+
+Run `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\local_full_ci.ps1` from a new clean clone with Node v24.20.0 and Docker running. Port 3000 must be free. The helper runs the backend verification, then an isolated full Compose app with the host DB port disabled, exact frontend checks, two actual browser journeys and independent SQL verification. No native Python/uv needed. The `Clean candidate drill parity` workflow executes the same helper on a disposable remote runner, not on the user's machine. The local output folder is evidence only; do not claim T29/T42 without independent developer work. A failed command is an actual failure, not a skipped test.

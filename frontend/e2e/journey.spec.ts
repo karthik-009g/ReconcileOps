@@ -1,8 +1,10 @@
 import {test,expect} from "@playwright/test";
 import {readFileSync,writeFileSync} from "node:fs";
-import {join,resolve} from "node:path";
-const fixture=JSON.parse(readFileSync(process.env.E2E_FIXTURE!,"utf8"));
-const data=fixture.directory;
+import {dirname,join,resolve} from "node:path";
+const fixturePath=resolve(process.env.E2E_FIXTURE!);
+const fixture=JSON.parse(readFileSync(fixturePath,"utf8"));
+// Resolve copied synthetic files relative to the actual fixture location, not a container path.
+const data=join(dirname(fixturePath),"sources");
 test("actual analyst-to-reviewer correction and refusal controls",async({page})=>{
   async function login(email:string,password:string,role:string){
     await page.goto("/login");
@@ -125,7 +127,8 @@ test("actual analyst-to-reviewer correction and refusal controls",async({page})=
 
 
 test("stale reviewer view refuses correction after actual source revision change",async({browser})=>{
-  const stale=JSON.parse(readFileSync(join(data,"..","stale","fixture.json"),"utf8"));
+  const staleDirectory=join(data,"..","stale");
+  const stale=JSON.parse(readFileSync(join(staleDirectory,"fixture.json"),"utf8"));
   const analyst=await browser.newContext();
   const reviewer=await browser.newContext();
   try{
@@ -143,7 +146,7 @@ test("stale reviewer view refuses correction after actual source revision change
       return a.request.post("http://127.0.0.1:3000/api/proxy/"+path,multipart?{headers,multipart:body as Record<string,string|{name:string;mimeType:string;buffer:Buffer}>}:{headers,data:body});
     }
     for(const [kind,name] of Object.entries(stale.files) as [string,string][]){
-      const response=await post("imports",{source_type:kind,file:{name,mimeType:kind==="COVERAGE"?"application/json":"text/csv",buffer:readFileSync(join(stale.directory,name))}},true);
+      const response=await post("imports",{source_type:kind,file:{name,mimeType:kind==="COVERAGE"?"application/json":"text/csv",buffer:readFileSync(join(staleDirectory,"sources",name))}},true);
       expect(response.status(),kind).toBe(201);
     }
     expect((await post("reconciliation-runs",{mode:"CURRENT",as_of:"2026-11-24T12:00:00+05:30"})).status()).toBe(201);
@@ -157,7 +160,7 @@ test("stale reviewer view refuses correction after actual source revision change
     await r.goto(url);
     await expect(r.getByText("Verified proposal · PROPOSED",{exact:true})).toBeVisible();
     await r.getByLabel("Decision reason").fill("Review from previously loaded context");
-    const late=await post("imports",{source_type:"EVIDENCE",file:{name:"late-note.csv",mimeType:"text/csv",buffer:readFileSync(join(stale.directory,"late-note.csv"))}},true);
+    const late=await post("imports",{source_type:"EVIDENCE",file:{name:"late-note.csv",mimeType:"text/csv",buffer:readFileSync(join(staleDirectory,"sources","late-note.csv"))}},true);
     expect(late.status()).toBe(201);
     const response=r.waitForResponse(x=>x.url().endsWith("/approve")&&x.request().method()==="POST");
     await r.getByRole("button",{name:"Approve",exact:true}).click();
