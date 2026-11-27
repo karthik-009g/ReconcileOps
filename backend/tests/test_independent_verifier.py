@@ -1,5 +1,7 @@
 """Real pinned PG data; all investigator arms use the same independent checks."""
+from dataclasses import replace
 from datetime import datetime
+from types import MappingProxyType
 
 import pytest
 from sqlalchemy import func, select
@@ -99,3 +101,27 @@ def test_abstention_is_not_verified_diagnosis(engine):
     result=verify_candidate(snapshot,scope,delivered(scope,"RULES"),abstain)
     assert (result["diagnosis_status"],result["action_status"],result["run_status"])==(
         "INSUFFICIENT","NONE","NEEDS_EVIDENCE")
+
+
+
+def test_wrong_batch_diagnosis_without_action(engine):
+    _,snapshot,scope=setup(engine,"F03")
+    obj=Candidate.model_validate({"case_key":CASE,"hypotheses":[{"id":"H1","cause":"WRONG_BATCH",
+        "candidate_event_key":"EVENT:EV-4","evidence_keys":["EVENT:EV-4",CASE],
+        "claims":[{"predicate":"EVENT_WRONG_BATCH","keys":["EVENT:EV-4",CASE]}]}],
+        "selected_id":"H1","action":None,"abstain":True,"summary":"No link proposed"})
+    result=verify_candidate(snapshot,scope,delivered(scope,"RULES"),obj)
+    assert result["diagnosis_status"]=="SUPPORTED" and result["action_status"]=="NONE"
+    false=candidate().model_copy(update={"action":None,"abstain":True})
+    result=verify_candidate(snapshot,scope,delivered(scope,"RULES"),false)
+    assert result["diagnosis_status"]!="SUPPORTED"
+
+
+def test_forged_payload_cannot_borrow_digest(engine):
+    _,snapshot,scope=setup(engine,"F02")
+    manifest=delivered(scope,"RULES")
+    record=scope.records["EVIDENCE:MAP-1"]
+    fake=replace(record,payload=MappingProxyType(dict(record.payload)|{"payout_ref":"OTHER"}))
+    modified=replace(scope,records=MappingProxyType(dict(scope.records)|{"EVIDENCE:MAP-1":fake}))
+    result=verify_candidate(snapshot,modified,manifest,candidate())
+    assert result["action_status"]=="INELIGIBLE"

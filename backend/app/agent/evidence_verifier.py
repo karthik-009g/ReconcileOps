@@ -9,6 +9,8 @@ MAX_CANDIDATES=200
 
 def full_candidates(snapshot,payout_key,as_of,config):
     """Exhaustive authority candidates; cap exhaustion is never uniqueness."""
+    if not payout_key.startswith("PAYOUT:"):
+        return []
     target=payout_key.split(":",1)[1]
     visible_maps=[r for r in visible(snapshot,"EVIDENCE",as_of)
                   if r["kind"]=="PROVIDER_MAP" and r["payout_ref"]==target]
@@ -48,7 +50,7 @@ def claim_truth(scope,snapshot,claim,config):
             expected={"BANK:"+k for k in scope.observation.eligible_bank_keys}
             return len(rows)>=2 and set(claim.keys)<=expected
         candidates=full_candidates(snapshot,scope.case_key,scope.as_of,config)
-        return candidates is not None and len(set(claim.keys)&set(candidates))>=2
+        return candidates is not None and len(set(claim.keys))>=2 and set(claim.keys)<=set(candidates)
     return False
 
 
@@ -64,7 +66,7 @@ def verify_candidate(snapshot,scope,manifest,candidate,config=RulesConfig()):
     try:
         derived=build_scope(snapshot,scope.case_key,scope.as_of)
         if (derived.scope_digest!=scope.scope_digest or
-                {k:v.payload_digest for k,v in derived.records.items()}!={k:v.payload_digest for k,v in scope.records.items()}):
+                {k:v.payload_digest for k,v in derived.records.items()}!={k:canonical_digest(v.payload) for k,v in scope.records.items()}):
             raise ValueError("scope does not match snapshot")
         manifest.verify(scope)
         valid=check("PINNED_MANIFEST",True,"server-delivered source digests verified")
@@ -100,6 +102,18 @@ def verify_candidate(snapshot,scope,manifest,candidate,config=RulesConfig()):
     elif selected is not None and selected.claims and not missing:
         diagnosis="CONTRADICTED"
     action=candidate.action
+    # A supported missing-association diagnosis has the same authority and
+    # counterfactual burden even when the investigator declines to request LINK.
+    if action is None and selected is not None and selected.cause=="MISSING_ASSOCIATION" and diagnosis=="SUPPORTED":
+        if selected.candidate_event_key is None or not scope.case_key.startswith("PAYOUT:"):
+            diagnosis="INSUFFICIENT"
+        else:
+            diagnostic=simulate_link(snapshot,selected.candidate_event_key,scope.case_key,scope.as_of,config)
+            needed={selected.candidate_event_key,scope.case_key,*diagnostic["authority_keys"]}
+            needed.update("BANK:"+k for k in scope.observation.eligible_bank_keys)
+            missing.extend(sorted(needed-(delivered&set(selected.evidence_keys))))
+            if missing or not diagnostic["eligible_counterfactual"] or full_candidates(snapshot,scope.case_key,scope.as_of,config)!=[selected.candidate_event_key]:
+                diagnosis="INSUFFICIENT"
     if action is not None:
         identity=(selected is not None and selected.cause=="MISSING_ASSOCIATION"
                   and selected.candidate_event_key==action.event_key and action.payout_key==scope.case_key)
