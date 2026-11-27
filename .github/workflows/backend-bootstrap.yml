@@ -52,6 +52,14 @@ jobs:
       - name: Intentional signed arithmetic mutation control
         working-directory: backend
         run: uv run --locked python -m scripts.check_sign_mutation
+      - name: Generate actual DEV financial regression report
+        working-directory: backend
+        run: uv run --locked python -m scripts.financial_regression_report --out /tmp/reconcileops-financial-report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: financial-regression-report
+          path: /tmp/reconcileops-financial-report.json
+          if-no-files-found: error
       - name: Pre-training feature EDA
         working-directory: backend
         run: uv run --locked python -m scripts.ranking_eda --data ../datasets/ranking --out ../artifacts/reports/ranking/eda-v1.json

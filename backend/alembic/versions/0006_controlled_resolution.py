@@ -245,6 +245,9 @@ def upgrade() -> None:
             IF TG_TABLE_NAME='event_payout_links' THEN
                 IF NEW.basis='SOURCE' THEN RETURN NEW; END IF;
                 link_id := NEW.id;
+            ELSIF TG_TABLE_NAME='resolution_proposals' THEN
+                IF NEW.state<>'APPLIED' THEN RETURN NEW; END IF;
+                SELECT id INTO link_id FROM event_payout_links WHERE proposal_id=NEW.id;
             ELSE
                 link_id := NEW.event_link_id;
             END IF;
@@ -272,6 +275,26 @@ def upgrade() -> None:
         END;
         $$;
     """)
+    op.execute("""
+        CREATE FUNCTION guard_approval_identity() RETURNS trigger LANGUAGE plpgsql AS $
+        BEGIN
+            IF NOT EXISTS (
+                SELECT 1 FROM resolution_proposals p JOIN users u
+                  ON u.id=NEW.reviewer_id AND u.merchant_id=NEW.merchant_id
+                WHERE p.id=NEW.proposal_id AND p.merchant_id=NEW.merchant_id
+                  AND p.state='PROPOSED' AND p.proposal_digest=NEW.approved_digest
+                  AND p.initiator_id<>NEW.reviewer_id AND u.role='REVIEWER' AND u.active
+            ) THEN
+                RAISE EXCEPTION 'invalid approval identity or proposal digest' USING ERRCODE='23514';
+            END IF;
+            RETURN NEW;
+        END;
+        $;
+    """)
+    op.execute("CREATE TRIGGER guard_approval_identity BEFORE INSERT ON approval_decisions "
+               "FOR EACH ROW EXECUTE FUNCTION guard_approval_identity()")
+    op.execute("CREATE CONSTRAINT TRIGGER proposal_applied_action AFTER INSERT OR UPDATE ON resolution_proposals "
+               "DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION check_approved_link_action()")
     for table in ("event_payout_links","applied_actions"):
         op.execute(f"CREATE CONSTRAINT TRIGGER approved_link_action AFTER INSERT ON {table} "
                    "DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION check_approved_link_action()")
@@ -295,3 +318,4 @@ def downgrade() -> None:
     op.drop_constraint("uq_links_scope_id","event_payout_links",type_="unique")
     op.execute("DROP FUNCTION check_approved_link_action()")
     op.execute("DROP FUNCTION guard_proposal_content()")
+    op.execute("DROP FUNCTION guard_approval_identity()")

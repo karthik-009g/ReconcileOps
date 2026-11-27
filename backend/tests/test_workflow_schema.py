@@ -9,9 +9,12 @@ from test_reconciler import ROOT, load
 from test_reconciler import engine as engine
 
 from app.db import models as m
+from app.domain.canonical import canonical_digest
+from app.domain.reconciler import RulesConfig, classify
 from app.domain.workflow import TRANSITIONS, transition
 from app.services.import_service import ActorContext
-from app.services.reconcile_service import run_reconciliation
+from app.services.reconcile_service import key_index, persist_observations, run_reconciliation
+from app.services.revision_service import load_snapshot, publish_revision
 
 NOW=datetime(2026,11,24,6,30,tzinfo=UTC)
 
@@ -84,3 +87,49 @@ def test_transition_table(args,expected):
 def test_illegal_transition(args):
     with pytest.raises(ValueError,match="illegal"):
         transition(*args,1)
+
+
+
+def test_deferred_pair_allows_consistent_schema_control(engine,pending):
+    """Test-only direct writes to prove deferred pair can commit; not a public apply path."""
+    mid,uid,reviewer,proposal,eid,pid,prior=pending
+    config=RulesConfig()
+    with engine.begin() as conn:
+        merchant=conn.execute(select(m.merchants).where(m.merchants.c.id==mid).with_for_update()).mappings().one()
+        values=dict(merchant_id=mid,proposal_id=proposal,reviewer_id=reviewer,decision="APPROVE",
+            reason="synthetic schema positive control",approved_digest="b"*64,evidence_version=1,
+            workflow_version_after=4,idempotency_key="control",request_digest="d"*64,created_at=NOW)
+        with pytest.raises(IntegrityError),conn.begin_nested():
+            put(conn,m.approval_decisions,**(values|{"reviewer_id":uid}))
+        put(conn,m.approval_decisions,**values)
+        conn.execute(m.resolution_proposals.update().where(m.resolution_proposals.c.id==proposal).values(state="APPROVED"))
+        lid=put(conn,m.event_payout_links,merchant_id=mid,event_id=eid,payout_id=pid,
+                basis="APPROVED_ACTION",proposal_id=proposal,created_at=NOW)
+        revision,_=publish_revision(conn,merchant,"COVERAGE",NOW)
+        snapshot=load_snapshot(conn,mid,revision)
+        observations=classify(snapshot,NOW)
+        assert len(observations)==1 and observations[0].financial_classification=="MATCHED"
+        run=put(conn,m.reconciliation_runs,merchant_id=mid,revision_id=revision,initiated_by=reviewer,
+            as_of=NOW,mode="CURRENT",rules_version=config.version,rules_config_json=config.payload(),
+            rules_digest=canonical_digest(config.payload()),
+            input_digest=canonical_digest({"revision_digest":snapshot.revision_digest,"as_of":NOW,"rules":config.payload()}),
+            output_digest=canonical_digest([o.payload() for o in observations]),started_at=NOW,ended_at=NOW)
+        persist_observations(conn,mid,run,observations,key_index(conn,mid,m.processor_payouts,"provider_payout_id"),
+                             key_index(conn,mid,m.bank_entries,"bank_entry_id"))
+        aid=put(conn,m.applied_actions,merchant_id=mid,proposal_id=proposal,event_link_id=lid,
+            resulting_revision_id=revision,verification_run_id=run,applied_by=reviewer,idempotency_key="control",
+            request_digest="e"*64,result_json={"schema_control":True},applied_at=NOW)
+        conn.execute(m.resolution_proposals.update().where(m.resolution_proposals.c.id==proposal).values(state="APPLIED"))
+    with engine.connect() as conn:
+        assert conn.execute(select(m.applied_actions.c.event_link_id).where(m.applied_actions.c.id==aid)).scalar_one()==lid
+        assert conn.execute(select(m.resolution_proposals.c.state).where(m.resolution_proposals.c.id==proposal)).scalar_one()=="APPLIED"
+
+
+def test_applied_state_without_action_rejected_at_commit(engine,pending):
+    mid,uid,reviewer,proposal,*_=pending
+    with pytest.raises(IntegrityError,match="approved link requires"):
+        with engine.begin() as conn:
+            conn.execute(m.resolution_proposals.update().where(m.resolution_proposals.c.id==proposal).values(state="APPROVED"))
+            conn.execute(m.resolution_proposals.update().where(m.resolution_proposals.c.id==proposal).values(state="APPLIED"))
+    with engine.connect() as conn:
+        assert conn.execute(select(m.resolution_proposals.c.state).where(m.resolution_proposals.c.id==proposal)).scalar_one()=="PROPOSED"
