@@ -50,7 +50,7 @@ def load_fixture(engine,scenario):
     sid=scenario["scenario_id"]
     folder=ROOT/"datasets/fixtures/heldout-v1"/sid
     expected=scenario["fixture_digests"]
-    paths={str((folder/name).relative_to(ROOT)):folder/name for name in (*NAMES.values(),"coverage.json")}
+    paths={(folder/name).relative_to(ROOT).as_posix():folder/name for name in (*NAMES.values(),"coverage.json")}
     if set(paths)!=set(expected) or any(digest(path)!=expected[key] for key,path in paths.items()):
         raise ValueError("FROZEN_FIXTURE_DIGEST_MISMATCH")
     code="BENCH-"+uuid4().hex
@@ -117,8 +117,9 @@ def run(engine,out,arms):
         if offline:
             try:
                 fixture=load_fixture(engine,scenario)
-            except Exception:
+            except Exception as exc:
                 fixture=None
+                fixture_error=type(exc).__name__
         for arm in arms:
             started=perf_counter()
             row={"scenario_id":sid,"family_id":scenario["family_id"],"arm":arm,"trial":1,
@@ -129,7 +130,7 @@ def run(engine,out,arms):
             if arm in {"FIXED_LIVE","AGENT_LIVE"}:
                 row.update(status="BLOCKED",error="LIVE_NOT_AUTHORIZED_OR_IMPLEMENTED")
             elif fixture is None:
-                row.update(status="ERROR",error="FIXTURE_LOAD_FAILED")
+                row.update(status="ERROR",error="FIXTURE_LOAD_FAILED:"+fixture_error)
             else:
                 try:
                     row.update(status="OK",actual=actual_arm(engine,*fixture,as_of,arm,sid))

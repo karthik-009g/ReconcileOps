@@ -60,6 +60,17 @@ jobs:
           name: financial-regression-report
           path: /tmp/reconcileops-financial-report.json
           if-no-files-found: error
+      - name: Execute frozen heldout offline benchmark
+        working-directory: backend
+        run: uv run --locked python ../scripts/run_benchmark.py --suite investigation --split heldout --arms rules,fixture --out /tmp/reconcileops-offline
+      - name: Independently recompute benchmark metrics
+        run: python scripts/verify_benchmark.py /tmp/reconcileops-offline
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-heldout-benchmark
+          path: /tmp/reconcileops-offline/
+          if-no-files-found: warn
       - name: Pre-training feature EDA
         working-directory: backend
         run: uv run --locked python -m scripts.ranking_eda --data ../datasets/ranking --out ../artifacts/reports/ranking/eda-v1.json

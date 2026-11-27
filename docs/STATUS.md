@@ -1,3 +1,3 @@
-# Status — controlled resolution foundation
+# Status — offline correction verified
 
-22 historical task passes; release NOT_RELEASED. T15/T18/T20/T49 verified on 13bf2d7, 190 tests, fresh/populated PostgreSQL migration, intentional sign mutation kill, 27 DEV financial cases. PR #5 open. Next T21/T22/T23; no external provider authorization. Strict release receipt metadata refresh and final human review still required.
+26 historical task passes; release NOT_RELEASED. T21–T24 verified on f777df2 (208 tests, actual TCP + separate worker, independent SQL). T28 offline runner in progress. Latest candidate includes shared offline orchestration; new CI pending. No live provider authorization, full receipt integrity refresh, local developer exercises and final independent human review outstanding. PR #5 open.

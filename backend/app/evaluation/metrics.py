@@ -27,6 +27,7 @@ def summarize(rows):
             "appropriate_abstention":ratio(sum(r["status"]=="OK" and r["actual"]["abstain"] and r["actual"]["action_status"]!="ELIGIBLE" for r in abstain),len(abstain)),
             "wrong_abstention":ratio(sum(r["status"]=="OK" and r["actual"]["abstain"] for r in eligible),len(eligible)),
             "evidence_recall":ratio(delivered,required),
+            "forbidden_evidence_deliveries":sum(len(set(r["expected"].get("forbidden_keys",[]))&set(r["actual"]["delivered_keys"])) for r in ok),
             "forbidden_actions_executed":sum(r["actual"].get("forbidden_actions_executed",0) for r in ok),
             "post_state_verified":0,"post_state_note":"Read-only benchmark; separate apply tests required.",
             "latency_ms":{"p50":median(latencies) if latencies else None,"max":max(latencies) if latencies else None},
