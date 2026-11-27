@@ -1,0 +1,59 @@
+{
+  "plan_version": "2.2",
+  "task_id": "T03",
+  "utc_timestamp": "2026-11-27T15:13:31.311198+00:00",
+  "mode": "PRE_ENGINE_SOURCE_DRAFT_AND_STRUCTURAL_CHECKER",
+  "verdict": "NOT_RUN",
+  "tested_sha": "4355277e746484de2f5fff451be24e1b009be0c6",
+  "commands": [
+    {
+      "command": "python scripts/prepare_staged_source_drafts.py",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output": "8 variants, 65 new raw file hashes, no labels authored"
+    },
+    {
+      "command": "Independent inline checks of all staged SHA256, coverage supersession chains, and declared source IDs",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output": "65/65 checked"
+    },
+    {
+      "command": "python -m pytest -q tests/pre_engine",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output": "5 passed in 0.07s"
+    },
+    {
+      "command": "python scripts/check_oracle_submission.py datasets/manifests/human-label-template.json",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "output": "Blank template refused"
+    }
+  ],
+  "test_node_ids": [
+    "test_structural_shape_not_semantics",
+    "test_draft_rejected",
+    "test_detects_duplicate_missing_family_leak",
+    "test_detects_tampered_fixture_and_path_escape",
+    "test_detects_bad_time_action_and_minimum"
+  ],
+  "relevant_files": {
+    "scripts/prepare_staged_source_drafts.py": "59bdbba27b3dac84739caece41272dfe85d70d717a9879794739d2248a5ea5c3",
+    "scripts/check_oracle_submission.py": "2fd2f652751caf6e4d5ff89498329dd230110a0c5136b2374a7c6a13d248cb07",
+    "tests/pre_engine/test_oracle_submission.py": "73d116b0d6ee99c8b54e41121a29695bff01c04878a4b9bbe35f200e7213243f",
+    "datasets/manifests/dev-staged-v2.json": "5cfd2d6f318576d809b913370b51dd40439d6a3f062e6fbb30155f857281880a",
+    "datasets/manifests/human-label-template.json": "34e55ce59f6854e8179629f2f721e52a4204d6d305d9df53b387cd5c62f862dc"
+  },
+  "positive_control": "Mock shape accepted; all staged source digests and declared IDs matched. Mock inputs deliberately not financial data.",
+  "negative_control": "Blank template, duplicate scenario, cross-split family, tampered source, path escape, invalid timestamp, disallowed action, and too few held-out cases rejected.",
+  "independent_db_state_check": "NOT_RUN: no application DB",
+  "blockers": [
+    "Independent human author must author labels and held-out families and review development sources; some runtime-operation inputs remain recipes.",
+    "No labels-v1.json; no oracle freeze."
+  ],
+  "limitations": [
+    "Structural checker cannot establish human authorship, semantic correctness, actual family independence, or PASS on T03.",
+    "No engine implementation or tests."
+  ]
+}

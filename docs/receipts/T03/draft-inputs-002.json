@@ -1,0 +1,41 @@
+{
+  "plan_version": "2.2",
+  "task_id": "T03",
+  "utc_timestamp": "2026-11-27T15:09:15.850245+00:00",
+  "mode": "PRE_ENGINE_SOURCE_DRAFT",
+  "verdict": "NOT_RUN",
+  "tested_sha": "2e6680c569c55e8f0b86204da53bea6a2d866d39",
+  "commands": [
+    {
+      "command": "python scripts/prepare_dev_input_drafts.py",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output": "28 materialized source sets; 13 operation recipes; 140 raw fixture hashes verified"
+    },
+    {
+      "command": "Independent inline Python checks of all 41 scenario IDs, 140 fixture SHA256 values, 10 healthy signed sums, DEV split and absence of expected classification fields",
+      "expected_exit": 0,
+      "actual_exit": 0
+    }
+  ],
+  "test_node_ids": [],
+  "relevant_files": {
+    "datasets/manifests/dev-input-drafts-v1.json": "f169784339907383e1d7eb5ee69d4d8edbcf8b441950ff6f9d629069cb915ead",
+    "scripts/prepare_dev_input_drafts.py": "9abcfda0285898cf9fbe5daccd38b6b26406cc64dec4a3fe3f69814e9bb5a75e",
+    "datasets/manifests/HUMAN_ORACLE_AUTHORING.md": "4b49bfce6e6001a84d4d2561100399f310a3c6258d8b35fbc492410ddc4c0089",
+    "datasets/manifests/human-label-template.json": "34e55ce59f6854e8179629f2f721e52a4204d6d305d9df53b387cd5c62f862dc"
+  },
+  "artifacts": {},
+  "positive_control": "All ten healthy event sums equal declared amount, all draft raw hashes match. Canonical set convention matches prior worked source files.",
+  "negative_control": "F04 wrong signs, F07 malformed encoding, F10 missing expected ID are prepared as inputs; application behavior not tested.",
+  "independent_db_state_check": "NOT_RUN: no application DB",
+  "blockers": [
+    "Human-authored independent labels not supplied",
+    "At least 12 distinct held-out investigation scenarios and labels not supplied",
+    "13 runtime operation recipes need concrete staged inputs and independent expected outcomes",
+    "Pre-engine oracle freeze not completed"
+  ],
+  "limitations": [
+    "AI-assisted development inputs, not independent ground truth. No financial acceptance or runtime execution."
+  ]
+}

@@ -1,0 +1,2 @@
+bank_entry_id,merchant_id,bank_reference,currency,signed_amount_minor,value_date,description
+BK-1,M-001,PO-1001,INR,1565000,2026-11-23,PAYOUT SHIFT-5

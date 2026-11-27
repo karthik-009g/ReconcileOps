@@ -1,0 +1,2 @@
+record_id,merchant_id,kind,lookup_key,event_ref,payout_ref,observed_at,source_reference,text
+NOTE-3,M-001,NOTE,MISSING-17,,,2026-11-23T10:05:00+05:30,TICKET-11,Reserve notice report is unavailable.

@@ -1,0 +1,29 @@
+{
+  "plan_version": "2.2",
+  "utc_timestamp": "2026-11-27T14:46:24.178430+00:00",
+  "mode": "LOCAL_BOOTSTRAP",
+  "test_node_ids": [],
+  "independent_db_state_check": "NOT_RUN: PostgreSQL unavailable",
+  "task_id": "T03",
+  "verdict": "NOT_RUN",
+  "tested_sha": "8916fa08f71760d22b6cb9a0b3ac8f6669782982",
+  "commands": [
+    {
+      "command": "inline Python SHA256 verification over 25 draft fixture files and literal worked sums",
+      "expected_exit": 0,
+      "actual_exit": 0
+    }
+  ],
+  "relevant_files": {
+    "datasets/manifests/labels-draft-v0.json": "b78bdeba1238b27b02df5cc3bc8709fa4d50df273a42d601d1246900f54a40b3"
+  },
+  "artifacts": {},
+  "positive_control": "Five draft source sets and arithmetic checked.",
+  "negative_control": "Map-removal and wrong-batch/late decoy fixtures drafted; application execution NOT_RUN.",
+  "blockers": [
+    "Remaining oracle scenarios and human author/review/freeze required"
+  ],
+  "limitations": [
+    "No labels-v1.json; no held-out labels or independent SQL; draft hashes not final."
+  ]
+}

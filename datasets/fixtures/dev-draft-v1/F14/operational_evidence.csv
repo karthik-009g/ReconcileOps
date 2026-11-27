@@ -1,0 +1,3 @@
+record_id,merchant_id,kind,lookup_key,event_ref,payout_ref,observed_at,source_reference,text
+MAP-1,M-001,PROVIDER_MAP,RSV-1,EV-4,PO-1001,2026-11-23T10:00:00+05:30,REPORT-17,Provider adjustment mapping
+NOTE-1,M-001,NOTE,TICKET-9,,,2026-11-23T10:05:00+05:30,TICKET-9,Look up reserve notice RSV-1 in report 17

@@ -1,0 +1,2 @@
+record_id,merchant_id,kind,lookup_key,event_ref,payout_ref,observed_at,source_reference,text
+NOTE-1,M-001,NOTE,TICKET-9,,,2026-11-23T10:05:00+05:30,TICKET-9,Look up reserve notice RSV-1 in report 17

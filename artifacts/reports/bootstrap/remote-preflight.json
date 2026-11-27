@@ -1,0 +1,22 @@
+{
+  "status": "REMOTE_LINUX_PREFLIGHT_PASS_ONLY",
+  "run_id": 46020728919,
+  "job_id": 140579398229,
+  "tested_remote_commit": "dd3ca5c8b298a3ba9effb99fa1ad7d02b3a09b1a",
+  "url": "https://github.com/karthik-009g/ReconcileOps/actions/runs/46020728919",
+  "verified_versions": {
+    "git": "2.56.1",
+    "python": "3.12.16",
+    "node": "22.23.5",
+    "npm": "10.9.9",
+    "uv": "0.13.10",
+    "docker_server": "28.0.4",
+    "docker_compose": "2.38.2",
+    "available_disk_gib": 12
+  },
+  "limitations": [
+    "Windows readiness not verified",
+    "No database or application tests on this run",
+    "Node action runtime deprecation warning observed"
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "utc": "2026-11-27T14:45:04.199735+00:00",
+  "environment": "isolated Linux sandbox; not user laptop",
+  "results": [
+    {
+      "command": [
+        "git",
+        "--version"
+      ],
+      "actual_exit": 0,
+      "stdout": "git version 2.47.3\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python",
+        "--version"
+      ],
+      "actual_exit": 0,
+      "stdout": "Python 3.13.5\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3.12",
+        "--version"
+      ],
+      "actual_exit": 127,
+      "stdout": "",
+      "stderr": "Executable not found"
+    },
+    {
+      "command": [
+        "node",
+        "--version"
+      ],
+      "actual_exit": 0,
+      "stdout": "v22.16.0\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "npm",
+        "--version"
+      ],
+      "actual_exit": 0,
+      "stdout": "10.9.2\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "uv",
+        "--version"
+      ],
+      "actual_exit": 0,
+      "stdout": "uv 0.10.0\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "--version"
+      ],
+      "actual_exit": 127,
+      "stdout": "",
+      "stderr": "Executable not found"
+    },
+    {
+      "command": [
+        "docker",
+        "compose",
+        "version"
+      ],
+      "actual_exit": 127,
+      "stdout": "",
+      "stderr": "Executable not found"
+    },
+    {
+      "command": [
+        "docker",
+        "info"
+      ],
+      "actual_exit": 127,
+      "stdout": "",
+      "stderr": "Executable not found"
+    },
+    {
+      "command": [
+        "git",
+        "status",
+        "--short"
+      ],
+      "actual_exit": 0,
+      "stdout": "?? .env.example\n?? .gitignore\n?? README.md\n?? backend/\n?? datasets/\n?? docker-compose.yml\n?? docs/\n?? scripts/\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "branch",
+        "--show-current"
+      ],
+      "actual_exit": 0,
+      "stdout": "main\n",
+      "stderr": ""
+    }
+  ],
+  "free_bytes": 32028966912
+}
