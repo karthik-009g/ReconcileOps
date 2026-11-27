@@ -36,7 +36,8 @@ test("actual analyst-to-reviewer correction and refusal controls",async({page})=
   await page.getByRole("button",{name:"Run CURRENT"}).click();
   await expect(page.getByText('"observation_count"',{exact:false})).toBeVisible();
   await page.goto("/cases");
-  await page.getByRole("link",{name:"PO-1001",exact:true}).click();
+  await Promise.all([page.waitForURL(/\/cases\/[0-9a-f-]{36}$/),page.getByRole("link",{name:"PO-1001",exact:true}).click()]);
+  await expect(page.getByRole("heading",{name:"Case PO-1001",exact:true})).toBeVisible();
   const caseURL=page.url();
   await expect(page.getByText("AMOUNT_MISMATCH",{exact:true})).toBeVisible();
   await expect(page.getByText("−₹50.00",{exact:true})).toBeVisible();

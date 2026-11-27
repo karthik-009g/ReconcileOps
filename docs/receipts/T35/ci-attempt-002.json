@@ -1,0 +1,17 @@
+{
+  "task_id": "T35",
+  "verdict": "FAIL",
+  "tested_sha": "e83f72b49e8dcce5c3d338823e2942b006d27d1f",
+  "run_id": 46049042921,
+  "job_id": 140675484409,
+  "commands": [
+    {
+      "command": "npm test (actual browser)",
+      "actual_exit": 1,
+      "output": "Five successful file uploads and CURRENT response assertions reached; case navigation race strict locator ambiguity between list option and cell."
+    }
+  ],
+  "limitations": [
+    "Earlier 422 reproduced on intermediate commits. Exact form snapshot resolves upload in this execution. Wait for case UUID URL and heading; downstream assertions still unexecuted."
+  ]
+}
