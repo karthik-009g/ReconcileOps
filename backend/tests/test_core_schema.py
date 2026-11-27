@@ -138,6 +138,12 @@ def test_bank_evidence_constraints(db,source):
 
 
 def test_seed_distinct_roles_and_idempotence(db):
+    # Independent empty schema inside rolled-back test transaction. Seed must
+    # refuse claiming a nonempty unowned schema, regardless of pytest order.
+    schema="seed_"+uuid4().hex
+    db.execute(text(f'CREATE SCHEMA "{schema}"'))
+    db.execute(text(f'SET LOCAL search_path TO "{schema}"'))
+    m.Base.metadata.create_all(db,checkfirst=False)
     first=seed(db,"temporary-test-analyst","temporary-test-reviewer")
     assert first==seed(db,"temporary-test-analyst","temporary-test-reviewer")
     assert len(set(first.values()))==6
