@@ -2,7 +2,7 @@
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 
@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     app_env: Literal["development", "test"] = "development"
     database_url: SecretStr
     live_enabled: bool = False
+    jwt_secret: SecretStr | None = None
+    jwt_issuer: str = "reconcileops-local"
+    jwt_audience: str = "reconcileops-api"
+    access_token_ttl_seconds: int = Field(default=900, ge=60, le=900)
 
     @field_validator("database_url")
     @classmethod
