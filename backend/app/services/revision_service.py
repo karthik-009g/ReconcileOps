@@ -1,12 +1,15 @@
 """Stable, scoped revision publication. Caller must hold the merchant row lock."""
+from collections.abc import Mapping
+from dataclasses import dataclass
 from datetime import datetime
+from types import MappingProxyType
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import Connection, select
 
 from app.db import models as m
-from app.domain.canonical import canonical_digest, canonical_value, source_set_digest
+from app.domain.canonical import canonical_digest, canonical_value, sha256_bytes, source_set_digest
 from app.domain.event_rules import source_link_violations
 from app.domain.input_schemas import EventInput, PayoutInput
 from app.domain.money import minor_string
@@ -161,3 +164,157 @@ def publish_revision(conn, merchant_row, source_type, now: datetime):
     ).returning(m.dataset_revisions.c.id)).scalar_one()
     conn.execute(m.merchants.update().where(m.merchants.c.id==mid).values(current_revision_id=rid))
     return rid,True
+
+
+class SnapshotIntegrityError(ValueError):
+    """Explicit historical replay refusal; never fall back to current state."""
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    merchant_code: str
+    revision_id: UUID
+    revision_no: int
+    revision_digest: str
+    manifest: Mapping
+    facts: Mapping
+    links: tuple
+
+
+def freeze(value):
+    if isinstance(value, dict):
+        return MappingProxyType({k:freeze(v) for k,v in value.items()})
+    if isinstance(value, list):
+        return tuple(freeze(v) for v in value)
+    return value
+
+
+def load_snapshot(conn, merchant_id: UUID, revision_id: UUID) -> Snapshot:
+    """Load only pinned business keys, verify normalized provenance and coverage.
+
+    The caller selects merchant and revision under its authorization contract.
+    Historical links and coverage come from the manifest, never the latest
+    pointer. No writes; administrator tampering with both data and every
+    digest is outside this checksum integrity contract.
+    """
+    if revision_id is None:
+        raise SnapshotIntegrityError("EXPLICIT_REVISION_REQUIRED")
+    try:
+        merchant=conn.execute(select(m.merchants).where(m.merchants.c.id==merchant_id)).mappings().one_or_none()
+        revision=conn.execute(select(m.dataset_revisions).where(
+            m.dataset_revisions.c.merchant_id==merchant_id,
+            m.dataset_revisions.c.id==revision_id)).mappings().one_or_none()
+        if merchant is None or revision is None:
+            raise SnapshotIntegrityError("REVISION_NOT_FOUND")
+        manifest=revision["manifest_json"]
+        if (revision["schema_version"]!=1 or manifest["schema_version"]!=1
+                or manifest["canonical_version"]!="canon-v1"
+                or manifest["merchant_code"]!=merchant["code"]
+                or canonical_digest(manifest)!=revision["manifest_sha256"]):
+            raise SnapshotIntegrityError("REVISION_DIGEST_OR_SCHEMA_MISMATCH")
+        code=merchant["code"]
+        grouped={kind:{} for kind in TABLES}
+        for item in manifest["facts"]:
+            scope,kind,key=item["key"]
+            if scope!=code or kind not in grouped or key in grouped[kind]:
+                raise SnapshotIntegrityError("INVALID_OR_DUPLICATE_FACT_KEY")
+            grouped[kind][key]=item["payload_sha256"]
+        expected_keys=[list(item["key"]) for item in manifest["facts"]]
+        if expected_keys!=sorted(expected_keys):
+            raise SnapshotIntegrityError("UNSORTED_MANIFEST_KEYS")
+        all_facts={}
+        ids_by_kind={}
+        actual_rows={}
+        validated_batches={}
+        for kind,(table,internal,_) in TABLES.items():
+            expected=grouped[kind]
+            rows=conn.execute(select(table).where(table.c.merchant_id==merchant_id,
+                  table.c[internal].in_(list(expected)))).mappings().all() if expected else []
+            if {r[internal] for r in rows}!=set(expected):
+                raise SnapshotIntegrityError("MISSING_HISTORICAL_FACT")
+            raw_ids=[r["raw_row_id"] for r in rows]
+            raw_rows={r["id"]:r for r in conn.execute(select(m.raw_import_rows).where(
+                m.raw_import_rows.c.merchant_id==merchant_id,
+                m.raw_import_rows.c.id.in_(raw_ids))).mappings()} if raw_ids else {}
+            payloads={}
+            for row in rows:
+                key=row[internal]
+                payload=source_payload(kind,row,code)
+                digest=canonical_digest(payload)
+                raw=raw_rows.get(row["raw_row_id"])
+                if (digest!=expected[key] or raw is None or raw["validation_status"]!="VALID"
+                        or raw["payload_sha256"]!=digest or canonical_digest(raw["payload_json"])!=digest):
+                    raise SnapshotIntegrityError("HISTORICAL_FACT_DIGEST_MISMATCH")
+                bid=raw["batch_id"]
+                batch=validated_batches.get(bid)
+                if batch is None:
+                    batch=conn.execute(select(m.import_batches).where(
+                        m.import_batches.c.merchant_id==merchant_id,m.import_batches.c.id==bid
+                    )).mappings().one_or_none()
+                    if (batch is None or batch["status"]!="SUCCEEDED"
+                            or batch["published_at"] is None or batch["published_at"]<batch["created_at"]
+                            or batch["raw_content"] is None
+                            or sha256_bytes(batch["raw_content"])!=batch["content_sha256"]):
+                        raise SnapshotIntegrityError("HISTORICAL_BATCH_INTEGRITY")
+                    validated_batches[bid]=batch
+                if batch["source_type"]!=kind:
+                    raise SnapshotIntegrityError("HISTORICAL_BATCH_SOURCE_MISMATCH")
+                payloads[key]=payload
+            ids_by_kind[kind]={r[internal]:r["id"] for r in rows}
+            actual_rows[kind]=rows
+            all_facts[kind]=[payloads[k] for k in sorted(payloads)]
+        existing_links={r["event_id"]:r for r in scoped_rows(conn,m.event_payout_links,merchant_id)}
+        seen=set()
+        for link in manifest["links"]:
+            event,payout,basis=link["event_key"],link["payout_key"],link["basis"]
+            if event in seen or event not in ids_by_kind["EVENTS"] or payout not in ids_by_kind["PAYOUTS"]:
+                raise SnapshotIntegrityError("INVALID_HISTORICAL_LINK")
+            seen.add(event)
+            row=existing_links.get(ids_by_kind["EVENTS"][event])
+            if row is None or row["payout_id"]!=ids_by_kind["PAYOUTS"][payout] or row["basis"]!=basis:
+                raise SnapshotIntegrityError("HISTORICAL_LINK_MISMATCH")
+        coverage=manifest["coverage"]
+        readiness={kind:False for kind in TABLES}
+        known=manifest["known_sources"]
+        if known!=sorted(set(known)) or not set(known)<={*TABLES,"COVERAGE"}:
+            raise SnapshotIntegrityError("INVALID_SOURCE_PRESENCE")
+        if coverage is not None:
+            row=conn.execute(select(m.coverage_manifests).where(
+                m.coverage_manifests.c.merchant_id==merchant_id,
+                m.coverage_manifests.c.coverage_id==coverage["coverage_id"])).mappings().one_or_none()
+            if row is None:
+                raise SnapshotIntegrityError("MISSING_HISTORICAL_COVERAGE")
+            parent=None
+            if row["supersedes_id"] is not None:
+                parent=conn.execute(select(m.coverage_manifests.c.coverage_id).where(
+                    m.coverage_manifests.c.merchant_id==merchant_id,
+                    m.coverage_manifests.c.id==row["supersedes_id"])).scalar_one_or_none()
+                if parent is None:
+                    raise SnapshotIntegrityError("MISSING_COVERAGE_PARENT")
+            data={"schema_version":1,"merchant_id":code,"coverage_id":row["coverage_id"],
+                  "supersedes_id":parent,"scope":row["scope_json"],"sources":row["sources_json"]}
+            batch=conn.execute(select(m.import_batches).where(
+                m.import_batches.c.merchant_id==merchant_id,m.import_batches.c.id==row["batch_id"]
+            )).mappings().one_or_none()
+            if (canonical_digest(data)!=row["payload_sha256"]
+                    or row["payload_sha256"]!=coverage["payload_sha256"]
+                    or row["scope_json"]!=coverage["scope"]
+                    or row["sources_json"]!=coverage["sources"]
+                    or batch is None or batch["status"]!="SUCCEEDED" or batch["source_type"]!="COVERAGE"
+                    or batch["raw_content"] is None or sha256_bytes(batch["raw_content"])!=batch["content_sha256"]):
+                raise SnapshotIntegrityError("HISTORICAL_COVERAGE_DIGEST_MISMATCH")
+            for kind,(_,internal,_) in TABLES.items():
+                selected=scoped_coverage_facts(kind,actual_rows[kind],coverage["scope"])
+                entries=[{"key":[code,kind,r[internal]],"payload_sha256":grouped[kind][r[internal]]} for r in selected]
+                declaration=coverage["sources"][kind]
+                readiness[kind]=(kind in known and declaration["complete"] is True
+                                 and sorted(e["key"][-1] for e in entries)==declaration["expected_ids"]
+                                 and source_set_digest(entries)==declaration["payload_sha256"])
+        if readiness!=manifest["coverage_readiness"]:
+            raise SnapshotIntegrityError("HISTORICAL_COVERAGE_READINESS_MISMATCH")
+        return Snapshot(code,revision_id,revision["revision_no"],revision["manifest_sha256"],
+                        freeze(manifest),freeze(all_facts),freeze(manifest["links"]))
+    except SnapshotIntegrityError:
+        raise
+    except (KeyError,TypeError,ValueError,OverflowError) as exc:
+        raise SnapshotIntegrityError("INVALID_HISTORICAL_SNAPSHOT") from exc
