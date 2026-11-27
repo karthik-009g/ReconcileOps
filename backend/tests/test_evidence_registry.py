@@ -1,0 +1,91 @@
+"""Real PostgreSQL pinned scope and read-only tool controls."""
+from datetime import datetime
+from uuid import uuid4
+
+import pytest
+from sqlalchemy import select
+from test_reconciler import ROOT, load
+from test_reconciler import engine as engine
+
+from app.agent.registry import Registry, ToolError, schemas
+from app.agent.tools import load_scope
+from app.db import models as m
+
+AS_OF=datetime.fromisoformat("2026-11-24T12:00:00+05:30")
+
+
+@pytest.fixture
+def scoped(engine):
+    mid,snap=load(engine,ROOT/"datasets/fixtures/dev-draft-v1/F02")
+    with engine.connect() as conn:
+        scope=load_scope(conn,mid,snap.revision_id,"PAYOUT:PO-1001",AS_OF)
+    return mid,snap,scope
+
+
+def test_registry_real_tools_and_manifest(engine,scoped):
+    mid,snap,scope=scoped
+    registry=Registry(scope,"fixture-1")
+    summary=registry.call("get_case_summary",{})
+    assert summary["observation"]["financial_classification"]=="AMOUNT_MISMATCH"
+    assert registry.manifest.seal().entries==()
+    linked=registry.call("list_payout_events",{})
+    assert len(linked["records"])==3
+    related=registry.call("search_related_events",{"event_type":"RESERVE","amount_minor":"-5000"})
+    assert any(r["stable_key"]=="EVENT:EV-4" for r in related["records"])
+    mapping=registry.call("search_operational_evidence",{"query":"EV-4","kind":"PROVIDER_MAP"})
+    assert any(r["stable_key"]=="EVIDENCE:MAP-1" for r in mapping["records"])
+    fact=registry.call("get_source_evidence",{"stable_key":"EVIDENCE:MAP-1"})["record"]
+    assert fact["provenance"]["filename"] and fact["provenance"]["row_number"]>=1
+    preview=registry.call("simulate_candidate_link",{"event_key":"EVENT:EV-4"})
+    assert preview["computed_after_minor"]=="1565000" and preview["authorization"]=="NOT_EVALUATED"
+    manifest=registry.manifest.seal()
+    assert manifest.verify(scope) and manifest.budget_consumed==6
+    assert len(manifest.entries)==len({k for t in registry.trace for k in t["evidence_keys"]})
+    with engine.connect() as conn:
+        links=conn.execute(select(m.event_payout_links).where(m.event_payout_links.c.merchant_id==mid)).all()
+        assert len(links)==3
+        assert conn.execute(select(m.merchants.c.current_revision_id).where(m.merchants.c.id==mid)).scalar_one()==snap.revision_id
+
+
+def test_reject_unsafe_and_forged_manifest(engine,scoped):
+    mid,snap,scope=scoped
+    registry=Registry(scope,"fixture-negative")
+    for name,args in [("shell",{}),("get_case_summary",{"merchant_id":"other"}),
+                      ("get_source_evidence",{"stable_key":"EVENT:invented"}),
+                      ("search_related_events",{}),("search_related_events",{"amount_minor":"1.2"}),
+                      ("search_operational_evidence",{"query":"x","cursor":"invalid"})]:
+        with pytest.raises(ToolError):
+            registry.call(name,args)
+    assert registry.manifest.seal().entries==()
+    registry.call("get_source_evidence",{"stable_key":"EVENT:EV-1"})
+    manifest=registry.manifest.seal()
+    with pytest.raises(ValueError,match="digest"):
+        manifest.model_copy(update={"manifest_digest":"0"*64}).verify(scope)
+    with engine.connect() as conn:
+        with pytest.raises(ValueError):
+            load_scope(conn,uuid4(),snap.revision_id,"PAYOUT:PO-1001",AS_OF)
+    other_mid,other=load(engine,ROOT/"datasets/fixtures/dev-draft-v1/F02")
+    assert other_mid!=mid
+    with engine.connect() as conn:
+        other_scope=load_scope(conn,other_mid,other.revision_id,"PAYOUT:PO-1001",AS_OF)
+    with pytest.raises(ValueError,match="scope"):
+        manifest.verify(other_scope)
+
+
+def test_rules_fixed_and_attempt_isolation(scoped):
+    _,_,scope=scoped
+    rules=Registry(scope,"rules",arm="RULES")
+    delivered=rules.exhaustive_rules_read()
+    manifest=rules.manifest.seal()
+    assert len(manifest.entries)==len(delivered)==len(scope.records)
+    assert manifest.budget_consumed==0
+    fixed=Registry(scope,"fixed",arm="FIXED_LIVE")
+    payload=fixed.fixed_context()
+    assert len(fixed.manifest.seal().entries)==len(payload["records"])
+    retry=Registry(scope,"fixture",attempt=2)
+    assert retry.manifest.seal().entries==()
+    for _ in range(12):
+        retry.call("get_case_summary",{})
+    with pytest.raises(ToolError,match="BUDGET"):
+        retry.call("get_case_summary",{})
+    assert len(schemas())==6

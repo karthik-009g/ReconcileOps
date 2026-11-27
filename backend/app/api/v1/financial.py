@@ -10,7 +10,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 
 from app.core.errors import ApiError
@@ -413,7 +413,7 @@ def evidence(case_id: UUID,key: str,request: Request,user: User):
         kind,stable,payload=selected
         table,column,_=TABLES[kind]
         raw=conn.execute(select(m.raw_import_rows.c.row_number,m.raw_import_rows.c.payload_sha256,
-            m.import_batches.c.filename).join(table,table.c.raw_row_id==m.raw_import_rows.c.id)
+            m.import_batches.c.filename).select_from(m.raw_import_rows).join(table,table.c.raw_row_id==m.raw_import_rows.c.id)
             .join(m.import_batches,m.import_batches.c.id==m.raw_import_rows.c.batch_id)
             .where(table.c.merchant_id==user.merchant_id,table.c[column]==stable,
                    m.raw_import_rows.c.merchant_id==user.merchant_id,m.import_batches.c.merchant_id==user.merchant_id)
