@@ -3,7 +3,7 @@ from app.agent.candidates import Candidate
 from app.agent.evidence_verifier import full_candidates
 from app.agent.registry import Registry
 from app.domain.reconciler import RulesConfig, stamp
-from app.domain.simulation import simulate_link
+from app.domain.simulation import compatible_provider_map, simulate_link
 
 
 def abstain(scope):
@@ -70,8 +70,8 @@ def make_candidate(snapshot,scope):
                 event=record.payload
                 related_maps=[r for r in scope.records.values() if r.payload.get("kind")=="PROVIDER_MAP"
                               and r.payload["event_ref"]==event["event_id"]]
-                if (len(related_maps)==1 and mapping.payload["lookup_key"]==event["source_reference"]
-                        and mapping.payload["source_reference"].strip() and event["payout_id"] is None
+                if (len(related_maps)==1 and compatible_provider_map(mapping.payload,event,payout)
+                        and event["payout_id"] is None
                         and event["status"]=="FINALIZED" and event["currency"]==payout["currency"]):
                     wrong_batch=event["settlement_batch_id"]!=payout["settlement_batch_id"]
                     after_cutoff=stamp(event["booked_at"])>stamp(payout["cutoff_at"])

@@ -13,6 +13,22 @@ def keyed(snapshot,kind,key,as_of):
     return next((row for row in visible(snapshot,kind,as_of) if row[field]==key),None)
 
 
+def compatible_provider_map(mapping,event,payout):
+    """Typed source attribution; lookup_key is navigation, not an event ID.
+
+    The map's source_reference identifies the provider report; the event's
+    source_reference identifies the event source. They need not be identical.
+    Exact stable references, same merchant and nonempty provenance are required.
+    Uniqueness, temporal visibility and coverage are enforced by link_predicates.
+    """
+    return (mapping["kind"]=="PROVIDER_MAP"
+            and mapping["merchant_id"]==event["merchant_id"]==payout["merchant_id"]
+            and mapping["event_ref"]==event["event_id"]
+            and mapping["payout_ref"]==payout["payout_id"]
+            and bool(mapping["source_reference"].strip())
+            and bool(event["source_reference"].strip()))
+
+
 def link_predicates(snapshot,event_id,payout_id,as_of):
     """Independent source checks, never use note text or ranking."""
     event=keyed(snapshot,"EVENTS",event_id,as_of)
@@ -36,8 +52,7 @@ def link_predicates(snapshot,event_id,payout_id,as_of):
     except ValueError:
         reasons.append("INVALID_EVENT_AMOUNT")
     maps=[r for r in visible(snapshot,"EVIDENCE",as_of) if r["kind"]=="PROVIDER_MAP" and r["event_ref"]==event_id]
-    authority=[r for r in maps if r["payout_ref"]==payout_id and r["lookup_key"]==event["source_reference"]
-               and bool(r["source_reference"].strip())]
+    authority=[r for r in maps if compatible_provider_map(r,event,payout)]
     if not authority:
         reasons.append("MISSING_COMPATIBLE_PROVIDER_MAP")
     if len(maps)>1 or (maps and any(r["payout_ref"]!=payout_id for r in maps)):
