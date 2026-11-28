@@ -55,3 +55,5 @@ T51 browser evidence gap: original one-note fixture cannot show actual relative 
 Canonical live tracker: TASK_LEDGER.csv. Keep the locked spreadsheet blueprint unchanged. This pause snapshot does not alter verdicts or waive any criteria.
 
 Checkpoint 47: resumed per owner. Pause candidate 26c90b0 finished 20/23 workflows green, browser/Compose/clean candidate parity failed at identical rank-row regex (literal backslash-d rather than digit). Backend and financial gate passed 279 tests; audit 46125215997 confirms 26 direct. Corrected locator to explicit digit character class, keeping ordered exact text/digest/API checks. Rerun pending; no production changes.
+
+T26 additional tests authored: F17 exact conflicting map removal positive, F18 exact competing event/map removal positive with coherent coverage, and F30 actual replay transaction corruption with rollback/trigger restoration and successful pinned replay. All use disposable synthetic PG data only. Execution pending; no PASS promotion.
