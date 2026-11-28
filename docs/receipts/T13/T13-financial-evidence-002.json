@@ -1,0 +1,36 @@
+{
+  "commands": [
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python -m pytest --collect-only -q tests/test_auth.py",
+      "expected_exit": 0,
+      "output": "tests/test_auth.py::test_login_and_current_identity\ntests/test_auth.py::test_unauthenticated_controls[wrong_password]\ntests/test_auth.py::test_unauthenticated_controls[unknown_user]\ntests/test_auth.py::test_unauthenticated_controls[missing_token]\ntests/test_auth.py::test_unauthenticated_controls[forged]\ntests/test_auth.py::test_unauthenticated_controls[expired]\ntests/test_auth.py::test_unauthenticated_controls[wrong_audience]\ntests/test_auth.py::test_unauthenticated_controls[wrong_merchant]\ntests/test_auth.py::test_revoked_version_active_or_changed_role[changes0]\ntests/test_auth.py::test_revoked_version_active_or_changed_role[changes1]\ntests/test_auth.py::test_revoked_version_active_or_changed_role[changes2]\ntests/test_auth.py::test_scoped_lookup_and_role_never_writes_business_data\ntests/test_auth.py::test_validation_does_not_echo_password\n\n=============================== warnings summary ===============================\n.venv/lib/python3.12/site-packages/fastapi/testclient.py:1\n  /home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n13 tests collected in 0.93s\n"
+    },
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python -m pytest -vv --color=no tests/test_auth.py",
+      "expected_exit": 0,
+      "output": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python\ncachedir: .pytest_cache\nrootdir: /home/runner/work/ReconcileOps/ReconcileOps/backend\nconfigfile: pyproject.toml\nplugins: anyio-4.16.0, cov-7.1.0\ncollecting ... collected 13 items\n\ntests/test_auth.py::test_login_and_current_identity PASSED               [  7%]\ntests/test_auth.py::test_unauthenticated_controls[wrong_password] PASSED [ 15%]\ntests/test_auth.py::test_unauthenticated_controls[unknown_user] PASSED   [ 23%]\ntests/test_auth.py::test_unauthenticated_controls[missing_token] PASSED  [ 30%]\ntests/test_auth.py::test_unauthenticated_controls[forged] PASSED         [ 38%]\ntests/test_auth.py::test_unauthenticated_controls[expired] PASSED        [ 46%]\ntests/test_auth.py::test_unauthenticated_controls[wrong_audience] PASSED [ 53%]\ntests/test_auth.py::test_unauthenticated_controls[wrong_merchant] PASSED [ 61%]\ntests/test_auth.py::test_revoked_version_active_or_changed_role[changes0] PASSED [ 69%]\ntests/test_auth.py::test_revoked_version_active_or_changed_role[changes1] PASSED [ 76%]\ntests/test_auth.py::test_revoked_version_active_or_changed_role[changes2] PASSED [ 84%]\ntests/test_auth.py::test_scoped_lookup_and_role_never_writes_business_data PASSED [ 92%]\ntests/test_auth.py::test_validation_does_not_echo_password PASSED        [100%]\n\n=============================== warnings summary ===============================\n.venv/lib/python3.12/site-packages/fastapi/testclient.py:1\n  /home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================== 13 passed, 1 warning in 6.24s =========================\n"
+    }
+  ],
+  "control_scope": "Actual disposable PostgreSQL or pure parsing as indicated; no live inference.",
+  "passed_node_ids": [
+    "backend/tests/test_auth.py::test_login_and_current_identity",
+    "backend/tests/test_auth.py::test_unauthenticated_controls[wrong_password]",
+    "backend/tests/test_auth.py::test_unauthenticated_controls[unknown_user]",
+    "backend/tests/test_auth.py::test_unauthenticated_controls[missing_token]",
+    "backend/tests/test_auth.py::test_unauthenticated_controls[forged]",
+    "backend/tests/test_auth.py::test_unauthenticated_controls[expired]",
+    "backend/tests/test_auth.py::test_unauthenticated_controls[wrong_audience]",
+    "backend/tests/test_auth.py::test_unauthenticated_controls[wrong_merchant]",
+    "backend/tests/test_auth.py::test_revoked_version_active_or_changed_role[changes0]",
+    "backend/tests/test_auth.py::test_revoked_version_active_or_changed_role[changes1]",
+    "backend/tests/test_auth.py::test_revoked_version_active_or_changed_role[changes2]",
+    "backend/tests/test_auth.py::test_scoped_lookup_and_role_never_writes_business_data",
+    "backend/tests/test_auth.py::test_validation_does_not_echo_password"
+  ],
+  "run_id": "46119644349",
+  "task": "T13",
+  "tested_sha": "bd24583ed294ffa19db5e7cd1f12af4056f002ec",
+  "tree": "c8bf124e6f226082e84981e0594888b7046ed4e6"
+}
