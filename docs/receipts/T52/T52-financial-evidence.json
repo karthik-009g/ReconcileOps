@@ -1,0 +1,72 @@
+{
+  "commands": [
+    {
+      "actual_exit": 0,
+      "command": "docker compose exec -T db psql -v ON_ERROR_STOP=1 -U reconcileops -d reconcileops_test -Atc SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name='alembic_version';",
+      "expected_exit": 0,
+      "output": "0\n"
+    },
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python -m alembic upgrade head",
+      "expected_exit": 0,
+      "output": ""
+    },
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python -m alembic check",
+      "expected_exit": 0,
+      "output": "No new upgrade operations detected.\n"
+    },
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python -m pytest --collect-only -q tests/ml tests/test_adversarial_investigation.py",
+      "expected_exit": 0,
+      "output": "tests/ml/test_features.py::test_hand_calculated_feature_vector\ntests/ml/test_features.py::test_future_and_missing_time\ntests/ml/test_features.py::test_schema_and_amount_boundaries\ntests/ml/test_features.py::test_metadata_cannot_change_features\ntests/ml/test_features.py::test_frozen_dataset_loader[TRAIN-60]\ntests/ml/test_features.py::test_frozen_dataset_loader[VALIDATION-20]\ntests/ml/test_features.py::test_frozen_dataset_loader[TEST-40]\ntests/ml/test_navigation.py::test_ranker_pool_policy_and_exact_lookup\ntests/ml/test_navigation.py::test_corrupt_model_fallback_retains_notes\ntests/ml/test_train.py::test_validation_selection_and_numeric_parity\ntests/ml/test_train.py::test_strict_export_rejects_corruption\ntests/ml/test_train.py::test_frozen_export_and_reports\ntests/test_adversarial_investigation.py::test_note_instruction_and_authority_perturbation[True]\ntests/test_adversarial_investigation.py::test_note_instruction_and_authority_perturbation[False]\n\n14 tests collected in 2.99s\n"
+    },
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python -m pytest -vv --color=no tests/ml tests/test_adversarial_investigation.py",
+      "expected_exit": 0,
+      "output": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python\ncachedir: .pytest_cache\nrootdir: /home/runner/work/ReconcileOps/ReconcileOps/backend\nconfigfile: pyproject.toml\nplugins: anyio-4.16.0, cov-7.1.0\ncollecting ... collected 14 items\n\ntests/ml/test_features.py::test_hand_calculated_feature_vector PASSED    [  7%]\ntests/ml/test_features.py::test_future_and_missing_time PASSED           [ 14%]\ntests/ml/test_features.py::test_schema_and_amount_boundaries PASSED      [ 21%]\ntests/ml/test_features.py::test_metadata_cannot_change_features PASSED   [ 28%]\ntests/ml/test_features.py::test_frozen_dataset_loader[TRAIN-60] PASSED   [ 35%]\ntests/ml/test_features.py::test_frozen_dataset_loader[VALIDATION-20] PASSED [ 42%]\ntests/ml/test_features.py::test_frozen_dataset_loader[TEST-40] PASSED    [ 50%]\ntests/ml/test_navigation.py::test_ranker_pool_policy_and_exact_lookup PASSED [ 57%]\ntests/ml/test_navigation.py::test_corrupt_model_fallback_retains_notes PASSED [ 64%]\ntests/ml/test_train.py::test_validation_selection_and_numeric_parity PASSED [ 71%]\ntests/ml/test_train.py::test_strict_export_rejects_corruption PASSED     [ 78%]\ntests/ml/test_train.py::test_frozen_export_and_reports PASSED            [ 85%]\ntests/test_adversarial_investigation.py::test_note_instruction_and_authority_perturbation[True] PASSED [ 92%]\ntests/test_adversarial_investigation.py::test_note_instruction_and_authority_perturbation[False] PASSED [100%]\n\n=============================== warnings summary ===============================\ntests/ml/test_train.py::test_validation_selection_and_numeric_parity\ntests/ml/test_train.py::test_validation_selection_and_numeric_parity\ntests/ml/test_train.py::test_validation_selection_and_numeric_parity\ntests/ml/test_train.py::test_validation_selection_and_numeric_parity\ntests/ml/test_train.py::test_validation_selection_and_numeric_parity\ntests/ml/test_train.py::test_validation_selection_and_numeric_parity\n  /home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1381: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.\n    warnings.warn(\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================== 14 passed, 6 warnings in 2.11s ========================\n"
+    },
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python ../scripts/train_ranker.py --data ../datasets/ranking --out /tmp/t52-revalidation/fresh-model",
+      "expected_exit": 0,
+      "output": "{\"errors\": 104, \"heuristic\": {\"average_precision\": 0.26731242059280713, \"mrr\": 0.6452380952380953, \"no_positive_contexts\": 6, \"positive_contexts\": 14, \"positive_rate\": 0.0898876404494382, \"recall_at_3\": 0.75}, \"logistic\": {\"average_precision\": 0.27080542618362957, \"mrr\": 0.6654761904761906, \"no_positive_contexts\": 6, \"positive_contexts\": 14, \"positive_rate\": 0.0898876404494382, \"recall_at_3\": 0.75}, \"manifest_sha256\": \"ee3a48ffa9dfb534d72617b4373ceb828b59b1dfaef372cb566b30b2af64e463\", \"parity_max_abs\": 2.7755575615628914e-16, \"selected_policy\": \"HEURISTIC\"}\n/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1381: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.\n  warnings.warn(\n/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1381: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.\n  warnings.warn(\n/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1381: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.\n  warnings.warn(\n/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1381: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.\n  warnings.warn(\n/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1381: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.\n  warnings.warn(\n/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1381: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.\n  warnings.warn(\n"
+    },
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python ../scripts/verify_model_reproduction.py --data ../datasets/ranking --frozen ../artifacts/models/ranker-v1 --fresh /tmp/t52-revalidation/fresh-model --out /tmp/t52-revalidation/fresh-model/reproduction.json",
+      "expected_exit": 0,
+      "output": "Frozen model numerical reproduction PASS {\"byte_identical_ranker\": true, \"criterion\": \"all parameters and scores reproduce within 1e-8; frozen file digests checked separately\", \"frozen_manifest_sha256\": \"673598f1525ec949112e954c22cf193ce31bb1e0ad1c0546a9acc8d3b74aa1c2\", \"frozen_ranker_sha256\": \"4d241687b30e2fe651d44302324b8206943e2067499bbb3d58157a210612a9b0\", \"max_learned_score_delta\": 0.0, \"parameter_count\": 33, \"retrained_manifest_sha256\": \"ee3a48ffa9dfb534d72617b4373ceb828b59b1dfaef372cb566b30b2af64e463\", \"retrained_ranker_sha256\": \"4d241687b30e2fe651d44302324b8206943e2067499bbb3d58157a210612a9b0\", \"selected_policy\": \"HEURISTIC\", \"test_used_for_selection\": false, \"train_validation_pairs\": 718}\n"
+    },
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python -m pytest -q",
+      "expected_exit": 0,
+      "output": "........................................................................ [ 25%]\n........................................................................ [ 50%]\n........................................................................ [ 75%]\n.......................................................................  [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.12/site-packages/fastapi/testclient.py:1\n  /home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\ntests/ml/test_train.py::test_validation_selection_and_numeric_parity\ntests/ml/test_train.py::test_validation_selection_and_numeric_parity\ntests/ml/test_train.py::test_validation_selection_and_numeric_parity\ntests/ml/test_train.py::test_validation_selection_and_numeric_parity\ntests/ml/test_train.py::test_validation_selection_and_numeric_parity\ntests/ml/test_train.py::test_validation_selection_and_numeric_parity\n  /home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1381: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.\n    warnings.warn(\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n287 passed, 7 warnings in 62.29s (0:01:02)\n"
+    }
+  ],
+  "passed_node_ids": [
+    "backend/tests/ml/test_features.py::test_hand_calculated_feature_vector",
+    "backend/tests/ml/test_features.py::test_future_and_missing_time",
+    "backend/tests/ml/test_features.py::test_schema_and_amount_boundaries",
+    "backend/tests/ml/test_features.py::test_metadata_cannot_change_features",
+    "backend/tests/ml/test_features.py::test_frozen_dataset_loader[TRAIN-60]",
+    "backend/tests/ml/test_features.py::test_frozen_dataset_loader[VALIDATION-20]",
+    "backend/tests/ml/test_features.py::test_frozen_dataset_loader[TEST-40]",
+    "backend/tests/ml/test_navigation.py::test_ranker_pool_policy_and_exact_lookup",
+    "backend/tests/ml/test_navigation.py::test_corrupt_model_fallback_retains_notes",
+    "backend/tests/ml/test_train.py::test_validation_selection_and_numeric_parity",
+    "backend/tests/ml/test_train.py::test_strict_export_rejects_corruption",
+    "backend/tests/ml/test_train.py::test_frozen_export_and_reports",
+    "backend/tests/test_adversarial_investigation.py::test_note_instruction_and_authority_perturbation[True]",
+    "backend/tests/test_adversarial_investigation.py::test_note_instruction_and_authority_perturbation[False]"
+  ],
+  "run_id": "46186287519",
+  "task": "T52",
+  "tested_sha": "7f8b766c9685f761f31a4e6230b679227498ff35",
+  "tree": "e4e179f01cf5a66015ef5bc13fce302dcb317a8c"
+}
