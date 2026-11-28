@@ -1,8 +1,6 @@
 name: Runtime receipt recovery
 on:
-  pull_request:
-    branches: [main]
-    paths: ['scripts/recover_runtime_receipts.py', '.github/workflows/runtime-receipt-recovery.yml']
+  # Historical checksum-pinned recovery is one-shot; never replay it as current CI.
   workflow_dispatch:
 permissions:
   contents: read
