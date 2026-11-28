@@ -62,7 +62,7 @@ test("actual analyst-to-reviewer correction and refusal controls",async({page})=
   const ranked=await (await page.request.get(rankURL+"&limit=3")).json();
   const rankingSection=page.getByRole("heading",{name:"Ranked evidence navigation"}).locator("..");
   const assertRendered=async(result:typeof ranked)=>{
-    await expect(rankingSection.locator("p").filter({hasText:/^#\\d/})).toHaveText(
+    await expect(rankingSection.locator("p").filter({hasText:/^#[0-9]+ /})).toHaveText(
       result.ranks.map((x:{rank:number;stable_key:string;score:string|null})=>"#"+x.rank+" "+x.stable_key+" score "+(x.score??"unscored")));
     await expect(rankingSection.getByText(result.ranking.model_digest??"Unavailable",{exact:true})).toBeVisible();
   };

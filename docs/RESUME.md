@@ -20,3 +20,6 @@ Owner requested tracker update and pause. No new implementation after checkpoint
 5. T25/T27/T36 live work only after explicit provider/model/synthetic data/cost authorization and actual evidence. BASE cannot be waived. Preserve frozen labels, rules-first safety and no deployment without approval.
 
 Canonical live tracker: TASK_LEDGER.csv. Keep the locked spreadsheet blueprint unchanged. This pause snapshot does not alter verdicts or waive any criteria.
+
+## Checkpoint 47 — ACTIVE
+Owner resumed; rank-row locator corrected; check new browser/Compose/clean parity runs before claiming acceptance. Other blockers unchanged.
