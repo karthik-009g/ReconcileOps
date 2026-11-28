@@ -104,7 +104,15 @@ def verify_candidate(snapshot,scope,manifest,candidate,config=None):
         check("DELIVERED_KEYS:"+h.id,accessible,"all cited facts must be delivered in this attempt")
         truths=[]
         for claim in h.claims:
-            truth=accessible and set(claim.keys)<=set(h.evidence_keys) and claim_truth(scope,snapshot,claim,config)
+            # Event-specific claims must describe the selected event, not a
+            # different real event whose predicate happens to be true.
+            event_position={"PROVIDER_MAP_SUPPORTS_LINK":1,"EVENT_WRONG_BATCH":0,
+                            "EVENT_AFTER_CUTOFF":0}.get(claim.predicate)
+            consistent=(event_position is None or h.candidate_event_key is None or
+                        (len(claim.keys)>event_position and
+                         claim.keys[event_position]==h.candidate_event_key))
+            truth=(accessible and consistent and set(claim.keys)<=set(h.evidence_keys)
+                   and claim_truth(scope,snapshot,claim,config))
             truths.append(check(claim.predicate,truth,"independent typed predicate"))
         supported[h.id]=accessible and bool(truths) and all(truths)
         if not accessible or not all(truths):

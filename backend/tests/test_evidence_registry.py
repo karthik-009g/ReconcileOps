@@ -121,3 +121,26 @@ def test_pagination_records_only_delivered_and_fixture_dispatch(scoped):
     with pytest.raises(ToolError,match="INVALID_CURSOR"):
         Registry(expanded,"new-attempt").call("search_operational_evidence",
             {"query":"pager","kind":"NOTE","limit":20,"cursor":first["next_cursor"]})
+
+
+@pytest.mark.parametrize("name",[None,42,[],{},["get_case_summary"]])
+def test_malformed_tool_name_is_safe_traced_failure(scoped,name):
+    _,_,scope=scoped
+    registry=Registry(scope,"malformed-tool")
+    with pytest.raises(ToolError,match="UNKNOWN_TOOL"):
+        registry.call(name,{})
+    assert registry.manifest.budget_consumed==1
+    assert registry.manifest.seal().entries==()
+    assert len(registry.trace)==1
+    assert registry.trace[0]["tool"]=="UNKNOWN" and registry.trace[0]["status"]=="UNKNOWN_TOOL"
+    assert registry.trace[0]["evidence_keys"]==[]
+
+
+@pytest.mark.parametrize("value",[float("nan"),float("inf"),-float("inf")])
+def test_non_json_tool_arguments_rejected_without_delivery(scoped,value):
+    _,_,scope=scoped
+    registry=Registry(scope,"non-json-tool")
+    with pytest.raises(ToolError,match="INVALID_ARGUMENTS_OR_SCOPE"):
+        registry.call("get_case_summary",{"invalid":value})
+    assert registry.manifest.seal().entries==()
+    assert registry.trace[0]["status"]=="INVALID_ARGUMENTS_OR_SCOPE"

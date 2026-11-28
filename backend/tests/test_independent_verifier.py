@@ -125,3 +125,21 @@ def test_forged_payload_cannot_borrow_digest(engine):
     modified=replace(scope,records=MappingProxyType(dict(scope.records)|{"EVIDENCE:MAP-1":fake}))
     result=verify_candidate(snapshot,modified,manifest,candidate())
     assert result["action_status"]=="INELIGIBLE"
+
+
+@pytest.mark.parametrize("sid,cause,predicate",[
+    ("F03","WRONG_BATCH","EVENT_WRONG_BATCH"),
+    ("F16","AFTER_CUTOFF","EVENT_AFTER_CUTOFF"),
+])
+def test_diagnosis_cannot_borrow_true_predicate_from_different_event(engine,sid,cause,predicate):
+    _,snapshot,scope=setup(engine,sid)
+    manifest=delivered(scope,"RULES")
+    raw={"case_key":CASE,"hypotheses":[{"id":"H1","cause":cause,
+        "candidate_event_key":"EVENT:EV-1","evidence_keys":["EVENT:EV-4","EVENT:EV-1",CASE],
+        "claims":[{"predicate":predicate,"keys":["EVENT:EV-4",CASE]}]}],
+        "selected_id":"H1","action":None,"abstain":True,"summary":"Mismatched diagnostic witness"}
+    result=verify_candidate(snapshot,scope,manifest,Candidate.model_validate(raw))
+    assert result["diagnosis_status"]!="SUPPORTED" and result["action_status"]=="NONE"
+    raw["hypotheses"][0]["candidate_event_key"]="EVENT:EV-4"
+    positive=verify_candidate(snapshot,scope,manifest,Candidate.model_validate(raw))
+    assert positive["diagnosis_status"]=="SUPPORTED" and positive["action_status"]=="NONE"

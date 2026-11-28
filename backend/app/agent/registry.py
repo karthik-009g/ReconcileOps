@@ -179,10 +179,11 @@ class Registry:
         if any(row["call_id"]==cid for row in self.trace):
             raise ToolError("DUPLICATE_CALL_ID")
         request_digest=None
+        known_tool=isinstance(name,str) and name in SCHEMAS
         try:
-            if name not in SCHEMAS:
+            if not known_tool:
                 raise ToolError("UNKNOWN_TOOL")
-            if not isinstance(arguments,dict) or len(json.dumps(arguments,ensure_ascii=True))>8192:
+            if not isinstance(arguments,dict) or len(json.dumps(arguments,ensure_ascii=True,allow_nan=False))>8192:
                 raise ToolError("INVALID_ARGUMENTS")
             args=SCHEMAS[name].model_validate(arguments)
             request_digest=canonical_digest({"tool":name,"args":args.model_dump()})
@@ -195,7 +196,7 @@ class Registry:
             return result
         except (ValidationError,ValueError,TypeError,KeyError) as exc:
             code=str(exc) if isinstance(exc,ToolError) else "INVALID_ARGUMENTS_OR_SCOPE"
-            self.trace.append({"call_id":cid,"tool":name if name in SCHEMAS else "UNKNOWN",
+            self.trace.append({"call_id":cid,"tool":name if known_tool else "UNKNOWN",
                 "request_digest":request_digest,"result_digest":None,"evidence_keys":[],
                 "status":code,"elapsed_ms":round((perf_counter()-started)*1000)})
             raise ToolError(code) from None
