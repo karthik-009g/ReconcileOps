@@ -49,6 +49,17 @@ jobs:
           uv run --locked alembic current
           uv run --locked alembic check
           uv run --locked pytest -q
+      - name: Capture T04 direct bootstrap evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=/tmp/t04-bootstrap-evidence
+          mkdir -p "$out"
+          git rev-parse HEAD HEAD^{tree} > "$out/checkout.txt"
+          git ls-files -z -- backend/app backend/alembic backend/alembic.ini backend/pyproject.toml backend/uv.lock backend/tests/test_health.py backend/scripts/smoke_http.py docker-compose.yml .github/workflows/backend-bootstrap.yml | xargs -0 sha256sum > "$out/relevant-sha256.txt"
+          (cd backend && uv run --locked pytest -vv tests/test_health.py) | tee "$out/health-tests.txt"
+          docker compose exec -T db psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc 'SELECT 1; SELECT version_num FROM alembic_version;' | tee "$out/independent-db.txt"
+          printf 'T04 positive controls completed; stopped-DB negative control runs below. Remote only.\n'
       - name: Intentional signed arithmetic mutation control
         working-directory: backend
         run: uv run --locked python -m scripts.check_sign_mutation
@@ -129,6 +140,14 @@ jobs:
               assert r.status_code == 503
               assert r.json() == {'status': 'unavailable'}
           PY
+      - name: Archive T04 bootstrap evidence after stopped-DB control
+        run: |
+          printf 'Real stopped-DB readiness 503 and liveness 200 assertions succeeded in preceding step.\n' > /tmp/t04-bootstrap-evidence/negative-control.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: t04-bootstrap-evidence
+          path: /tmp/t04-bootstrap-evidence/
+          if-no-files-found: error
       - name: Upload resolved lockfile
         uses: actions/upload-artifact@v4
         with:
