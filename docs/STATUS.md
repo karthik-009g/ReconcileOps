@@ -25,3 +25,5 @@ T26 safety crosswalk documented against actual 274-test verbose execution (46123
 Checkpoint 42: successful exact-head ML run 46123532129 on bfa8ad4; ZIP 15255065720 independently SHA-256 verified. T49 receipt and T46 automated-only evidence archived, 22 PASS records expected. T47/T48/T28/T50 larger raw files require checksum-pinned recovery, now implemented. Exact model artifact byte-identical, score delta 0.0 over 718 train/validation pairs, no TEST selection. 1432 ranking rows, 40 contexts, nine failure examples; prior heuristic selected remains unchanged. T46 human review pending, T26 staged controls pending. No provider calls or release authorization.
 
 Checkpoint 43: recovery run 46123972884 all four jobs passed, strict audit 46123972807 confirmed 22 direct receipts. Archived T47, T48, T28; raw files recovered losslessly and checked. T46 human review and T01 remain open; T50 pending archival if not yet listed. No release approval.
+
+T50 archived all four original files including 647134-byte raw JSONL, independently verified. 26 direct PASS records expected; strict checker pending. T46 manual review remains open. No model change or TEST tuning.
