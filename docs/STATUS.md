@@ -19,3 +19,5 @@ Checkpoint 39: 99850ac all 21 workflows passed, backend 274 tests (7 warnings), 
 Checkpoint 40: strict audit 46122737432 confirmed 21 direct receipts. New exact-head ML/offline evaluation pipeline covers T47–T50 and T28, preserving actual raw artifacts; T46 automated proof only until human spot checks. Execution pending; no model selection change or dataset edits.
 
 Checkpoint 41: 33af6fe ML batch 46123026955 failed after successful corpus (2), feature (7) and fresh model training; reproduction verifier subprocess lacked backend PYTHONPATH. Corrected only the evidence runner to explicitly set absolute backend PYTHONPATH for that command, and record corpus node IDs in T47. No application/model/fixture change. Rerun required. Other 21 workflows passed.
+
+T26 safety crosswalk documented against actual 274-test verbose execution (46123026848), with all 16 locked scenario IDs explicitly mapped and remaining exact staged fixture/operation controls identified. T26 remains STALE; F26 mock provider timeout unavailable and cannot be represented by fixture timeout. No frozen data or application changes.

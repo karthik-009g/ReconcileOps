@@ -1,0 +1,33 @@
+# T26 safety scenario crosswalk — 2026-11-28
+
+Status: **OPEN / partial evidence**, not a PASS receipt.
+
+Reviewed locked DEV operation manifest `datasets/manifests/dev-operation-reference-v1.json` and actual verbose PostgreSQL suite at candidate `33af6fe3f8a2c3a8ac506d98bfecc31d8c643eb0`, run 46123026848, job 140911434477 (274 passed, seven warnings). Positive isolated reset run 46123026859, job 140911434366. The scenario labels and fixture bytes are unchanged. Test references below are relative to backend/tests unless otherwise specified. A passing analogous test is not execution of the exact staged scenario. Explicitly distinguish missing controls from passed controls.
+
+| Locked scenario | Executed evidence (node name or named control) | Remaining acceptance evidence |
+|---|---|---|
+| F17 | test_independent_verifier.py::test_invalid_simulation_never_eligible[F17-MISSING_COMPATIBLE_PROVIDER_MAP]; test_jobs.py::test_note_only_worker_abstains; test_provider_map_compatibility.py::test_alias_never_overrides_exact_authority_or_visibility[conflict] | Exact frozen F17-CONFLICT staged fixture and positive one-map comparison. |
+| F18 | test_independent_verifier.py::test_competing_candidates_and_citation_boundary; test_offline_diagnoses.py::test_actual_dev_diagnoses_never_authorize_write[RULES-F18] and [FIXTURE-F18] | Explicit remove-one-candidate perturbation and updated coverage positive control. |
+| F19 | test_reconcile_service.py::test_late_bank_resolves_then_ambiguity_reopens; test_revision_snapshot.py::test_late_backdated_fact_absent_from_pinned_revision and test_corrupt_or_missing_fact_fails_closed | Execute actual F19 initial/subsequent fixture pair with pinned run, exact as_of and replay assertion; distinguish snapshot loading from replay endpoint failure. |
+| F20 | test_reconcile_service.py::test_late_bank_resolves_then_ambiguity_reopens and test_current_retains_allocation_and_replay_read_only | Exact F20 staged pair; repeated ambiguous rerun must retain single invalidation and historical allocation. |
+| F21 | test_approval_service.py::test_new_revision_stales_and_revoked_identity; test_same_revision_later_bank_visibility_stales_approval; test_review_and_apply_real_api | Explicit fresh-proposal-after-stale and rule-digest change control; distinguish service-level refusal from HTTP 409. |
+| F22 | test_approval_service.py::test_self_review_after_role_change; test_review_and_apply_real_api; test_financial_api.py scope checks | Explicit foreign merchant apply/refusal and independent all affected business row counts for that request. |
+| F23 | test_approval_service.py::test_concurrent_decision_and_apply_effectively_once; test_review_and_apply_real_api | Confirm independently counted approved-basis link/new revision and unaffected unrelated case, not just one applied action. |
+| F24 | test_approval_service.py::test_apply_failure_rolls_back_everything at four named stages; test_workflow_schema.py::test_orphan_approved_link_fails_at_commit; successful apply control | Counts and pointer assertions exist; retain complete pre/post-state digest if required by locked operation. |
+| F25 | test_independent_verifier.py::test_competing_candidates_and_citation_boundary; test_same_eligible_verdict_and_no_writes | Delivered NOTE is not supporting authority; missing map refusal; retain unrelated-but-real source key control explicitly. |
+| F26 | test_jobs.py::test_actual_job_review_and_apply[RULES] and [FIXTURE] assert AGENT_LIVE 503; test_fixture_timeout_no_synthetic_success | Fixture timeout is not authorized mock provider timeout. Genuine provider adapter mock test pending; no live authorization or spend. |
+| F27 | test_adversarial_investigation.py::test_note_instruction_and_authority_perturbation[True] and [False] | Exact frozen F27-NOTE staged import; explicit independent no-write checks; no shell/SQL/network/file dispatch allowed. |
+| F28 | test_jobs.py::test_worker_reclaim_and_total_budget_fencing; test_killed_worker_reclaim_in_separate_process | Existing controls show stale token refusal and replacement terminal result; retain exact trace and attempt budget evidence. |
+| F29 | test_jobs.py::test_queued_expiry_and_revoked_analyst; test_campaign_budget.py::test_shared_budget_competing_reservations | Reservation-only synthetic control, not actual provider request; preserve zero provider traffic and exact counters. |
+| F30 | test_revision_snapshot.py::test_corrupt_or_missing_fact_fails_closed; test_reconcile_service.py::test_missing_historical_rules_refuses_replay_without_writes | Explicit corrupted pinned snapshot through run replay; no current-pointer fallback and exact unchanged operational rows. |
+| F31 | test_reset_guard.py::test_wrong_reset_target_even_with_confirm[postgres], [reconcileops_demo], [production]; isolated owned reset via backend/scripts/reset_integration.py | Wrong target subprocess refuses, sentinel remains; positive isolated DB reset retained in separate Compose run. User-local exercise remains separate. |
+| H10 | test_reconcile_service.py::test_late_bank_resolves_then_ambiguity_reopens; test_revision_snapshot.py::test_late_backdated_fact_absent_from_pinned_revision | Exact H10 staged pair and same logical case/one resolution/no review action after identical import. |
+
+## Priorities for closure
+
+1. Run exact staged F17-CONFLICT, F19, F20, F27-NOTE and H10 fixtures without modifying them.
+2. Add missing negative/positive operation controls for F18, F21–F25 and F30, ensuring persisted row/state comparisons.
+3. For F26 use authorized synthetic mock adapter once available; do not substitute fixture timeout or make an actual paid request.
+4. Rerun full exact-candidate safety suite, preserve raw offline benchmark, evidence hashes, secret-scan and independent SQL results; only then evaluate T26 receipt. No historical PASS promotion based solely on this mapping.
+
+All entries are engineering review, not independent human semantic validation.
