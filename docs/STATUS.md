@@ -27,3 +27,5 @@ Checkpoint 42: successful exact-head ML run 46123532129 on bfa8ad4; ZIP 15255065
 Checkpoint 43: recovery run 46123972884 all four jobs passed, strict audit 46123972807 confirmed 22 direct receipts. Archived T47, T48, T28; raw files recovered losslessly and checked. T46 human review and T01 remain open; T50 pending archival if not yet listed. No release approval.
 
 T50 archived all four original files including 647134-byte raw JSONL, independently verified. 26 direct PASS records expected; strict checker pending. T46 manual review remains open. No model change or TEST tuning.
+
+Checkpoint 44: strict audit 46124159718 confirmed 26 direct receipts (58/101.5 original planned hours), 2 dependency-aware. T01 closure alone would enable 23 dependency-aware tasks including T01, and T01+T46 would enable 28 if all current receipts remain valid. Added five frozen staged DEV test cases (F19/F20/H10/F17-CONFLICT/F27-NOTE) with original-byte hash verification, synthetic merchant namespace and isolated test clock; execution pending. No source or frozen fixture change. Full exact candidate regression remains mandatory.
