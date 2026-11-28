@@ -23,6 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -56,6 +57,30 @@ jobs:
           docker image inspect --format '{{json .RepoDigests}}' postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
           docker compose exec -T worker python -m app.worker --healthcheck
           docker compose exec -T api python -c 'from app.ml.navigation import configured_policy; p=configured_policy(); assert p.model is not None and p.fallback_reason is None; print(p.selected,p.model_digest)'
+          docker compose exec -T api python - <<'PY'
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          import numpy
+          import sklearn
+          from app.ml.navigation import configured_policy
+
+          original = configured_policy()
+          assert original.model is not None and original.fallback_reason is None
+          with TemporaryDirectory() as folder:
+              path = Path(folder)
+              missing = configured_policy(path)
+              assert missing.model is None and missing.selected == "HEURISTIC"
+              assert missing.fallback_reason == "MODEL_UNAVAILABLE_OR_INVALID"
+              (path / "manifest.json").write_text('{"schema_version":1,"selected_policy":"LEARNED"}')
+              invalid = configured_policy(path)
+              assert invalid.model is None and invalid.selected == "HEURISTIC"
+              assert invalid.fallback_reason == "MODEL_UNAVAILABLE_OR_INVALID"
+          restored = configured_policy()
+          assert restored.model is not None and restored.model_digest == original.model_digest
+          assert restored.fallback_reason is None
+          print("T38 packaged model missing/corrupt fallback and unchanged frozen model PASS")
+          print("Packaged dependency versions:", numpy.__version__, sklearn.__version__)
+          PY
           docker compose exec -T frontend node -e 'if(process.env.JWT_SECRET||process.env.DATABASE_URL||process.env.GROQ_API_KEY)process.exit(1)'
           curl -fsS http://127.0.0.1:3000/login >/dev/null
       - name: Prepare isolated browser fixture
