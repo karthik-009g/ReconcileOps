@@ -207,10 +207,10 @@ def finish(engine,lease,candidate,manifest):
         if result["action_status"]=="ELIGIBLE":
             return publish_verified(conn,merchant,case,job,candidate,manifest)
         # A supported non-action diagnosis may complete the investigation, but
-    # the unresolved financial case must remain NEEDS_EVIDENCE, never MATCHED.
-    status="COMPLETED" if result["diagnosis_status"]=="SUPPORTED" and result["action_status"]=="NONE" else "NEEDS_EVIDENCE"
-    terminate(conn,job,case,status,None,stamp,finding=result|{"candidate":candidate.model_dump(),
-                                                            "access_manifest":manifest.model_dump()})
+        # the unresolved financial case must remain NEEDS_EVIDENCE, never MATCHED.
+        status="COMPLETED" if result["diagnosis_status"]=="SUPPORTED" and result["action_status"]=="NONE" else "NEEDS_EVIDENCE"
+        terminate(conn,job,case,status,None,stamp,finding=result|{"candidate":candidate.model_dump(),
+                                                                "access_manifest":manifest.model_dump()})
         return None
 
 

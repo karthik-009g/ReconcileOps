@@ -1,0 +1,12 @@
+{
+  "task_id": "T24",
+  "verdict": "FAIL",
+  "tested_sha": "1c190e5823c1c7f2bcafbbfa99fdb3edda72a335",
+  "run_id": 46112349669,
+  "job_id": 140878506130,
+  "command": "uv run --locked ruff check .",
+  "actual_exit": 1,
+  "expected_exit": 0,
+  "failure": "Unexpected indentation in job_service.py:214; application tests not executed by this run.",
+  "repair": "Indent terminal finding handling inside fenced transaction."
+}
