@@ -1,0 +1,112 @@
+{
+  "ranked": {
+    "ranks": [
+      {
+        "stable_key": "EVIDENCE:NOTE-RANK-2",
+        "rank": 1,
+        "score": "0.469761453824"
+      },
+      {
+        "stable_key": "EVIDENCE:NOTE-RANK-3",
+        "rank": 2,
+        "score": "0.377703373016"
+      },
+      {
+        "stable_key": "EVIDENCE:NOTE-RANK-4",
+        "rank": 3,
+        "score": "0.369786706349"
+      }
+    ],
+    "ranking": {
+      "policy": "HEURISTIC",
+      "model_digest": "673598f1525ec949112e954c22cf193ce31bb1e0ad1c0546a9acc8d3b74aa1c2",
+      "ranker_version": "navigation-v1",
+      "fallback_reason": null,
+      "score_type": "NAVIGATION_RELEVANCE_NOT_AUTHORITY",
+      "candidate_count": 4,
+      "pool_count": 4,
+      "excluded_count": 0,
+      "excluded_reason": null
+    },
+    "order_digest": "fd54eeec6c2ca7eae0be7c6fcffced926c4d5e1d74141dadbf3d1367fe76bc10",
+    "truncated": true,
+    "remaining_count": 1,
+    "mode": "USER_NAVIGATION_READ_ONLY",
+    "revision_id": "c08c6b12-186f-4d76-a3cd-99e553f10aed"
+  },
+  "complete": {
+    "ranks": [
+      {
+        "stable_key": "EVIDENCE:NOTE-RANK-2",
+        "rank": 1,
+        "score": "0.469761453824"
+      },
+      {
+        "stable_key": "EVIDENCE:NOTE-RANK-3",
+        "rank": 2,
+        "score": "0.377703373016"
+      },
+      {
+        "stable_key": "EVIDENCE:NOTE-RANK-4",
+        "rank": 3,
+        "score": "0.369786706349"
+      },
+      {
+        "stable_key": "EVIDENCE:NOTE-1",
+        "rank": 4,
+        "score": "0.00880456349206"
+      }
+    ],
+    "ranking": {
+      "policy": "HEURISTIC",
+      "model_digest": "673598f1525ec949112e954c22cf193ce31bb1e0ad1c0546a9acc8d3b74aa1c2",
+      "ranker_version": "navigation-v1",
+      "fallback_reason": null,
+      "score_type": "NAVIGATION_RELEVANCE_NOT_AUTHORITY",
+      "candidate_count": 4,
+      "pool_count": 4,
+      "excluded_count": 0,
+      "excluded_reason": null
+    },
+    "order_digest": "fd54eeec6c2ca7eae0be7c6fcffced926c4d5e1d74141dadbf3d1367fe76bc10",
+    "truncated": false,
+    "remaining_count": 0,
+    "mode": "USER_NAVIGATION_READ_ONLY",
+    "revision_id": "c08c6b12-186f-4d76-a3cd-99e553f10aed"
+  },
+  "corrupt": {
+    "ranks": [
+      {
+        "stable_key": "EVIDENCE:NOTE-RANK-2",
+        "rank": 1,
+        "score": "0.47770472583"
+      },
+      {
+        "stable_key": "EVIDENCE:NOTE-RANK-3",
+        "rank": 2,
+        "score": "0.342906746032"
+      },
+      {
+        "stable_key": "EVIDENCE:NOTE-RANK-4",
+        "rank": 3,
+        "score": "0.329573412698"
+      }
+    ],
+    "ranking": {
+      "policy": "HEURISTIC",
+      "model_digest": null,
+      "ranker_version": "navigation-v1",
+      "fallback_reason": "MODEL_UNAVAILABLE_OR_INVALID",
+      "score_type": "NAVIGATION_RELEVANCE_NOT_AUTHORITY",
+      "candidate_count": 4,
+      "pool_count": 4,
+      "excluded_count": 0,
+      "excluded_reason": null
+    },
+    "order_digest": "5205d2f5f1663e78df7adfc918440bfb3f58cc2a729974b4f9e7fc2a198aa477",
+    "truncated": true,
+    "remaining_count": 1,
+    "mode": "USER_NAVIGATION_READ_ONLY",
+    "revision_id": "c08c6b12-186f-4d76-a3cd-99e553f10aed"
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "artifact_id": 15271303449,
+  "artifact_members": {
+    "ranked-notes.png": "03f55fd05c2101e2388e1744ae1b77cdf80e03150994f87ca89cb49ca2c7bdaa",
+    "ranker-fallback.png": "bb82679bd559fcd13b383cd1c952566b0ce6d00b8673c692664aa80b81b64cc9",
+    "ranking-api.json": "981b43b1c987a90813829dc44ecd091b7eb3bd372beb41e4fae20c9710d6cfae",
+    "resolved.png": "4ac01388207156a6f77a1066a725221107d663b4dd2de852eb309f23ce011537"
+  },
+  "artifact_sha256": "9540ebef8e349c920095350e2a118493c5d93494c392b5bca9778f8717b805e6",
+  "limitations": [
+    "Selected safe original log lines, not entire runner logs.",
+    "Actual original steps succeeded; recovery is not new execution."
+  ],
+  "original_executions": [
+    {
+      "checkout_sha": "69783a24c153724ec0db234777fec77d1e632f0a",
+      "commands": [
+        {
+          "actual_exit": 0,
+          "command": "Successful original CI shell step: Install exact audited lock",
+          "expected_exit": 0
+        },
+        {
+          "actual_exit": 0,
+          "command": "Successful original CI shell step: Run npm run lint",
+          "expected_exit": 0
+        },
+        {
+          "actual_exit": 0,
+          "command": "Successful original CI shell step: Run npm test",
+          "expected_exit": 0
+        },
+        {
+          "actual_exit": 0,
+          "command": "Successful original CI shell step: Run npm run build",
+          "expected_exit": 0
+        },
+        {
+          "actual_exit": 0,
+          "command": "Successful original CI shell step: Scan tracked files and browser build for credential signatures",
+          "expected_exit": 0
+        },
+        {
+          "actual_exit": 0,
+          "command": "Successful original CI shell step: Run npm audit --audit-level=high",
+          "expected_exit": 0
+        },
+        {
+          "actual_exit": 0,
+          "command": "Successful original CI shell step: Verify running Next proxy controls and page render",
+          "expected_exit": 0
+        }
+      ],
+      "completed_at": "2026-11-28T16:43:07Z",
+      "job_id": 141045321556,
+      "run_id": 46166576065,
+      "selected_original_log_lines": [
+        "2026-11-28T16:42:53.7745536Z \u2714 int64 exact money (14.115616ms)",
+        "2026-11-28T16:42:53.7773233Z \u2714 explicit route/method/query allowlist (0.709602ms)",
+        "2026-11-28T16:42:53.7778403Z \u2714 origin and session-bound csrf (0.887668ms)",
+        "2026-11-28T16:43:03.9721095Z Actual Next HTTP: page render, origin, CSRF, session binding, unauthenticated and allowlist refusals PASS",
+        "2026-11-28T16:43:02.6772176Z found 0 vulnerabilities",
+        "2026-11-28T16:42:58.9622437Z \u2713 Compiled successfully in 4.7s"
+      ],
+      "tested_tree": "088d149d2c2d0ede62c281561910331cd449f621"
+    },
+    {
+      "checkout_sha": "69783a24c153724ec0db234777fec77d1e632f0a",
+      "commands": [
+        {
+          "actual_exit": 0,
+          "command": "Successful original CI shell step: Run docker compose up -d --wait --wait-timeout 120 db",
+          "expected_exit": 0
+        },
+        {
+          "actual_exit": 0,
+          "command": "Successful original CI shell step: Run uv sync --locked",
+          "expected_exit": 0
+        },
+        {
+          "actual_exit": 0,
+          "command": "Successful original CI shell step: Run npm ci && npm run build",
+          "expected_exit": 0
+        },
+        {
+          "actual_exit": 0,
+          "command": "Successful original CI shell step: Run npm ci",
+          "expected_exit": 0
+        },
+        {
+          "actual_exit": 0,
+          "command": "Successful original CI shell step: Actual separate API, worker, Next and Chromium",
+          "expected_exit": 0
+        }
+      ],
+      "completed_at": "2026-11-28T16:44:25Z",
+      "job_id": 141045322593,
+      "run_id": 46166576340,
+      "selected_original_log_lines": [
+        "2026-11-28T16:43:58.1888213Z [1/4] journey.spec.ts:8:1 \u203a actual analyst-to-reviewer correction and refusal controls",
+        "2026-11-28T16:44:08.5613325Z [2/4] journey.spec.ts:303:1 \u203a stale reviewer view refuses correction after actual source revision change",
+        "2026-11-28T16:44:12.4253546Z [3/4] journey.spec.ts:410:1 \u203a expired signed session and integrated proxy security refusals",
+        "2026-11-28T16:44:13.8403971Z [4/4] journey.spec.ts:499:1 \u203a reviewer rejection is terminal for the proposal and leaves original mismatch",
+        "2026-11-28T16:44:17.0162822Z   4 passed (19.8s)",
+        "2026-11-28T16:43:01.5491929Z Disposable fixture: four scoped navigation notes; original typed map retained.",
+        "2026-11-28T16:44:17.7751855Z Browser rejection negative: REJECTED, OPEN, mismatch unchanged, 3 original links, no action PASS",
+        "2026-11-28T16:44:17.7767197Z Browser stale negative: no approval/action, original 3 links retained PASS",
+        "2026-11-28T16:44:17.7771279Z Browser independent SQL: 5 successful imports, 4 event links, 1 approval, 1 applied action, sum 1565000 PASS"
+      ],
+      "tested_tree": "088d149d2c2d0ede62c281561910331cd449f621"
+    }
+  ],
+  "task_id": "T31",
+  "test_node_ids": [
+    "int64 exact money",
+    "explicit route/method/query allowlist",
+    "origin and session-bound csrf",
+    "expired signed session and integrated proxy security refusals"
+  ],
+  "tested_sha": "a8f24e1738d8262981149ae30bf18a38fc5a866e",
+  "tested_tree": "088d149d2c2d0ede62c281561910331cd449f621"
+}
