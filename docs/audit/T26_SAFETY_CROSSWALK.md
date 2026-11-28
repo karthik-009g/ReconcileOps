@@ -37,3 +37,5 @@ All entries are engineering review, not independent human semantic validation.
 Exact candidate abf31ba, financial gate run 46124934044, job 140917346213: F19, F20, H10, F17-CONFLICT, F27-NOTE all passed in test_frozen_staged_safety.py. Original hashes verified before synthetic merchant substitution; F19/H10 use test-only clock after explicit future-context refusal. Staged execution gaps for these five are now resolved; remaining positive/negative controls and F26 provider mock gap still open. T26 stays STALE.
 
 Checkpoint 47: F17/F18 positive perturbation and F30 actual replay-tamper tests added in backend/tests/test_safety_positive_controls.py. Pending exact CI results. Remaining operation controls still require assessment.
+
+Checkpoint 48: F21–F25 missing operation-level controls authored in backend/tests/test_safety_operation_controls.py. Test-only mutations and synthetic tenants; full actual execution pending. F23 checks unrelated case in a separate tenant, not an additional same-merchant case. F26 mock provider remains outstanding. No acceptance promotion.
