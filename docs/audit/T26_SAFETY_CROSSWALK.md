@@ -31,3 +31,7 @@ Reviewed locked DEV operation manifest `datasets/manifests/dev-operation-referen
 4. Rerun full exact-candidate safety suite, preserve raw offline benchmark, evidence hashes, secret-scan and independent SQL results; only then evaluate T26 receipt. No historical PASS promotion based solely on this mapping.
 
 All entries are engineering review, not independent human semantic validation.
+
+## Checkpoint 46 execution addendum
+
+Exact candidate abf31ba, financial gate run 46124934044, job 140917346213: F19, F20, H10, F17-CONFLICT, F27-NOTE all passed in test_frozen_staged_safety.py. Original hashes verified before synthetic merchant substitution; F19/H10 use test-only clock after explicit future-context refusal. Staged execution gaps for these five are now resolved; remaining positive/negative controls and F26 provider mock gap still open. T26 stays STALE.
