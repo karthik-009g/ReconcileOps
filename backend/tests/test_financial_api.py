@@ -1,6 +1,9 @@
 """Authenticated multipart and reconciliation integration on real PostgreSQL."""
 import json
 from pathlib import Path
+from uuid import UUID
+
+import pytest
 
 from sqlalchemy import func, select
 from test_auth import login
@@ -110,3 +113,85 @@ def test_upload_errors_and_role(world):
     with engine.connect() as conn:
         assert conn.execute(select(func.count()).select_from(m.import_batches)
             .where(m.import_batches.c.merchant_id==mids[1])).scalar_one()==0
+
+
+def import_folder(world,auth,folder):
+    client,engine,_,mids,_=world
+    with engine.connect() as conn:
+        code=conn.execute(select(m.merchants.c.code).where(m.merchants.c.id==mids[0])).scalar_one()
+    data={kind:rewrite((folder/name).read_bytes(),code) for kind,name in NAMES.items() if kind!="COVERAGE"}
+    cov=json.loads((folder/"coverage.json").read_text())
+    cov["merchant_id"]=code
+    for kind,raw in data.items():
+        cov["sources"][kind]["payload_sha256"]=parse_csv(raw,kind).payload_sha256
+    data["COVERAGE"]=json.dumps(cov).encode()
+    for kind in NAMES:
+        response=upload(client,auth,kind,data[kind])
+        assert response.status_code==201,response.text
+    result=client.post("/api/v1/reconciliation-runs",headers=auth,json={"mode":"CURRENT","as_of":AS_OF})
+    assert result.status_code==201,result.text
+    return result.json()
+
+
+@pytest.mark.parametrize("scenario,witness",[
+    ("dev-draft-v1/F03","EVENT:EV-4"),
+    ("dev-staged-v2/F11-SHARED/initial","PAYOUT:PO-1001 "),
+])
+def test_browser_evidence_exposes_scoped_diagnostic_witness(world,scenario,witness):
+    client,engine,_,mids,_=world
+    auth=headers(login(world))
+    foreign=headers(login(world,1))
+    root=ROOT.parents[1]
+    import_folder(world,auth,root/scenario)
+    cases=client.get("/api/v1/cases",headers=auth).json()["items"]
+    case=next(c for c in cases if c["entity_key"]=="PO-1001")
+    assert witness in case["evidence_keys"]
+    path=f"/api/v1/cases/{case['case_id']}/evidence/"
+    result=client.get(path+witness,headers=auth)
+    assert result.status_code==200,result.text
+    assert result.json()["stable_key"]==witness
+    assert result.json()["authority"]=="SOURCE_FACT"
+    assert result.json()["revision_id"]==case["revision_id"]
+    assert "merchant_id" not in result.json()["fields"]
+    assert client.get(path+witness,headers=foreign).status_code==404
+    assert client.get(path+"EVENT:DOES-NOT-EXIST",headers=auth).status_code==404
+    with engine.connect() as conn:
+        assert conn.execute(select(func.count()).select_from(m.applied_actions).where(
+            m.applied_actions.c.merchant_id==mids[0])).scalar_one()==0
+
+
+def test_financial_pagination_typed_contract_and_workflow_staleness(world):
+    client,_,_,_,_=world
+    auth=headers(login(world))
+    foreign=headers(login(world,1))
+    run=import_folder(world,auth,ROOT.parents[1]/"dev-staged-v2/F11-SHARED/initial")
+    for endpoint,field in (("/api/v1/payouts","items"),("/api/v1/cases","items"),
+                           ("/api/v1/reconciliation-runs/"+run["run_id"],"observations")):
+        first=client.get(endpoint,headers=auth,params={"limit":1}).json()
+        cursor=first["next_cursor"]
+        assert len(first[field])==1 and cursor
+        second=client.get(endpoint,headers=auth,params={"limit":1,"cursor":cursor})
+        assert second.status_code==200,second.text
+        assert len(second.json()[field])==1 and second.json()[field]!=first[field]
+        assert second.json()["next_cursor"] is None
+        assert client.get(endpoint,headers=auth,params={"limit":1,"cursor":cursor+"!"}).status_code==409
+        assert client.get(endpoint,headers=auth,params={"limit":0}).status_code==422
+        if endpoint=="/api/v1/payouts":
+            assert all(isinstance(p["declared_amount_minor"],str) for p in first[field]+second.json()[field])
+        if endpoint=="/api/v1/cases":
+            assert client.get(endpoint,headers=foreign,params={"cursor":cursor}).status_code==409
+    filtered=client.get("/api/v1/cases",headers=auth,
+                        params={"financial":"AMBIGUOUS_MATCH","workflow":"OPEN","limit":1}).json()
+    assert filtered["next_cursor"]
+    assert client.get("/api/v1/cases",headers=auth,params={"cursor":filtered["next_cursor"]}).status_code==409
+    cid=filtered["items"][0]["case_id"]
+    started=client.post(f"/api/v1/cases/{cid}/investigations",headers=auth,json={"mode":"RULES"})
+    assert started.status_code==202,started.text
+    stale=client.get("/api/v1/cases",headers=auth,params={"financial":"AMBIGUOUS_MATCH",
+                     "workflow":"OPEN","limit":1,"cursor":filtered["next_cursor"]})
+    assert stale.status_code==409 and stale.json()["error"]["code"]=="INVALID_CURSOR"
+    schema=client.get("/openapi.json").json()
+    components=schema["components"]["schemas"]
+    assert components["PayoutResponse"]["properties"]["declared_amount_minor"]["type"]=="string"
+    assert {"string","null"}=={x["type"] for x in components["ObservationResponse"]["properties"]["computed_minor"]["anyOf"]}
+    assert client.get("/api/v1/payouts",headers=auth,params={"revision_id":str(UUID(int=0))}).status_code==404
