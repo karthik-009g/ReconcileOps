@@ -813,5 +813,25 @@
       "evidence": "Release not authorized; all formal gates remain uncleared.",
       "remaining_acceptance": "Final checkpoint decision must list missing evidence and exact candidate, no automatic deployment."
     }
-  ]
+  ],
+  "approved_amendment": {
+    "commit": "98396404ce3a9671850273df5cd016e26327f3e5",
+    "ledger_projection_sha256": "344154dd8a69fb629ab590a31dc95fe673fbe3d6cf9588fc52a13df08a833a2b",
+    "reconstructed_from_original_zip": true,
+    "modified_definition_fields": [
+      "T03.Task",
+      "T03.Implementation",
+      "T03.Verification",
+      "T46.Implementation"
+    ],
+    "final_review": "T44/T45",
+    "initial_fingerprint_run": 46110520504,
+    "initial_check_verdict": "FAIL_ORIGINAL_ONLY_NOT_A1",
+    "current_matching_git_blobs": {
+      "AGENTS.md": "0b6a3379c170cd62f461534f9778fec4021f9058",
+      "AUDIT_REMEDIATION.md": "885b9b42be040c99eedb5784212035c82b390803",
+      "RECONCILEOPS_FROM_ZERO_TO_RELEASE.md": "01756c2799516f457d2529c4a467353f03193dc5",
+      "docs/adr/ADR-005-oracle-methodology.md": "ad68edeb1bf760c8996c020669a6f2a467150bd9"
+    }
+  }
 }
