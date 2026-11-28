@@ -53,9 +53,10 @@ def scope_contract():
     ml=set(re.findall(r"^\| (ML-\d{2}) \|",register,re.M))
     assert ro=={f"RO-{n:02d}" for n in range(1,32)}
     assert ml=={f"ML-{n:02d}" for n in range(1,7)}
-    assert all(s in decisions for s in ("INR","LINK_EXISTING_EVENT","NOTE is an untrusted navigation lead",
-        "No automatic association from NOTE","live provider/model","independent human semantic review mandatory",
-        "No real financial records","without waiver"))
+    for required in ("INR","LINK_EXISTING_EVENT","NOTE is an untrusted navigation lead",
+        "No automatic association from NOTE","live provider/model","mandatory independent human semantic review",
+        "No real financial records","without waiver"):
+        assert required in decisions,("missing scope statement",required)
     assert all(s in quality for s in ("FULL_AGENT","LIMITED_WORKBENCH","NOT_RELEASED","ADR-005","no orphan action"))
     total=1700000-30000-100000
     projected=total-5000
