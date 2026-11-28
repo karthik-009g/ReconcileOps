@@ -107,9 +107,12 @@ def investigate(snapshot,scope,job_id,mode,attempt=1,before_tool=None,after_tool
         for name,args in calls:
             if before_tool is not None:
                 before_tool()
+            trace_count=len(registry.trace)
             try:
                 registry.call(name,args)
             finally:
-                if after_tool is not None and registry.trace:
+                # A timeout can occur before a new trace is generated.
+                # Never persist a previous successful call a second time.
+                if after_tool is not None and len(registry.trace)>trace_count:
                     after_tool(registry.trace[-1])
     return candidate,registry.manifest.seal(),registry.trace

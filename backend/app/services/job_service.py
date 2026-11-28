@@ -161,6 +161,13 @@ def append_step(engine,lease,trace):
         sequence=1+conn.execute(select(func.coalesce(func.max(m.investigation_steps.c.sequence_no),0)).where(
             m.investigation_steps.c.investigation_id==lease.job_id,
             m.investigation_steps.c.attempt_no==lease.attempt)).scalar_one()
+        total=conn.execute(select(func.count()).select_from(m.investigation_steps).where(
+            m.investigation_steps.c.investigation_id==lease.job_id,
+            m.investigation_steps.c.kind=="TOOL")).scalar_one()
+        if total>=job["counters_json"]["tools"]:
+            raise ResolutionError("TOOL_TRACE_NOT_RESERVED")
+        if job["mode"]=="FIXTURE" and trace.get("call_id")!=f"call-{sequence}":
+            raise ResolutionError("TOOL_TRACE_SEQUENCE_MISMATCH")
         conn.execute(m.investigation_steps.insert().values(merchant_id=lease.merchant_id,
             investigation_id=lease.job_id,attempt_no=lease.attempt,sequence_no=sequence,kind="TOOL",
             request_digest=trace["request_digest"] or canonical_digest({"status":trace["status"]}),
@@ -195,12 +202,21 @@ def finish(engine,lease,candidate,manifest):
         scope=load_scope(conn,lease.merchant_id,job["revision_id"],
                          case["entity_type"]+":"+case["stable_entity_key"],job["as_of"])
         if job["mode"]=="FIXTURE":
-            delivered=set()
-            for keys in conn.execute(select(m.investigation_steps.c.evidence_keys_json).where(
+            steps=conn.execute(select(m.investigation_steps.c.sequence_no,
+                m.investigation_steps.c.evidence_keys_json,m.investigation_steps.c.status).where(
                 m.investigation_steps.c.investigation_id==job["id"],
-                m.investigation_steps.c.attempt_no==lease.attempt,m.investigation_steps.c.status=="OK")).scalars():
-                delivered.update(keys)
-            if delivered!={entry.stable_key for entry in manifest.entries} or manifest.budget_consumed>job["counters_json"]["tools"]:
+                m.investigation_steps.c.attempt_no==lease.attempt,
+                m.investigation_steps.c.kind=="TOOL").order_by(m.investigation_steps.c.sequence_no)).all()
+            # ManifestBuilder records the first actual delivery of each key.
+            delivered={}
+            for sequence,keys,status in steps:
+                if status=="OK":
+                    for key in keys:
+                        delivered.setdefault(key,f"call-{sequence}")
+            claimed={entry.stable_key:entry.source_call_id for entry in manifest.entries}
+            if (delivered!=claimed or len(steps)!=manifest.budget_consumed
+                    or [step.sequence_no for step in steps]!=list(range(1,len(steps)+1))
+                    or manifest.budget_consumed>job["counters_json"]["tools"]):
                 terminate(conn,job,case,"FAILED","MANIFEST_TRACE_MISMATCH",stamp)
                 return None
         result=verify_candidate(snapshot,scope,manifest,candidate)

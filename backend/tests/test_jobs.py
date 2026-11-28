@@ -233,3 +233,67 @@ def test_fixture_timeout_no_synthetic_success(engine,monkeypatch):
             m.event_payout_links.c.merchant_id==mid)).scalar_one()==3
         assert conn.execute(select(m.exception_cases.c.workflow_state).where(
             m.exception_cases.c.id==cid)).scalar_one()=="OPEN"
+
+
+def test_timeout_after_success_never_replays_previous_trace(engine,monkeypatch):
+    mid,_,analyst,_,cid=world(engine)
+    jid=jobs.enqueue(engine,analyst,cid,"FIXTURE")
+    original=Registry._execute
+
+    def timeout_second(self,name,args):
+        if name=="get_source_evidence":
+            raise TimeoutError("synthetic second-call timeout")
+        return original(self,name,args)
+
+    monkeypatch.setattr(Registry,"_execute",timeout_second)
+    assert jobs.execute_one(engine,mid)
+    job=row(engine,jid)
+    assert job["status"]=="FAILED" and job["error_json"]["code"]=="TOOL_TIMEOUT"
+    assert job["counters_json"]["tools"]==2
+    with engine.connect() as conn:
+        steps=conn.execute(select(m.investigation_steps).where(
+            m.investigation_steps.c.investigation_id==jid)).mappings().all()
+        assert len(steps)==1 and steps[0]["sequence_no"]==1 and steps[0]["status"]=="OK"
+        assert conn.execute(select(func.count()).select_from(m.resolution_proposals).where(
+            m.resolution_proposals.c.investigation_id==jid)).scalar_one()==0
+
+
+def test_tool_trace_requires_reservation_and_order(engine):
+    mid,snapshot,analyst,_,cid=world(engine)
+    jid=jobs.enqueue(engine,analyst,cid,"FIXTURE")
+    lease=jobs.claim_next(engine,mid)
+    registry=Registry(build_scope(snapshot,"PAYOUT:PO-1001",AS_OF),str(jid),arm="FIXTURE")
+    registry.call("get_case_summary",{})
+    trace=registry.trace[-1]
+    with pytest.raises(ResolutionError,match="TOOL_TRACE_NOT_RESERVED"):
+        jobs.append_step(engine,lease,trace)
+    jobs.heartbeat(engine,lease,reserve_tool=True)
+    jobs.append_step(engine,lease,trace)
+    jobs.heartbeat(engine,lease,reserve_tool=True)
+    with pytest.raises(ResolutionError,match="TOOL_TRACE_SEQUENCE_MISMATCH"):
+        jobs.append_step(engine,lease,trace)
+    with engine.connect() as conn:
+        assert conn.execute(select(func.count()).select_from(m.investigation_steps).where(
+            m.investigation_steps.c.investigation_id==jid)).scalar_one()==1
+
+
+def test_manifest_first_delivery_call_identity_is_verified(engine):
+    mid,snapshot,analyst,_,cid=world(engine)
+    jid=jobs.enqueue(engine,analyst,cid,"FIXTURE")
+    lease=jobs.claim_next(engine,mid)
+    scope=build_scope(snapshot,"PAYOUT:PO-1001",AS_OF)
+    registry=Registry(scope,str(jid),arm="FIXTURE",attempt=lease.attempt)
+    for key in ("EVENT:EV-4","PAYOUT:PO-1001","EVIDENCE:MAP-1","BANK:BK-1"):
+        jobs.heartbeat(engine,lease,reserve_tool=True)
+        registry.call("get_source_evidence",{"stable_key":key})
+        jobs.append_step(engine,lease,registry.trace[-1])
+    # Re-seal a structurally valid manifest with a false delivery-call ID.
+    entry=registry.manifest.entries["EVENT:EV-4"]
+    registry.manifest.entries["EVENT:EV-4"]=entry.model_copy(update={"source_call_id":"call-2"})
+    manifest=registry.manifest.seal()
+    assert manifest.verify(scope)
+    assert jobs.finish(engine,lease,candidate(),manifest) is None
+    assert row(engine,jid)["error_json"]["code"]=="MANIFEST_TRACE_MISMATCH"
+    with engine.connect() as conn:
+        assert conn.execute(select(func.count()).select_from(m.resolution_proposals).where(
+            m.resolution_proposals.c.investigation_id==jid)).scalar_one()==0
