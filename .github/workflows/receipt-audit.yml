@@ -16,6 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.16'
+      - run: python scripts/check_blueprint_contract.py
       - run: python scripts/audit_receipts.py --candidate "$(git rev-parse HEAD)" --out /tmp/receipt-diagnostics.json
       - uses: actions/upload-artifact@v4
         with:
