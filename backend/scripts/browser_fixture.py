@@ -63,6 +63,9 @@ def create(engine,path,with_stale=True):
         create(engine,stale/"fixture.json",False)
         late=raw_note(code_from_fixture(stale/"fixture.json"))
         (stale/"sources"/"late-note.csv").write_bytes(late)
+        rejected=path.parent/"rejected"
+        rejected.mkdir(mode=0o700)
+        create(engine,rejected/"fixture.json",False)
 
 
 def code_from_fixture(path):
@@ -98,6 +101,22 @@ def verify(engine,path):
             m.resolution_proposals.c.merchant_id==stale_mid)).scalar_one()=="STALE"
         assert conn.execute(select(func.count()).select_from(m.event_payout_links).where(
             m.event_payout_links.c.merchant_id==stale_mid)).scalar_one()==3
+    rejected_mid=UUID(json.loads((path.parent/"rejected"/"fixture.json").read_text())["merchant_id"])
+    with engine.connect() as conn:
+        assert conn.execute(select(m.resolution_proposals.c.state).where(
+            m.resolution_proposals.c.merchant_id==rejected_mid)).scalar_one()=="REJECTED"
+        assert conn.execute(select(m.approval_decisions.c.decision).where(
+            m.approval_decisions.c.merchant_id==rejected_mid)).scalar_one()=="REJECT"
+        assert conn.execute(select(func.count()).select_from(m.applied_actions).where(
+            m.applied_actions.c.merchant_id==rejected_mid)).scalar_one()==0
+        assert conn.execute(select(func.count()).select_from(m.event_payout_links).where(
+            m.event_payout_links.c.merchant_id==rejected_mid)).scalar_one()==3
+        case=conn.execute(select(m.exception_cases).where(
+            m.exception_cases.c.merchant_id==rejected_mid)).mappings().one()
+        assert case["workflow_state"]=="OPEN"
+        assert conn.execute(select(m.reconciliation_observations.c.classification).where(
+            m.reconciliation_observations.c.id==case["latest_observation_id"])).scalar_one()=="AMOUNT_MISMATCH"
+    print("Browser rejection negative: REJECTED, OPEN, mismatch unchanged, 3 original links, no action PASS")
     print("Browser stale negative: no approval/action, original 3 links retained PASS")
     print("Browser independent SQL: 5 successful imports, 4 event links, 1 approval, 1 applied action, sum 1565000 PASS")
 

@@ -224,3 +224,58 @@ test("expired signed session and integrated proxy security refusals",async({brow
     }finally{await other.close();}
   }finally{await ctx.close();}
 });
+
+
+test("reviewer rejection is terminal for the proposal and leaves original mismatch",async({browser})=>{
+  const base="http://127.0.0.1:3000";
+  const folder=join(data,"..","rejected");
+  const f=JSON.parse(readFileSync(join(folder,"fixture.json"),"utf8"));
+  const analyst=await browser.newContext({baseURL:base});
+  const reviewer=await browser.newContext({baseURL:base});
+  try{
+    const a=await analyst.newPage(),r=await reviewer.newPage();
+    async function login(page:typeof a,email:string,password:string,role:string){
+      await page.goto("/login");
+      await page.getByLabel("Email").fill(email);
+      await page.getByLabel("Password").fill(password);
+      await page.getByRole("button",{name:"Sign in"}).click();
+      await expect(page.getByText(role,{exact:true})).toBeVisible();
+    }
+    await login(a,f.analyst_email,f.analyst_password,"ANALYST");
+    const {csrf}=await (await a.request.get("/api/csrf")).json();
+    const headers={origin:base,"x-csrf-token":csrf};
+    for(const [kind,name] of Object.entries(f.files) as [string,string][]){
+      const upload=await a.request.post("/api/proxy/imports",{headers,multipart:{
+        source_type:kind,file:{name,mimeType:kind==="COVERAGE"?"application/json":"text/csv",
+          buffer:readFileSync(join(folder,"sources",name))}
+      }});
+      expect(upload.status(),kind).toBe(201);
+    }
+    expect((await a.request.post("/api/proxy/reconciliation-runs",{headers,
+      data:{mode:"CURRENT",as_of:"2026-11-24T12:00:00+05:30"}})).status()).toBe(201);
+    const cases=await (await a.request.get("/api/proxy/cases")).json();
+    const cid=cases.items[0].case_id;
+    await a.goto("/cases/"+cid);
+    await a.getByRole("button",{name:"Start investigation"}).click();
+    await expect(a.getByText("Verified proposal · PROPOSED",{exact:true})).toBeVisible({timeout:45000});
+    const history=await (await a.request.get("/api/proxy/cases/"+cid+"/history")).json();
+    const pid=history.jobs[0].proposal_id;
+    const proposal=await (await a.request.get("/api/proxy/proposals/"+pid)).json();
+    await login(r,f.reviewer_email,f.reviewer_password,"REVIEWER");
+    await r.goto("/cases/"+cid);
+    await expect(r.getByText("Verified proposal · PROPOSED",{exact:true})).toBeVisible();
+    await r.getByLabel("Decision reason").fill("Reviewer declines this synthetic correction");
+    const rejected=r.waitForResponse(x=>x.url().endsWith("/reject")&&x.request().method()==="POST");
+    await r.getByRole("button",{name:"Reject",exact:true}).click();
+    expect((await rejected).status()).toBe(200);
+    await expect(r.getByText("Verified proposal · REJECTED",{exact:true})).toBeVisible();
+    await expect(r.getByText("AMOUNT_MISMATCH",{exact:true})).toBeVisible();
+    await expect(r.getByRole("button",{name:"Apply verified correction"})).toHaveCount(0);
+    const token=await (await r.request.get("/api/csrf")).json();
+    const denied=await r.request.post("/api/proxy/proposals/"+pid+"/apply",{
+      headers:{origin:base,"x-csrf-token":token.csrf,"idempotency-key":"rejected-apply-control"},
+      data:{expected_proposal_digest:proposal.proposal_digest}
+    });
+    expect(denied.status()).toBe(409);
+  }finally{await analyst.close();await reviewer.close();}
+});
