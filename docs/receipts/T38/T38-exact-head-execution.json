@@ -1,0 +1,52 @@
+{
+  "task_id": "T38",
+  "tested_sha": "2e24a5b89571205b82126066d6b875720dae7275",
+  "source": "Selected verbatim lines from actual successful GitHub Actions logs; not an original CI-generated receipt.",
+  "compose": {
+    "run_id": 46186779868,
+    "job_id": 141108351770,
+    "checkout": [
+      "2026-11-28T20:30:54.2820860Z [command]/usr/bin/git log -1 --format=%H",
+      "2026-11-28T20:30:54.2861113Z 2e24a5b89571205b82126066d6b875720dae7275"
+    ],
+    "lines": [
+      "2026-11-28T20:32:18.7911711Z  Container reconcileops_compose_ci-db-1  Healthy",
+      "2026-11-28T20:32:22.1674338Z Isolated owned reset: wrong UUID and unexpected schema refused; exact owned data reset; marker and schema retained PASS",
+      "2026-11-28T20:32:22.9821760Z  Container reconcileops_compose_ci-db-1  Healthy",
+      "2026-11-28T20:32:30.2693294Z  Container reconcileops_compose_ci-api-1  Healthy",
+      "2026-11-28T20:32:30.2694525Z  Container reconcileops_compose_ci-api-1  Healthy",
+      "2026-11-28T20:32:31.0055054Z  Container reconcileops_compose_ci-db-1  Healthy",
+      "2026-11-28T20:32:31.0085859Z  Container reconcileops_compose_ci-api-1  Healthy",
+      "2026-11-28T20:32:36.0040930Z  Container reconcileops_compose_ci-frontend-1  Healthy",
+      "2026-11-28T20:32:37.0041837Z  Container reconcileops_compose_ci-worker-1  Healthy",
+      "2026-11-28T20:32:37.3045091Z 16.16 (Debian 16.16-1.pgdg13+1)",
+      "2026-11-28T20:32:38.7074441Z HEURISTIC 673598f1525ec949112e954c22cf193ce31bb1e0ad1c0546a9acc8d3b74aa1c2",
+      "2026-11-28T20:32:40.2549249Z T38 packaged model missing/corrupt fallback and unchanged frozen model PASS",
+      "2026-11-28T20:32:40.2551267Z Packaged dependency versions: 2.5.5 1.9.1",
+      "2026-11-28T20:33:17.7404350Z \u001b[1A\u001b[2K[1/4] journey.spec.ts:8:1 › actual analyst-to-reviewer correction and refusal controls",
+      "2026-11-28T20:33:26.8343322Z \u001b[1A\u001b[2K[2/4] journey.spec.ts:303:1 › stale reviewer view refuses correction after actual source revision change",
+      "2026-11-28T20:33:30.2322202Z \u001b[1A\u001b[2K[3/4] journey.spec.ts:410:1 › expired signed session and integrated proxy security refusals",
+      "2026-11-28T20:33:32.0981241Z \u001b[1A\u001b[2K[4/4] journey.spec.ts:499:1 › reviewer rejection is terminal for the proposal and leaves original mismatch",
+      "2026-11-28T20:33:35.9911870Z \u001b[1A\u001b[2K  4 passed (19.2s)",
+      "2026-11-28T20:33:36.9505702Z Browser rejection negative: REJECTED, OPEN, mismatch unchanged, 3 original links, no action PASS",
+      "2026-11-28T20:33:36.9506937Z Browser stale negative: no approval/action, original 3 links retained PASS",
+      "2026-11-28T20:33:36.9508176Z Browser independent SQL: 5 successful imports, 4 event links, 1 approval, 1 applied action, sum 1565000 PASS"
+    ]
+  },
+  "financial": {
+    "run_id": 46186779754,
+    "job_id": 141108351287,
+    "checkout": [
+      "2026-11-28T20:30:54.0826550Z [command]/usr/bin/git log -1 --format=%H",
+      "2026-11-28T20:30:54.0856970Z 2e24a5b89571205b82126066d6b875720dae7275"
+    ],
+    "lines": [
+      "2026-11-28T20:32:34.6520611Z tests/test_reset_guard.py::test_wrong_reset_target_even_with_confirm[postgres] PASSED [ 67%]",
+      "2026-11-28T20:32:34.6521625Z tests/test_reset_guard.py::test_wrong_reset_target_even_with_confirm[reconcileops_demo] PASSED [ 67%]",
+      "2026-11-28T20:32:34.6522644Z tests/test_reset_guard.py::test_wrong_reset_target_even_with_confirm[production] PASSED [ 67%]",
+      "2026-11-28T20:32:34.6523621Z tests/test_reset_guard.py::test_unowned_or_mismatched_installation_refuses PASSED [ 68%]",
+      "2026-11-28T20:32:34.6524614Z tests/test_reset_guard.py::test_shared_regression_database_never_destructively_reset PASSED [ 68%]",
+      "2026-11-28T20:32:34.6633618Z ================== 287 passed, 7 warnings in 69.13s (0:01:09) =================="
+    ]
+  }
+}
