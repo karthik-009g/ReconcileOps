@@ -11,3 +11,5 @@ T14: exact-head run 46120335953 on 103612e passed five API tests, including new 
 Checkpoint 36: ee4c32d all 18 workflows successful; 274 backend, four browser, four release checker cases. T15/T16 gate batch 46120644210 passed, artifact 15254115942 ZIP SHA-256 a54fd2910d055b57f0b504cc89feef0e655198eed86a9eeccecefd7de354e41c independently checked. T16 exact evidence archived; T15 raw file recovery pending. 12 direct PASS records expected; dependency-aware remains 2 until T01. No local, live or final release approval.
 
 T15: exact artifact recovery run 46121294259 successful; five original files archived after independent SHA-256, test count and raw report checks. T16 direct verification confirmed by run 46121294179 (12 strict receipts); 13 direct PASS records now, pending checker. T01/T04 still open, two dependency-aware tasks.
+
+Checkpoint 38: T15 now confirmed by strict checker 46121767385 (13 receipts). T04 recovery 46121767343 verified 74 source hashes and six health tests; exact original bytes independently checksum verified and archived. Ledger now records 14 direct PASS entries; post-archive checker pending. T01 local gate remains mandatory.
