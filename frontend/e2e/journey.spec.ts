@@ -56,9 +56,30 @@ test("actual analyst-to-reviewer correction and refusal controls",async({page})=
   await page.getByLabel("Note search").fill("RSV-1");
   await page.getByRole("button",{name:"Rank notes"}).click();
   await expect(page.getByText("HEURISTIC · NAVIGATION_RELEVANCE_NOT_AUTHORITY",{exact:true})).toBeVisible();
-  await expect(page.getByText("Delivered 1 of 1 leads (budget 3); 0 remaining.",{exact:true})).toBeVisible();
-  const ranked=await (await page.request.get(caseURL.replace("/cases/","/api/proxy/cases/")+"/ranked-leads?query=RSV-1&limit=3")).json();
-  expect(ranked.ranks[0].stable_key).toBe("EVIDENCE:NOTE-1");
+  const multiple=process.env.E2E_MULTI_RANK_CONTROL==="true";
+  await expect(page.getByText(multiple?"Delivered 3 of 4 leads (budget 3); 1 remaining.":"Delivered 1 of 1 leads (budget 3); 0 remaining.",{exact:true})).toBeVisible();
+  const rankURL=caseURL.replace("/cases/","/api/proxy/cases/")+"/ranked-leads?query=RSV-1";
+  const ranked=await (await page.request.get(rankURL+"&limit=3")).json();
+  const rankingSection=page.getByRole("heading",{name:"Ranked evidence navigation"}).locator("..");
+  const assertRendered=async(result:typeof ranked)=>{
+    await expect(rankingSection.locator("p").filter({hasText:/^#\\d/})).toHaveText(
+      result.ranks.map((x:{rank:number;stable_key:string;score:string|null})=>"#"+x.rank+" "+x.stable_key+" score "+(x.score??"unscored")));
+    await expect(rankingSection.getByText(result.ranking.model_digest??"Unavailable",{exact:true})).toBeVisible();
+  };
+  await assertRendered(ranked);
+  const complete=await (await page.request.get(rankURL+"&limit=20")).json();
+  expect(complete.ranks.length).toBe(multiple?4:1);
+  expect(ranked.ranks).toEqual(complete.ranks.slice(0,3));
+  expect(ranked.order_digest).toBe(complete.order_digest);
+  expect(ranked.truncated).toBe(multiple);
+  expect(ranked.remaining_count).toBe(multiple?1:0);
+  expect(complete.ranks.some((x:{stable_key:string})=>x.stable_key==="EVIDENCE:NOTE-1")).toBe(true);
+  expect(complete.ranks.every((x:{stable_key:string})=>x.stable_key.startsWith("EVIDENCE:NOTE-"))).toBe(true);
+  if(multiple){
+    expect(new Set(complete.ranks.map((x:{score:string})=>x.score)).size).toBeGreaterThan(1);
+    expect(complete.ranks.map((x:{score:string})=>Number(x.score))).toEqual(
+      complete.ranks.map((x:{score:string})=>Number(x.score)).sort((a:number,b:number)=>b-a));
+  }
   await page.screenshot({path:join(process.env.E2E_OUTPUT??"/tmp/reconcileops-browser-results","ranked-notes.png"),fullPage:true});
   if(process.env.E2E_FALLBACK_CONTROL==="true"){
     // This modifies only a disposable CI checkout, never the frozen Git blob
@@ -71,7 +92,9 @@ test("actual analyst-to-reviewer correction and refusal controls",async({page})=
       await expect(page.getByText("Fallback: MODEL_UNAVAILABLE_OR_INVALID",{exact:true})).toBeVisible();
       const corrupt=await (await page.request.get(caseURL.replace("/cases/","/api/proxy/cases/")+"/ranked-leads?query=RSV-1&limit=3")).json();
       expect(corrupt.ranking.fallback_reason).toBe("MODEL_UNAVAILABLE_OR_INVALID");
-      expect(corrupt.ranks[0].stable_key).toBe("EVIDENCE:NOTE-1");
+      expect(corrupt.ranks.length).toBe(multiple?3:1);
+      await assertRendered(corrupt);
+      if(multiple)writeFileSync(join(process.env.E2E_OUTPUT??"/tmp/reconcileops-browser-results","ranking-api.json"),JSON.stringify({ranked,complete,corrupt},null,2)+"\n");
       await page.screenshot({path:join(process.env.E2E_OUTPUT??"/tmp/reconcileops-browser-results","ranker-fallback.png"),fullPage:true});
     }finally{writeFileSync(path,original);}
     await page.getByRole("button",{name:"Rank notes"}).click();
