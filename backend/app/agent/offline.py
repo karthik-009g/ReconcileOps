@@ -2,7 +2,7 @@
 from app.agent.candidates import Candidate
 from app.agent.evidence_verifier import full_candidates
 from app.agent.registry import Registry
-from app.domain.reconciler import RulesConfig, stamp
+from app.domain.reconciler import RulesConfig, classify, stamp
 from app.domain.simulation import compatible_provider_map, simulate_link
 
 
@@ -44,12 +44,19 @@ def make_candidate(snapshot,scope):
             evidence.extend(simulate_link(snapshot,event,scope.case_key,scope.as_of,config)["authority_keys"])
         return diagnosis(scope,"AMBIGUOUS_CANDIDATES","AMBIGUOUS_ASSOCIATION",alternatives,evidence)
     if obs.financial_classification=="AMBIGUOUS_MATCH":
-        # A globally contested single bank candidate is not two delivered
-        # alternatives; this bounded contract cannot explain that case yet.
         alternatives=["BANK:"+k for k in obs.eligible_bank_keys[:2]]
         if len(alternatives)==2:
             return diagnosis(scope,"AMBIGUOUS_CANDIDATES","AMBIGUOUS_ASSOCIATION",alternatives,
                              [scope.case_key,*alternatives])
+        if len(alternatives)==1:
+            bank_key=obs.eligible_bank_keys[0]
+            peers=sorted("PAYOUT:"+other.entity_key for other in classify(snapshot,scope.as_of,config)
+                         if other.entity_type=="PAYOUT" and other.entity_key!=obs.entity_key
+                         and bank_key in other.eligible_bank_keys)
+            if peers:
+                witnesses=[scope.case_key,peers[0],alternatives[0]]
+                return diagnosis(scope,"AMBIGUOUS_CANDIDATES","AMBIGUOUS_ASSOCIATION",
+                                 witnesses,witnesses)
     if obs.financial_classification=="TIMING_DIFFERENCE" and obs.related_bank_keys:
         return diagnosis(scope,"TIMING_DIFFERENCE","OBSERVATION_TIMING_DIFFERENCE",[scope.case_key],
                          [scope.case_key,"BANK:"+obs.related_bank_keys[0]])

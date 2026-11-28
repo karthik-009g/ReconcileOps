@@ -112,3 +112,60 @@ def test_ambiguous_events_require_delivered_maps_and_bank(engine):
     result=verify_candidate(snapshot,scope,registry.manifest.seal(),Candidate.model_validate(raw))
     assert result["diagnosis_status"]=="INSUFFICIENT"
     assert set(result["missing_evidence"])=={"EVIDENCE:MAP-1","EVIDENCE:MAP-2","BANK:BK-1"}
+
+
+@pytest.mark.parametrize("mode",["RULES","FIXTURE"])
+@pytest.mark.parametrize("case",["PAYOUT:PO-1001","PAYOUT:PO-1001 "])
+def test_globally_contested_bank_has_delivered_read_only_diagnosis(engine,mode,case):
+    mid,snapshot=load(engine,ROOT/"datasets/fixtures/dev-staged-v2/F11-SHARED/initial")
+    with engine.connect() as conn:
+        scope=load_scope(conn,mid,snapshot.revision_id,case,AS_OF)
+        before=conn.execute(select(func.count()).select_from(m.event_payout_links).where(
+            m.event_payout_links.c.merchant_id==mid)).scalar_one()
+    obj,manifest,trace=investigate(snapshot,scope,"contested-bank",mode)
+    assert obj.action is None and obj.abstain
+    hypothesis=obj.hypotheses[0]
+    assert hypothesis.cause=="AMBIGUOUS_CANDIDATES"
+    witnesses={"PAYOUT:PO-1001","PAYOUT:PO-1001 ","BANK:BK-1"}
+    assert set(hypothesis.claims[0].keys)==witnesses
+    assert witnesses<={e.stable_key for e in manifest.entries}
+    result=verify_candidate(snapshot,scope,manifest,obj)
+    assert (result["diagnosis_status"],result["action_status"])==("SUPPORTED","NONE"),result
+    assert scope.observation.allocated_bank_key is None
+    if mode=="FIXTURE":
+        assert len(trace)==manifest.budget_consumed<=12
+    with engine.connect() as conn:
+        assert conn.execute(select(func.count()).select_from(m.event_payout_links).where(
+            m.event_payout_links.c.merchant_id==mid)).scalar_one()==before
+        for table in (m.resolution_proposals,m.applied_actions):
+            assert conn.execute(select(func.count()).select_from(table).where(
+                table.c.merchant_id==mid)).scalar_one()==0
+
+
+def test_contested_bank_requires_distinct_delivered_peer(engine):
+    mid,snapshot=load(engine,ROOT/"datasets/fixtures/dev-staged-v2/F11-SHARED/initial")
+    with engine.connect() as conn:
+        scope=load_scope(conn,mid,snapshot.revision_id,CASE,AS_OF)
+    obj,manifest,_=investigate(snapshot,scope,"contested-control","RULES")
+    registry=Registry(scope,"missing-peer")
+    for key in (CASE,"BANK:BK-1"):
+        registry.call("get_source_evidence",{"stable_key":key})
+    assert verify_candidate(snapshot,scope,registry.manifest.seal(),obj)["diagnosis_status"]!="SUPPORTED"
+    raw=obj.model_dump()
+    raw["hypotheses"][0]["claims"][0]["keys"]=[CASE,CASE,"BANK:BK-1"]
+    assert verify_candidate(snapshot,scope,manifest,Candidate.model_validate(raw))["diagnosis_status"]!="SUPPORTED"
+
+
+def test_forged_scope_metadata_rejected(engine):
+    mid,snapshot=load(engine,ROOT/"datasets/fixtures/dev-draft-v1/F03")
+    with engine.connect() as conn:
+        scope=load_scope(conn,mid,snapshot.revision_id,CASE,AS_OF)
+    obj,manifest,_=investigate(snapshot,scope,"metadata-control","RULES")
+    record=scope.records[CASE]
+    for modified in (replace(record,source_type="BANK"),replace(record,payload_digest="0"*64),
+                     replace(record,stable_key="PAYOUT:OTHER")):
+        forged=replace(scope,records=dict(scope.records)|{CASE:modified})
+        result=verify_candidate(snapshot,forged,manifest,obj)
+        assert result["checks"][0]["predicate"]=="PINNED_MANIFEST"
+        assert result["checks"][0]["status"]=="FAIL"
+        assert result["diagnosis_status"]!="SUPPORTED"

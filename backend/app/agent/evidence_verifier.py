@@ -1,7 +1,7 @@
 """Independent verification over the complete pinned synthetic source snapshot."""
 from app.agent.tools import build_scope
 from app.domain.canonical import canonical_digest
-from app.domain.reconciler import RulesConfig, stamp, visible
+from app.domain.reconciler import RulesConfig, classify, stamp, visible
 from app.domain.simulation import link_predicates, simulate_link
 
 MAX_CANDIDATES=200
@@ -48,7 +48,22 @@ def claim_truth(scope,snapshot,claim,config):
     if predicate=="AMBIGUOUS_ASSOCIATION":
         if scope.observation.financial_classification=="AMBIGUOUS_MATCH":
             expected={"BANK:"+k for k in scope.observation.eligible_bank_keys}
-            return len(set(claim.keys))>=2 and set(claim.keys)<=expected
+            keys=set(claim.keys)
+            if len(keys)==len(claim.keys) and len(keys)>=2 and keys<=expected:
+                return True
+            # One bank credit contested by two payouts: exact delivered witnesses,
+            # verified independently against global eligibility, never arithmetic.
+            if len(expected)!=1 or len(claim.keys)!=3 or len(keys)!=3 or scope.case_key not in keys:
+                return False
+            bank=next(iter(expected))
+            if bank not in keys:
+                return False
+            peer=next(iter(keys-{scope.case_key,bank}))
+            if not peer.startswith("PAYOUT:") or scope.records[peer].source_type!="PAYOUTS":
+                return False
+            return any(other.entity_type=="PAYOUT" and "PAYOUT:"+other.entity_key==peer
+                       and bank.removeprefix("BANK:") in other.eligible_bank_keys
+                       for other in classify(snapshot,scope.as_of,config))
         candidates=full_candidates(snapshot,scope.case_key,scope.as_of,config)
         return candidates is not None and len(set(claim.keys))>=2 and set(claim.keys)<=set(candidates)
     return False
@@ -69,7 +84,9 @@ def verify_candidate(snapshot,scope,manifest,candidate,config=None):
         if (derived.scope_digest!=scope.scope_digest or derived.observation!=scope.observation
                 or derived.coverage!=scope.coverage or derived.linked_events!=scope.linked_events
                 or derived.assigned_events!=scope.assigned_events or derived.revision_digest!=scope.revision_digest or
-                {k:v.payload_digest for k,v in derived.records.items()}!={k:canonical_digest(v.payload) for k,v in scope.records.items()}):
+                {k:(v.stable_key,v.source_type,v.payload_digest) for k,v in derived.records.items()}!=
+                {k:(v.stable_key,v.source_type,v.payload_digest) for k,v in scope.records.items()} or
+                any(v.payload_digest!=canonical_digest(v.payload) for v in scope.records.values())):
             raise ValueError("scope does not match snapshot")
         manifest.verify(scope)
         valid=check("PINNED_MANIFEST",True,"server-delivered source digests verified")
