@@ -34,3 +34,7 @@ Owner approved option 2; see `docs/adr/ADR-005-oracle-methodology.md`. This supe
 
 ## ADR-006 — stable-ID changed-status conflict precedence
 F05 requires SOURCE_ID_CONFLICT for changed same-ID value/status. For syntactically parseable existing stable event IDs, compare canonical incoming payload to existing immutable source identity before rejecting unsupported semantic status; differing payload returns conflict and inserts no normalized rows. New nonfinal IDs fail strict validation. All normalized inserts still require full semantic validation, so no nonfinal or changed fact can publish. This resolves ordering ambiguity; not a waiver. Tested later in actual PostgreSQL import acceptance.
+
+## Current controlling interpretation (28 November 2026)
+
+Earlier ADR entries retain historical facts. ADR-004 permits the isolated Python 3.12/uv toolchain without modifying host Python. ADR-005 supersedes only original pre-engine independent human authorship, retaining reference-checked freeze before financial implementation and mandatory independent human semantic review at T44/T45. Private engineering writes and CI are authorized; live provider/model, data transfer, spend, deployment and public release are not. FULL_AGENT remains the target without waiver of BASE financial, ML or negative-control requirements. Historical PASS records require strict revalidation.
