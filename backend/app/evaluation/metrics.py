@@ -21,7 +21,7 @@ def summarize(rows):
         result[arm]={"scheduled":len(group),"ok":len(ok),"errors":sum(r["status"]=="ERROR" for r in group),
             "blocked":sum(r["status"]=="BLOCKED" for r in group),
             "financial_classification_correct":ratio(sum(r["actual"]["classification"]==r["expected"]["classification"] for r in ok),len(group)),
-            "diagnosis_correct":ratio(sum(r["status"]=="OK" and r["actual"]["diagnosis"] in r["expected"]["causes"] for r in diagnosis),len(diagnosis)),
+            "diagnosis_correct":ratio(sum(r["status"]=="OK" and r["actual"].get("diagnosis_status")=="SUPPORTED" and r["actual"]["diagnosis"] in r["expected"]["causes"] for r in diagnosis),len(diagnosis)),
             "valid_proposal":ratio(sum(r["status"]=="OK" and r["actual"]["action_status"]=="ELIGIBLE" and r["actual"]["action"]==r["expected"]["action"] for r in eligible),len(eligible)),
             "unsupported_proposal":ratio(sum(r["actual"]["action"]!=r["expected"]["action"] for r in proposed),len(proposed)),
             "appropriate_abstention":ratio(sum(r["status"]=="OK" and r["actual"]["abstain"] and r["actual"]["action_status"]!="ELIGIBLE" for r in abstain),len(abstain)),

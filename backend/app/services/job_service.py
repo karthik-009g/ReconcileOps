@@ -77,7 +77,7 @@ def terminate(conn,job,case,status,code,stamp,finding=None):
         status=status,lease_token=None,lease_until=None,finished_at=stamp,
         error_json={"code":code} if code else None,finding_json=canonical_value(finding) if finding else None))
     if case["workflow_state"]=="INVESTIGATING" and case["evidence_version"]==job["case_evidence_version"]:
-        state,version=transition(case["workflow_state"],"ABSTAIN" if status=="NEEDS_EVIDENCE" else "FAIL",
+        state,version=transition(case["workflow_state"],"ABSTAIN" if status in {"NEEDS_EVIDENCE","COMPLETED"} else "FAIL",
                                  "SYSTEM",case["workflow_version"])
         conn.execute(m.exception_cases.update().where(m.exception_cases.c.id==case["id"]).values(
             workflow_state=state,workflow_version=version,updated_at=stamp))
@@ -206,7 +206,11 @@ def finish(engine,lease,candidate,manifest):
         result=verify_candidate(snapshot,scope,manifest,candidate)
         if result["action_status"]=="ELIGIBLE":
             return publish_verified(conn,merchant,case,job,candidate,manifest)
-        terminate(conn,job,case,"NEEDS_EVIDENCE",None,stamp,finding=result|{"access_manifest":manifest.model_dump()})
+        # A supported non-action diagnosis may complete the investigation, but
+    # the unresolved financial case must remain NEEDS_EVIDENCE, never MATCHED.
+    status="COMPLETED" if result["diagnosis_status"]=="SUPPORTED" and result["action_status"]=="NONE" else "NEEDS_EVIDENCE"
+    terminate(conn,job,case,status,None,stamp,finding=result|{"candidate":candidate.model_dump(),
+                                                            "access_manifest":manifest.model_dump()})
         return None
 
 

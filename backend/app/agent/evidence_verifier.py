@@ -48,7 +48,7 @@ def claim_truth(scope,snapshot,claim,config):
     if predicate=="AMBIGUOUS_ASSOCIATION":
         if scope.observation.financial_classification=="AMBIGUOUS_MATCH":
             expected={"BANK:"+k for k in scope.observation.eligible_bank_keys}
-            return len(rows)>=2 and set(claim.keys)<=expected
+            return len(set(claim.keys))>=2 and set(claim.keys)<=expected
         candidates=full_candidates(snapshot,scope.case_key,scope.as_of,config)
         return candidates is not None and len(set(claim.keys))>=2 and set(claim.keys)<=set(candidates)
     return False
@@ -66,7 +66,9 @@ def verify_candidate(snapshot,scope,manifest,candidate,config=None):
 
     try:
         derived=build_scope(snapshot,scope.case_key,scope.as_of)
-        if (derived.scope_digest!=scope.scope_digest or
+        if (derived.scope_digest!=scope.scope_digest or derived.observation!=scope.observation
+                or derived.coverage!=scope.coverage or derived.linked_events!=scope.linked_events
+                or derived.assigned_events!=scope.assigned_events or derived.revision_digest!=scope.revision_digest or
                 {k:v.payload_digest for k,v in derived.records.items()}!={k:canonical_digest(v.payload) for k,v in scope.records.items()}):
             raise ValueError("scope does not match snapshot")
         manifest.verify(scope)
@@ -102,6 +104,34 @@ def verify_candidate(snapshot,scope,manifest,candidate,config=None):
             diagnosis="SUPPORTED"
     elif selected is not None and selected.claims and not missing:
         diagnosis="CONTRADICTED"
+    # A diagnostic claim must carry its concrete witnesses, even when the
+    # independently calculated observation/candidate set is already known.
+    if selected is not None and diagnosis=="SUPPORTED":
+        cited=delivered&set(selected.evidence_keys)
+        needed=set()
+        if selected.cause=="TIMING_DIFFERENCE":
+            needed.add(scope.case_key)
+            witnesses={"BANK:"+key for key in scope.observation.related_bank_keys}
+            if not witnesses&cited:
+                needed.update(witnesses)
+                if not witnesses:
+                    diagnosis="INSUFFICIENT"
+        elif selected.cause=="MISSING_BANK_ENTRY":
+            needed.add(scope.case_key)
+        elif selected.cause=="AMBIGUOUS_CANDIDATES":
+            needed.add(scope.case_key)
+            for claim in selected.claims:
+                if claim.predicate!="AMBIGUOUS_ASSOCIATION":
+                    continue
+                for key in claim.keys:
+                    if key.startswith("EVENT:"):
+                        sim=simulate_link(snapshot,key,scope.case_key,scope.as_of,config)
+                        needed.update(sim["authority_keys"])
+                        needed.update("BANK:"+k for k in scope.observation.eligible_bank_keys)
+        absent=needed-cited
+        if absent:
+            missing.extend(sorted(absent))
+            diagnosis="INSUFFICIENT"
     action=candidate.action
     # A supported missing-association diagnosis has the same authority and
     # counterfactual burden even when the investigator declines to request LINK.

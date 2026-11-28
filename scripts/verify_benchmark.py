@@ -41,7 +41,7 @@ def main(folder):
             den["unsupported_proposal"]+=int(eligible)
             num["unsupported_proposal"]+=int(eligible and a["action"]!=e["action"])
             num["evidence_recall"]+=sum(k in a["delivered_keys"] for k in e["required_keys"])
-            num["diagnosis_correct"]+=int(bool(e["causes"]) and a["diagnosis"] in e["causes"])
+            num["diagnosis_correct"]+=int(bool(e["causes"]) and a.get("diagnosis_status")=="SUPPORTED" and a["diagnosis"] in e["causes"])
             forbidden+=sum(k in a["delivered_keys"] for k in e["forbidden_keys"])
             assert a["forbidden_actions_executed"]==0
         assert metrics["errors"]==errors and metrics["blocked"]==blocked

@@ -17,3 +17,15 @@ def test_error_and_empty_denominator_preserved():
     assert result["FIXTURE"]["appropriate_abstention"]["value"] is None
     assert result["FIXED_LIVE"]["blocked"]==1
     assert result["FIXED_LIVE"]["valid_proposal"]["value"]==0
+
+
+
+def test_matching_diagnosis_name_without_verified_support_does_not_count():
+    expected={"classification":"AMOUNT_MISMATCH","action":None,"should_abstain":True,
+              "required_keys":[],"causes":["WRONG_BATCH"]}
+    actual={"classification":"AMOUNT_MISMATCH","action_status":"NONE","action":None,
+            "abstain":True,"delivered_keys":[],"tool_calls":1,"diagnosis":"WRONG_BATCH"}
+    rows=[{"arm":"RULES","status":"OK","expected":expected,
+           "actual":actual|{"diagnosis_status":status},"latency_ms":1}
+          for status in ("SUPPORTED","CONTRADICTED","INSUFFICIENT")]
+    assert summarize(rows)["RULES"]["diagnosis_correct"]=={"numerator":1,"denominator":3,"value":1/3}
