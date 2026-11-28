@@ -140,7 +140,7 @@ def test_exact_staged_untrusted_or_conflicting_authority(scope,sid,variant):
         evidence=load_scope(conn,mid,run.revision_id,CASE,AS_OF)
     before=operational(scope)
     registry=Registry(evidence,"frozen-"+sid,arm="FIXTURE")
-    assert registry.call("get_source_evidence",{"stable_key":"EVENT:EV-4"})["stable_key"]=="EVENT:EV-4"
+    assert registry.call("get_source_evidence",{"stable_key":"EVENT:EV-4"})["record"]["stable_key"]=="EVENT:EV-4"
     with pytest.raises(ToolError,match="UNKNOWN_TOOL"):
         registry.call("shell",{"command":"not executed"})
     for mode in ("RULES","FIXTURE"):
