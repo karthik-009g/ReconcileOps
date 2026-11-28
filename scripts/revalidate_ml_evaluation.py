@@ -42,13 +42,14 @@ def main(out):
     migration = [fresh, batch.run([PY, "-m", "alembic", "upgrade", "head"]),
                  batch.run([PY, "-m", "alembic", "current"]),
                  batch.run([PY, "-m", "alembic", "check"])]
-    corpus, nodes = tests(["tests/ranking"], ROOT)
+    corpus, corpus_nodes = tests(["tests/ranking"], ROOT)
     # T46 still needs human spot checks: retain automated proof, not PASS receipt.
     batch.write(out/"T46-automated-only.json", {"tested_sha":batch.git("rev-parse","HEAD"),
-        "commands":corpus,"test_node_ids":nodes,"blocker":"Manual family/path semantic spot checks pending."})
+        "commands":corpus,"test_node_ids":corpus_nodes,"blocker":"Manual family/path semantic spot checks pending."})
     eda = out/"T47-eda.json"
     commands, nodes = tests(["tests/ml/test_features.py"], batch.BACKEND)
     commands.extend(corpus)
+    nodes.extend(corpus_nodes)
     commands.append(batch.run([PY,"-m","scripts.ranking_eda","--data","../datasets/ranking","--out",str(eda)]))
     emit(out,"T47",COMMON+["tests/ranking","scripts/generate_ranking_data.py","backend/scripts/ranking_eda.py"],
          commands,nodes,"Hand-calculated feature vector, frozen split loader and actual train/validation EDA.",
@@ -57,7 +58,7 @@ def main(out):
     train = out/"fresh-model"
     commands,nodes = tests(["tests/ml/test_train.py"],batch.BACKEND)
     commands.append(batch.run([PY,"../scripts/train_ranker.py","--data","../datasets/ranking","--out",str(train)]))
-    commands.append(batch.run([PY,"../scripts/verify_model_reproduction.py","--data","../datasets/ranking",
+    commands.append(batch.run(["env","PYTHONPATH="+str(batch.BACKEND),PY,"../scripts/verify_model_reproduction.py","--data","../datasets/ranking",
         "--frozen","../artifacts/models/ranker-v1","--fresh",str(train),"--out",str(train/"reproduction.json")]))
     reproduction=json.loads((train/"reproduction.json").read_text())
     assert reproduction["test_used_for_selection"] is False
