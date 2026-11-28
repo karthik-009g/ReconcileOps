@@ -1,11 +1,11 @@
 "use client";
 import { useEffect,useState } from "react";
-import { api,type User } from "@/lib/client";
+import { api,ApiError,type User } from "@/lib/client";
 export default function Login(){
   const [user,setUser]=useState<User|null>(null);
   const [email,setEmail]=useState("");const [password,setPassword]=useState("");
   const [error,setError]=useState("");const [busy,setBusy]=useState(false);
-  useEffect(()=>{api<User>("auth/me").then(setUser).catch(()=>setUser(null));},[]);
+  useEffect(()=>{api<User>("auth/me").then(setUser).catch(e=>{setUser(null);if(e instanceof ApiError&&e.code==="SESSION_EXPIRED_OR_INVALID")setError("Session expired or invalid. Sign in again.");});},[]);
   async function login(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");
     try{await api("auth/login",{email,password});setPassword("");setUser(await api<User>("auth/me"));}
     catch(e){setError(String(e));}finally{setBusy(false);}}

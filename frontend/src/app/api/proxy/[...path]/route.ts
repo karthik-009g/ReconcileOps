@@ -59,7 +59,7 @@ async function handle(req:NextRequest,context:{params:Promise<{path:string[]}>})
     }
     // Login failures are sanitized rather than forwarding arbitrary upstream data.
     if(login)return error(upstream.status,"LOGIN_FAILED");
-    const res=NextResponse.json(data,{status:upstream.status,headers:{"Cache-Control":"no-store"}});
+    const res=NextResponse.json(upstream.status===401?{error:{code:"SESSION_EXPIRED_OR_INVALID"}}:data,{status:upstream.status,headers:{"Cache-Control":"no-store"}});
     if(upstream.status===401)res.cookies.set(cookie,"",{httpOnly:true,sameSite:"lax",secure,path:"/",maxAge:0});
     return res;
   }catch{return error(503,"BACKEND_UNAVAILABLE");}

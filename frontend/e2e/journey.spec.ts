@@ -43,6 +43,10 @@ test("actual analyst-to-reviewer correction and refusal controls",async({page})=
   const caseURL=page.url();
   await expect(page.getByText("AMOUNT_MISMATCH",{exact:true})).toBeVisible();
   await expect(page.getByText("−₹50.00",{exact:true})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Source coverage at pinned revision"})).toBeVisible();
+  await expect(page.locator("dd").filter({hasText:/^COMPLETE$/})).toHaveCount(4);
+  const state=await (await page.request.get(caseURL.replace("/cases/","/api/proxy/cases/"))).json();
+  expect(state.coverage_readiness).toEqual({PAYOUTS:true,EVENTS:true,BANK:true,EVIDENCE:true});
   await page.getByRole("button",{name:"EVIDENCE:MAP-1",exact:true}).click();
   await expect(page.getByText("TYPED_PROVIDER_MAP",{exact:true})).toBeVisible();
   await page.getByRole("button",{name:"EVIDENCE:NOTE-1",exact:true}).click();
@@ -121,6 +125,7 @@ test("actual analyst-to-reviewer correction and refusal controls",async({page})=
   await expect(page.getByText("RESOLVED_BY_ACTION",{exact:true})).toBeVisible();
   await expect(page.locator("main section").first().getByText("₹15,650.00",{exact:true})).toBeVisible();
   await expect(page.getByText("Verified proposal · APPLIED",{exact:true})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Historical counterfactual — correction applied"})).toBeVisible();
   await expect(page.getByText("APPLIED",{exact:true})).toBeVisible();
   await page.screenshot({path:join(process.env.E2E_OUTPUT??"/tmp/reconcileops-browser-results","resolved.png"),fullPage:true});
 });
@@ -171,4 +176,51 @@ test("stale reviewer view refuses correction after actual source revision change
     await expect(r.getByText("Verified proposal · STALE",{exact:true})).toBeVisible();
     await expect(r.getByRole("button",{name:"Apply verified correction"})).toHaveCount(0);
   }finally{await analyst.close();await reviewer.close();}
+});
+
+
+test("expired signed session and integrated proxy security refusals",async({browser})=>{
+  const base="http://127.0.0.1:3000";
+  const ctx=await browser.newContext({baseURL:base});
+  try{
+    // Signed by the actual disposable API secret; expired in the past, never
+    // emitted in a trace or artifact. Browser cookie itself is not expired.
+    await ctx.addCookies([{name:"reconcile_session",value:fixture.expired_token,url:base,httpOnly:true,sameSite:"Lax"}]);
+    const page=await ctx.newPage();
+    const expired=page.waitForResponse(r=>r.url().endsWith("/api/proxy/auth/me"));
+    await page.goto("/login");
+    expect((await expired).status()).toBe(401);
+    await expect(page.getByText("Session expired or invalid. Sign in again.",{exact:true})).toBeVisible();
+    expect((await ctx.cookies()).some(c=>c.name==="reconcile_session")).toBe(false);
+    await page.getByLabel("Email").fill(fixture.analyst_email);
+    await page.getByLabel("Password").fill(fixture.analyst_password);
+    await page.getByRole("button",{name:"Sign in"}).click();
+    await expect(page.getByText("ANALYST",{exact:true})).toBeVisible();
+    const {csrf}=await (await page.request.get("/api/csrf")).json();
+    const path="/api/proxy/reconciliation-runs";
+    const body={mode:"CURRENT",as_of:"2026-11-24T12:00:00+05:30"};
+    for(const headers of [
+      {origin:base},
+      {origin:"https://untrusted.invalid","x-csrf-token":csrf},
+      {origin:base,"x-csrf-token":csrf+"x"},
+    ]) expect((await page.request.post(path,{data:body,headers})).status()).toBe(403);
+    const cases=await (await page.request.get("/api/proxy/cases")).json();
+    const cid=cases.items[0].case_id;
+    expect((await page.request.get("/api/proxy/cases/"+cid+"/evidence/EVENT%3A%2Fetc%2Fpasswd")).status()).toBe(404);
+    expect((await page.request.get("/api/proxy/export")).status()).toBe(404);
+    expect((await page.request.post("/api/proxy/imports?source_type=EVENTS",{data:{},headers:{origin:base,"x-csrf-token":csrf}})).status()).toBe(404);
+    // Another authenticated tenant may not read either case or evidence.
+    const stale=JSON.parse(readFileSync(join(data,"..","stale","fixture.json"),"utf8"));
+    const other=await browser.newContext({baseURL:base});
+    try{
+      const otherPage=await other.newPage();
+      await otherPage.goto("/login");
+      await otherPage.getByLabel("Email").fill(stale.analyst_email);
+      await otherPage.getByLabel("Password").fill(stale.analyst_password);
+      await otherPage.getByRole("button",{name:"Sign in"}).click();
+      await expect(otherPage.getByText("ANALYST",{exact:true})).toBeVisible();
+      expect((await otherPage.request.get("/api/proxy/cases/"+cid)).status()).toBe(404);
+      expect((await otherPage.request.get("/api/proxy/cases/"+cid+"/evidence/EVENT:EV-1")).status()).toBe(404);
+    }finally{await other.close();}
+  }finally{await ctx.close();}
 });

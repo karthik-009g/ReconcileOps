@@ -101,7 +101,7 @@ def ranked_leads(case_id: UUID,request: Request,user: User,
     """
     with reader(request,user) as (conn,_):
         case=scoped_one(conn,m.exception_cases,case_id,user)
-        run,_,facts=case_context(conn,user,case)
+        run,_,facts,_=case_context(conn,user,case)
         scope=load_scope(conn,user.merchant_id,run["revision_id"],
                          case["entity_type"]+":"+case["stable_entity_key"],run["as_of"])
         keys={PREFIX[k]+":"+v for k,v in facts}

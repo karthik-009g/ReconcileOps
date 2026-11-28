@@ -146,6 +146,7 @@ class CaseResponse(Schema):
     current_visible: bool
     observation: ObservationResponse
     evidence_keys: list[str]
+    coverage_readiness: dict[Literal["PAYOUTS","EVENTS","BANK","EVIDENCE"],bool]
 
 
 class CasePage(Schema):
@@ -379,19 +380,19 @@ def case_context(conn,user,case):
                     or (r["kind"]=="NOTE" and (r["lookup_key"] in refs or r["source_reference"] in refs
                         or any(ref in r["text"] for ref in refs)))):
                 facts["EVIDENCE",r["record_id"]]=r
-    return run,obs,facts
+    return run,obs,facts,dict(snap.manifest["coverage_readiness"])
 
 
 PREFIX={"PAYOUTS":"PAYOUT","EVENTS":"EVENT","BANK":"BANK","EVIDENCE":"EVIDENCE"}
 
 
 def public_case(conn,user,case):
-    run,obs,facts=case_context(conn,user,case)
+    run,obs,facts,coverage=case_context(conn,user,case)
     return CaseResponse(case_id=case["id"],entity_type=case["entity_type"],entity_key=case["stable_entity_key"],
         revision_id=run["revision_id"],as_of=run["as_of"],workflow_state=case["workflow_state"],
         episode=case["episode"],evidence_version=case["evidence_version"],workflow_version=case["workflow_version"],
         current_visible=case["current_visible"],observation=obs,
-        evidence_keys=sorted(PREFIX[k]+":"+v for k,v in facts))
+        evidence_keys=sorted(PREFIX[k]+":"+v for k,v in facts),coverage_readiness=coverage)
 
 
 @router.get("/cases",response_model=CasePage)
@@ -427,7 +428,7 @@ def case_detail(case_id: UUID,request: Request,user: User):
 def evidence(case_id: UUID,key: str,request: Request,user: User):
     with reader(request,user) as (conn,_):
         case=scoped_one(conn,m.exception_cases,case_id,user)
-        run,_,facts=case_context(conn,user,case)
+        run,_,facts,_=case_context(conn,user,case)
         selected=next(((kind,stable,payload) for (kind,stable),payload in facts.items()
                        if PREFIX[kind]+":"+stable==key),None)
         if selected is None:

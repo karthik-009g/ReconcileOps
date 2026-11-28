@@ -1,7 +1,7 @@
 export type Role="ANALYST"|"REVIEWER";
 export interface User {user_id:string;merchant_id:string;email:string;role:Role}
-export interface Observation {financial_classification:string;computed_minor:string|null;declared_minor:string|null;actual_minor:string|null;difference_minor:string|null;reasons:string[]}
-export interface Case {case_id:string;entity_key:string;workflow_state:string;revision_id:string;as_of:string;observation:Observation;evidence_keys:string[];workflow_version:number;evidence_version:number}
+export interface Observation {financial_classification:string;computed_minor:string|null;declared_minor:string|null;actual_minor:string|null;difference_minor:string|null;reasons:string[];relevant_digest:string}
+export interface Case {case_id:string;entity_key:string;workflow_state:string;revision_id:string;as_of:string;observation:Observation;evidence_keys:string[];workflow_version:number;evidence_version:number;episode:number;coverage_readiness:Record<string,boolean>}
 export interface CasePage {items:Case[];next_cursor:string|null}
 export interface Batch {batch_id:string;status:string;row_count:number;revision_id:string|null;errors?:{row_number:number;code:string}[];next_cursor?:string|null;filename?:string;content_sha256?:string}
 export interface Run {run_id:string;revision_id:string;observation_count:number;output_digest:string}

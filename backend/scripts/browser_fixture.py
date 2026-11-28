@@ -2,14 +2,16 @@
 import argparse
 import csv
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 from secrets import token_hex
 from uuid import UUID, uuid4
 
+import jwt
 from sqlalchemy import func, select
 
 from app.core.config import Settings
-from app.core.security import PASSWORD
+from app.core.security import PASSWORD, signing_key
 from app.db import models as m
 from app.db.session import build_engine
 from app.domain.parser import parse_csv
@@ -24,8 +26,16 @@ def create(engine,path,with_stale=True):
         for role in ("ANALYST","REVIEWER"):
             email=uuid4().hex+"@test.invalid"
             password=token_hex(24)
-            conn.execute(m.users.insert().values(merchant_id=mid,email=email,role=role,
-                                                password_hash=PASSWORD.hash(password)))
+            uid=conn.execute(m.users.insert().values(merchant_id=mid,email=email,role=role,
+                password_hash=PASSWORD.hash(password)).returning(m.users.c.id)).scalar_one()
+            if role=="ANALYST" and with_stale:
+                settings=Settings()
+                if settings.app_env!="test":
+                    raise ValueError("disposable browser fixture only")
+                then=int(datetime.now(UTC).timestamp())-1000
+                account["expired_token"]=jwt.encode({"sub":str(uid),"merchant_id":str(mid),"role":role,
+                    "auth_version":1,"iss":settings.jwt_issuer,"aud":settings.jwt_audience,
+                    "iat":then,"nbf":then,"exp":then+60,"jti":str(uuid4())},signing_key(settings),algorithm="HS256")
             account[role.lower()+"_email"]=email
             account[role.lower()+"_password"]=password
     directory=path.parent/"sources"
