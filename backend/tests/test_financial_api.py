@@ -4,7 +4,6 @@ from pathlib import Path
 from uuid import UUID
 
 import pytest
-
 from sqlalchemy import func, select
 from test_auth import login
 from test_auth import world as world
