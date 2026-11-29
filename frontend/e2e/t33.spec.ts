@@ -24,7 +24,9 @@ test("T33 real case pages, filters and queued investigation transport recovery",
     const response=await post("imports",{source_type:kind,file:{name,mimeType:kind==="COVERAGE"?"application/json":"text/csv",buffer:readFileSync(join(data,name))}},true);
     expect(response.status(),kind).toBe(201);
   }
-  expect((await post("reconciliation-runs",{mode:"CURRENT",as_of:"2026-11-24T12:00:00+05:30"})).status()).toBe(201);
+  // Synthetic missing-bank payouts arrive Nov 20; the inclusive five-day grace ends Nov 25.
+  // Nov 26 is after the grace period and within the declared coverage window.
+  expect((await post("reconciliation-runs",{mode:"CURRENT",as_of:"2026-11-26T12:00:00+05:30"})).status()).toBe(201);
   const allResponse=await page.request.get("/api/proxy/cases?limit=100");
   expect(allResponse.status()).toBe(200);
   const all:CasePage=await allResponse.json();
@@ -33,7 +35,7 @@ test("T33 real case pages, filters and queued investigation transport recovery",
   const main=all.items.find(c=>c.entity_key==="PO-1001")!;
   expect(main.observation.financial_classification).toBe("AMOUNT_MISMATCH");
   const missing=all.items.filter(c=>c.observation.financial_classification==="MISSING_BANK_ENTRY");
-  expect(missing).toHaveLength(30);
+  expect(missing,JSON.stringify(all.items.map(c=>({key:c.entity_key,classification:c.observation.financial_classification,reasons:c.observation.reasons})))).toHaveLength(30);
   const rows=page.locator("tbody tr");
   const assertRows=async(expected:Case[])=>{
     await expect(rows).toHaveCount(expected.length);
