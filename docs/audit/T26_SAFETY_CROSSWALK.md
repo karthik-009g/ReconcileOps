@@ -39,3 +39,7 @@ Exact candidate abf31ba, financial gate run 46124934044, job 140917346213: F19, 
 Checkpoint 47: F17/F18 positive perturbation and F30 actual replay-tamper tests added in backend/tests/test_safety_positive_controls.py. Pending exact CI results. Remaining operation controls still require assessment.
 
 Checkpoint 48: F21–F25 missing operation-level controls authored in backend/tests/test_safety_operation_controls.py. Test-only mutations and synthetic tenants; full actual execution pending. F23 checks unrelated case in a separate tenant, not an additional same-merchant case. F26 mock provider remains outstanding. No acceptance promotion.
+
+## Checkpoint 59 — F26/F29 supplemental controls
+
+Added `backend/tests/test_live_disabled_boundary.py` with both FIXED_LIVE and AGENT_LIVE HTTP 503/no business write, synthetic persisted queued LIVE refusal before dispatch, and explicitly injected synthetic reserved-call timeout through the actual worker failure handler. The latter uses a test-only lease/mode substitution; the production LIVE guard remains intact. The synthetic reservation is retained, no usage is invented, no retry or fallback dispatch, no proposal/action, no financial link change. These tests are pending CI. This is not a provider adapter protocol test and does not authorize any provider request. F26 provider-specific adapter execution remains unavailable pending T25 authorization/implementation. T26 remains open; no PASS promotion.
