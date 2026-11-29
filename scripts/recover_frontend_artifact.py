@@ -96,7 +96,9 @@ def main(source,out):
            "docker-compose.yml","artifacts/models/ranker-v1","datasets/fixtures/dev-draft-v1/F02",
            ".github/workflows/browser.yml",".github/workflows/frontend.yml","scripts/scan_secrets.py"]
     relevant={}
-    for name in git("ls-files","--",*paths).decode().splitlines():
+    # Historical evidence binds exactly the files present at the tested commit.
+    # Additive future acceptance tests are not part of the historical run.
+    for name in git("ls-tree","-r","--name-only",TESTED,"--",*paths).decode().splitlines():
         digest=sha(Path(name).read_bytes())
         assert digest==sha(git("show",TESTED+":"+name)),name
         relevant[name]=digest
