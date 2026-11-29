@@ -65,3 +65,7 @@ Actual exact-head 274a676 run 46261065277/job 141340627487: 291 passed, seven wa
 | F31 | All five reset guard tests passed; prior T38 owned reset remains verified | Owner-local exercise remains separate |
 
 Ruff I001 caused backend bootstrap, container parity and clean-candidate parity failure; formatting corrected in ca48884. Rerun pending. T26 remains STALE; do not represent the above as full acceptance, a live provider test, or authorization. No provider calls.
+
+## Checkpoint 62 — F23 closure
+
+Actual exact-head 1f5a672 run 46262310927/job 141344531238: 292 passed, seven warnings. The newly added F23 same-merchant concurrent apply test passed, including exactly one approved-basis link, one new revision, idempotency, unchanged unrelated case business state/historical observation and expected pointer advancement. Four F26 synthetic boundary controls also passed again. Original selected log lines archived in `docs/audit/T26_CP62_EXECUTION.json`. F23 gap closed; F26 provider-specific adapter unavailable, T26 stays STALE. Backend bootstrap and strict direct receipt audit passed; current containerized/clean candidate/Compose workflows were not yet complete at inspection. No release or provider approval.
