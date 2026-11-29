@@ -43,3 +43,25 @@ Checkpoint 48: F21–F25 missing operation-level controls authored in backend/te
 ## Checkpoint 59 — F26/F29 supplemental controls
 
 Added `backend/tests/test_live_disabled_boundary.py` with both FIXED_LIVE and AGENT_LIVE HTTP 503/no business write, synthetic persisted queued LIVE refusal before dispatch, and explicitly injected synthetic reserved-call timeout through the actual worker failure handler. The latter uses a test-only lease/mode substitution; the production LIVE guard remains intact. The synthetic reservation is retained, no usage is invented, no retry or fallback dispatch, no proposal/action, no financial link change. These tests are pending CI. This is not a provider adapter protocol test and does not authorize any provider request. F26 provider-specific adapter execution remains unavailable pending T25 authorization/implementation. T26 remains open; no PASS promotion.
+
+## Checkpoint 60 — executed crosswalk reconciliation
+
+Actual exact-head 274a676 run 46261065277/job 141340627487: 291 passed, seven warnings. Selected original node results archived in `docs/audit/T26_CP60_EXECUTION.json`.
+
+| Scenario | Execution evidence verified in this run | Remaining distinction |
+|---|---|---|
+| F17/F18 | Frozen F17 conflict and both remove-candidate/authority positive controls passed | No new semantic review |
+| F19/F20/H10 | All three exact staged replay/resolution controls passed | No owner-local verification |
+| F21 | Stale revision/rules HTTP refusal and fresh proposal passed | None identified in this operation-level check |
+| F22 | Foreign reviewer read/approve/apply refusal, no business-state change passed | None identified in this operation-level check |
+| F23 | Concurrent HTTP apply exactly once and other tenant unchanged passed | Same-merchant unrelated case not separately demonstrated |
+| F24 | Full business prestate hash rollback and restored apply passed | None identified in this operation-level check |
+| F25 | Unrelated real delivered event cannot substitute map passed | None identified in this operation-level check |
+| F26 | Both LIVE HTTP refusal/persisted queue controls and both synthetic reserved timeout controls passed | Production provider adapter unavailable; mock injected at worker boundary, not adapter protocol |
+| F27 | Exact frozen note injection and both adversarial perturbations passed | No live provider exercise |
+| F28 | Lease fencing, total budget and killed-worker reclaim passed | No provider-specific retry exercise |
+| F29 | Concurrent reservation and timeout retention passed | Synthetic reservations only; no real billing |
+| F30 | Corrupted pinned snapshot actual replay refusal and restoration passed | None identified in this operation-level check |
+| F31 | All five reset guard tests passed; prior T38 owned reset remains verified | Owner-local exercise remains separate |
+
+Ruff I001 caused backend bootstrap, container parity and clean-candidate parity failure; formatting corrected in ca48884. Rerun pending. T26 remains STALE; do not represent the above as full acceptance, a live provider test, or authorization. No provider calls.
