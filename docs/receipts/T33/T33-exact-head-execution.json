@@ -1,0 +1,18 @@
+{
+  "task_id": "T33",
+  "tested_sha": "0eee66462ecbfe409bd308029b4e723c06adf032",
+  "run_id": 46230560157,
+  "job_id": 141245178731,
+  "checkout": [
+    "2026-11-29T05:46:14.3512998Z [command]/usr/bin/git log -1 --format=%H",
+    "2026-11-29T05:46:14.3552767Z 0eee66462ecbfe409bd308029b4e723c06adf032"
+  ],
+  "selected_original_log_lines": [
+    "2026-11-29T05:46:46.6441754Z T33 isolated fixture: 31 unique payouts, original typed evidence unchanged.",
+    "2026-11-29T05:47:43.7559666Z T33 actual pagination 25+6; filtered 25+5; combined filters, empty state, three injected GET failures, paused polling, real worker recovery and terminal polling stop PASS",
+    "2026-11-29T05:47:43.8401285Z \u001b[1A\u001b[2K  1 passed (18.9s)",
+    "2026-11-29T05:47:44.2740759Z T33 independent SQL: 31 visible cases, one real completed FIXTURE job, one proposed correction, three original links, zero approvals/actions PASS"
+  ],
+  "source": "Successful exact-head GitHub Actions run; selected verbatim lines, not original CI-generated receipt.",
+  "related_existing_browser_receipt": "docs/receipts/T35/T35-prospective-receipt.json"
+}
