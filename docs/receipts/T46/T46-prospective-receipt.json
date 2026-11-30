@@ -1,0 +1,65 @@
+{
+  "blockers": [],
+  "commands": [
+    {
+      "actual_exit": 0,
+      "command": "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python -m pytest --collect-only -q tests/ranking",
+      "expected_exit": 0
+    },
+    {
+      "actual_exit": 0,
+      "command": "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python -m pytest -vv --color=no tests/ranking",
+      "expected_exit": 0
+    },
+    {
+      "actual_exit": 0,
+      "command": "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python scripts/generate_ranking_data.py --seed 42 --out /tmp/tmplyf3ecx6/ranking",
+      "expected_exit": 0
+    },
+    {
+      "actual_exit": 0,
+      "command": "T46 byte comparison, visible locator, cross-split and heldout-family assertions",
+      "expected_exit": 0
+    }
+  ],
+  "evidence_files": {
+    "docs/receipts/T46/T46-corpus-audit.json": "65bab87c8227911034348443f33c97542490bcb9f7a5c0485aac129e1392b422",
+    "docs/receipts/T46/T46-financial-evidence.json": "38695c6d1c7a7865db450e19c0f62c7c1d9ba8de4913790757ebe73b24a5bc18"
+  },
+  "independent_db_state_check": "Not applicable: corpus-only, no database mutation or provider traffic.",
+  "limitations": [
+    "Prospective direct evidence only; no local execution or release approval.",
+    "DEV detection groups are not independent generalization."
+  ],
+  "mode": "REMOTE_EXACT_HEAD_REVALIDATION",
+  "negative_control": "Overwrite refusal, graph/label and split invariants, masked cross-split similarity and held-out family exclusion.",
+  "plan_version": "2.2-A1",
+  "positive_control": "Exact frozen corpus reproduction and visible reference/locator/path checks; AI-assisted family spot review per ADR-005.",
+  "relevant_files": {
+    ".github/workflows/t46-revalidation.yml": "a3d9fb59e1e86c9b2907673441eef79a3c28bb84da9bdad9fd4f6072dcd707bd",
+    "datasets/manifests/heldout-reference-v1.json": "793c89477dcc4297b391659959587b80f06065424760619a952bc5d9a5362600",
+    "datasets/ranking/candidates.jsonl": "a8af06316250bbf3bdb88ad1b3a125697feeff476fc7f4fe9841714072d3654b",
+    "datasets/ranking/cases.jsonl": "6469e10e95d4058278779747db28d44b4af425f11b4e8042b5b71ef144cbc5eb",
+    "datasets/ranking/families-v1.json": "c953a9b37340b8f17ee97e33587e9db2539206387e5eabd3e57a7b6d23f6fbf2",
+    "datasets/ranking/labels.jsonl": "723b108b5954c38115a4847d9354193105cbe4cbfc33038e119ca5eec6f258c7",
+    "datasets/ranking/manifest.json": "677a21b1c041b0c65356b73785463a6edf52bc040fb4418d4aeefc69babe7e77",
+    "datasets/ranking/scenario-graphs.jsonl": "3db24140df2f80998abc5746fbe6943bde146552e34848225b7241ed1f820ffe",
+    "datasets/ranking/splits.json": "4e5208e55d94748419441048f12347f4fedb6994c6dbc6824132cd94f83aa71e",
+    "docs/adr/ADR-005-oracle-methodology.md": "d433aaa351f43c988f3c7838b5bc8c6c2e9f49d3c7dd518aec5c802a1c219166",
+    "docs/evaluation/T46_SOURCE_SPOT_CHECKS.md": "91adf46b9f8969ebef3bdc12be5ca90492364db2e12f49a2105c4f490f25e3f4",
+    "docs/evaluation/ranking-corpus-review.md": "4c1e7a2284c24925ddf7f57fbf9fff4355d927bcee188d7135439edfb33538e8",
+    "scripts/generate_ranking_data.py": "eed09014c958410016e2d86b54f03c6181e47975414605c97a4c3bb2372d7fe2",
+    "scripts/revalidate_financial_batch.py": "6c0c1b5db603ac56dea98e0c9f59e65340244ef1be0b88bc1fdf29f8f9c1ec23",
+    "scripts/revalidate_gate_batch.py": "ef3d6e1024e4f2f630e9ad53687ef5d6ebc4193261748137432282cf96b07a6e",
+    "scripts/revalidate_t46.py": "bca8c7e33cedd914c2e4e0784a45132da68d161ff20ddb89ae3a677c6876f2bc",
+    "tests/ranking/test_corpus.py": "60f7530e55e550f45f8c650a808ec939baafdb69992a4420c544305bf820bbba"
+  },
+  "task_id": "T46",
+  "test_node_ids": [
+    "tests/ranking/test_corpus.py::test_generate_reproduce_and_validate",
+    "tests/ranking/test_corpus.py::test_frozen_corpus_if_present"
+  ],
+  "tested_sha": "a34cacc9ca876f5d5927876ffcf16961b53a5b78",
+  "utc_timestamp": "2026-11-30T14:47:56.468627+00:00",
+  "verdict": "PASS"
+}

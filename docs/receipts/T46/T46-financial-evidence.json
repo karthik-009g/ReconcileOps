@@ -1,0 +1,36 @@
+{
+  "commands": [
+    {
+      "actual_exit": 0,
+      "command": "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python -m pytest --collect-only -q tests/ranking",
+      "expected_exit": 0,
+      "output": "tests/ranking/test_corpus.py::test_generate_reproduce_and_validate\ntests/ranking/test_corpus.py::test_frozen_corpus_if_present\n\n2 tests collected in 0.02s\n"
+    },
+    {
+      "actual_exit": 0,
+      "command": "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python -m pytest -vv --color=no tests/ranking",
+      "expected_exit": 0,
+      "output": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-8.3.5, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.12.16/x64/bin/python\ncachedir: .pytest_cache\nrootdir: /home/runner/work/ReconcileOps/ReconcileOps\ncollecting ... collected 2 items\n\ntests/ranking/test_corpus.py::test_generate_reproduce_and_validate PASSED [ 50%]\ntests/ranking/test_corpus.py::test_frozen_corpus_if_present PASSED       [100%]\n\n============================== 2 passed in 0.09s ===============================\n"
+    },
+    {
+      "actual_exit": 0,
+      "command": "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python scripts/generate_ranking_data.py --seed 42 --out /tmp/tmplyf3ecx6/ranking",
+      "expected_exit": 0,
+      "output": "{\"candidates\":1076,\"contexts\":120,\"no_positive_contexts\":32,\"positive_pairs\":100,\"splits\":{\"TEST\":40,\"TRAIN\":60,\"VALIDATION\":20}}\n"
+    },
+    {
+      "actual_exit": 0,
+      "command": "T46 byte comparison, visible locator, cross-split and heldout-family assertions",
+      "expected_exit": 0,
+      "output": "{\"byte_identical_regenerated_files\": [\"cases.jsonl\", \"candidates.jsonl\", \"labels.jsonl\", \"scenario-graphs.jsonl\", \"splits.json\", \"manifest.json\"], \"cross_split_masked_template_counts\": {\"TEST\": 24, \"TRAIN\": 24, \"VALIDATION\": 24}, \"cross_split_similarity\": [{\"example_keys\": [\"NOTE:RK-TS-030-02\", \"NOTE:RK-GA-010-05\"], \"max_masked_token_jaccard\": 0.3333333333333333, \"splits\": [\"TRAIN\", \"VALIDATION\"]}, {\"example_keys\": [\"NOTE:RK-RC-030-04\", \"NOTE:RK-IC-020-09\"], \"max_masked_token_jaccard\": 0.375, \"splits\": [\"TRAIN\", \"TEST\"]}, {\"example_keys\": [\"NOTE:RK-WT-010-01\", \"NOTE:RK-AM-019-05\"], \"max_masked_token_jaccard\": 0.29411764705882354, \"splits\": [\"VALIDATION\", \"TEST\"]}], \"family_counts\": {\"account-migration-alias\": {\"contexts\": 20, \"no_positive\": 5, \"notes\": 179, \"positives\": 17}, \"gateway-abort-trace\": {\"contexts\": 10, \"no_positive\": 3, \"notes\": 89, \"positives\": 8}, \"incident-chronology\": {\"contexts\": 20, \"no_positive\": 5, \"notes\": 179, \"positives\": 17}, \"remittance-counterfoil\": {\"contexts\": 30, \"no_positive\": 8, \"notes\": 270, \"positives\": 25}, \"terminal-shift-register\": {\"contexts\": 30, \"no_positive\": 8, \"notes\": 270, \"positives\": 25}, \"withholding-tax-register\": {\"contexts\": 10, \"no_positive\": 3, \"notes\": 89, \"positives\": 8}}, \"heldout_family_ids\": [\"acquirer-fee-journal\", \"dispute-bundle-register\", \"reserve-release-register\"], \"heldout_family_overlap\": [], \"limitations\": [\"Token similarity is not a complete semantic duplicate detector.\", \"AI-assisted synthetic labels, not independent human ground truth.\", \"No model scores or feature selection examined; final independent human review remains mandatory.\"], \"negative_authority_exclusion_checks\": 976, \"positive_visible_locator_checks\": 100}"
+    }
+  ],
+  "passed_node_ids": [
+    "tests/ranking/test_corpus.py::test_generate_reproduce_and_validate",
+    "tests/ranking/test_corpus.py::test_frozen_corpus_if_present"
+  ],
+  "run_id": "46442918375",
+  "task": "T46",
+  "tested_sha": "a34cacc9ca876f5d5927876ffcf16961b53a5b78",
+  "tree": "e804a90fc608e5f912b9f331f21b8f418a6c38bf"
+}
