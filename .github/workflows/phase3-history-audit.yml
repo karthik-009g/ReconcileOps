@@ -1,0 +1,25 @@
+name: Phase 3 read-only history audit
+on:
+  push:
+    branches: ['audit/phase3-security']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fetch reachable public branches and tags
+        run: git fetch --tags origin '+refs/heads/*:refs/remotes/origin/*'
+      - name: Scan history without printing credential material
+        run: python3 scripts/phase3_history_audit.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase3-redacted-history-audit
+          path: /tmp/phase3-history-report.json
+          if-no-files-found: error
