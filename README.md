@@ -14,6 +14,10 @@ This runs backend tests, real PostgreSQL migrations, mutation controls, offline 
 
 For an interactive synthetic demo rather than a verification drill, use `docs/COMPOSE_DEMO.md`. No real payment data or API keys should enter this application.
 
+## Architecture and data dictionary
+
+See [architecture, data flow and evidence-budget results](docs/architecture/WORKBENCH.md). The deterministic money rules and independent verifier remain the authority; the ranker only orders untrusted notes.
+
 ## Actual evidence and limits
 
 - The 306-test PostgreSQL regression passed at exact branch candidate `09bc809aa9f99c0bbfd940c0df1bcaeb4ad52204` ([financial gate execution](https://github.com/karthik-009g/ReconcileOps/actions/runs/46449544997)); all 29 CI workflows at that candidate succeeded. Four actual Chromium journeys, guarded isolated reset and four-service Compose acceptance are recorded separately in T35/T38 receipts. These are remote synthetic results, not owner-local proof.
