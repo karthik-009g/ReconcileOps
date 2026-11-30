@@ -18,11 +18,11 @@ def main():
         paths[oid] = path
     template = git("show","07e22bedf9342a1f28f01409723750da0b2a1f7a:.env.example")
     placeholders = {v.strip() for l in template.splitlines() for k,_,v in [l.partition(b"=")]
-                    if k in (b"POSTGRES_PASSWORD",b"JWT_SECRET",b"CSRF_SECRET") and b"replace" in v.lower()}
+                    if k in (b"POSTGRES_PASSWORD",b"JWT_SECRET",b"CSRF_SECRET") and re.search(rb"(?i)replace|change|placeholder|example",v)}
     db_rx = re.compile(rb"(?:postgres(?:ql)?(?:\+[A-Za-z0-9_]+)?|mysql(?:\+[A-Za-z0-9_]+)?|mongodb(?:\+srv)?|redis(?:s)?)://([^\s\"'<>/@:]+):([^\s\"'<>/@]+)@([^/\s\"'<>]+)")
-    assign_rx = re.compile(rb"(?im)^\s*(?:export\s+)?([A-Z0-9_]*(?:PASSWORD|API_KEY|TOKEN|SECRET))\s*[:=]\s*['\"]?([A-Za-z0-9_!@#$%^&*+=.-]{12,})")
-    stats, objstats, pathstats = collections.Counter(), collections.Counter(), collections.Counter()
-    # No credential bytes, value hashes, or exact locations are emitted.
+    # Horizontal whitespace only: an empty environment setting must not consume the next line.
+    assign_rx = re.compile(rb"(?im)^[ \t]*(?:export[ \t]+)?([A-Z0-9_]*(?:PASSWORD|API_KEY|TOKEN|SECRET))[ \t]*[:=][ \t]*['\"]?([A-Za-z0-9_!@#$%^&*+=.-]{12,})")
+    stats, objstats, pathstats, unresolved_contexts = collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter()
     for oid in ids:
         data = git("cat-file","blob",oid)
         path = paths.get(oid,"")
@@ -34,31 +34,46 @@ def main():
         labels=[]
         for m in db_rx.finditer(data):
             user,pw,host = m.groups()
-            if re.fullmatch(rb"(?:localhost|127\.0\.0\.1|db|postgres|example\.invalid)(?::\d+)?",host,re.I):
-                if pw in placeholders:
-                    labels.append("local_uri_exact_template_placeholder")
-                elif pw.startswith(b"${") and pw.endswith(b"}"):
-                    labels.append("local_uri_variable")
-                else:
-                    labels.append("local_uri_other_literal_or_expression")
+            if not re.fullmatch(rb"(?:localhost|127\.0\.0\.1|db|postgres|example\.invalid)(?::\d+)?",host,re.I):
+                labels.append("unresolved_nonlocal_uri")
+            elif pw in placeholders:
+                labels.append("local_exact_template_placeholder")
+            elif context=="workflow" and pw==b"$secret" and re.search(rb"secret=\$\(\s*openssl rand -hex \d+\)",data):
+                labels.append("local_workflow_generated_random_password")
+            elif path.endswith(".ps1") and pw==b"$($env:POSTGRES_PASSWORD)" and re.search(rb"POSTGRES_PASSWORD\s*=\s*.*NewGuid",data):
+                labels.append("local_powershell_generated_random_password")
+            elif context=="test" and len(pw)==1:
+                labels.append("local_single_character_test_credential")
             else:
-                labels.append("nonlocal_or_unparsed_uri_requires_review")
+                labels.append("unresolved_local_literal_or_expression")
         for m in assign_rx.finditer(data):
             key,value = m.groups()
+            line=data[m.start():data.find(b"\n",m.end()) if data.find(b"\n",m.end())!=-1 else len(data)]
             if value in placeholders:
-                labels.append("assignment_exact_template_placeholder")
+                labels.append("exact_template_placeholder_assignment")
+            elif path.endswith(".py") and re.match(rb"(?i)[ \t]*password\s*:\s*(?:Annotated|SecretStr|str|bytes)\b",line):
+                labels.append("python_type_annotation_not_secret")
+            elif path.endswith(".py") and re.match(rb"[ \t]*PASSWORD\s*=\s*[A-Za-z_][A-Za-z0-9_.]*\s*\(",line):
+                labels.append("python_constructor_not_literal")
             else:
-                labels.append("assignment_other_requires_review")
+                labels.append("unresolved_assignment")
+        crossline=sum(1 for m in RX["literal_secret_review"].finditer(data) if b"\n" in m.group().lstrip(b"\r\n \t"))
+        if crossline:
+            stats["crossline_regex_artifacts"]+=crossline
         if not labels:
-            labels.append("original_match_not_reproduced_in_raw_blob")
-        if any(x not in ("local_uri_exact_template_placeholder","local_uri_variable","assignment_exact_template_placeholder") for x in labels):
+            if crossline:
+                labels.append("crossline_only_false_positive")
+            else:
+                labels.append("unresolved_original_match_not_reproduced")
+        if any(x.startswith("unresolved_") for x in labels):
             objstats["needs_context_review"]+=1
+            unresolved_contexts[context]+=1
         else:
-            objstats["template_or_variable_only"]+=1
+            objstats["explained_by_source_context"]+=1
         stats.update(labels)
     result = {"original_objects":len(ids),"object_classification":dict(objstats),
-              "occurrence_classification":dict(stats),"source_contexts":dict(pathstats),
-              "scope":"Conservative CP91 triage; local host does not prove a password is unused elsewhere; other assignments remain unresolved. No validity checks or credential disclosure."}
+              "occurrence_classification":dict(stats),"source_contexts":dict(pathstats),"unresolved_contexts":dict(unresolved_contexts),
+              "scope":"CP92 context triage; local credentials are not proof of non-reuse; remaining unmatched values are unresolved. No credential validity checks or disclosure."}
     with open("/tmp/cp92-triage-summary.json","w") as f:
         json.dump(result,f,indent=2)
     print(json.dumps(result,sort_keys=True))
