@@ -1,0 +1,245 @@
+{
+  "checkpoint": 89,
+  "head": "ea57c8dcc1a9c5c7afedb4427301982522c3862d",
+  "strict_audit": {
+    "run_id": 46490473340,
+    "job_id": 142101391462,
+    "checked_commit": "117acf18b37c9e043b7ee86c467159bc89af8668",
+    "tree": "11a3d1b01da567f870629678e8f84fef7b082a08",
+    "head_tree_identical": true,
+    "artifact_id": 15412316349,
+    "zip_sha256": "f996e10a57e9e447cb9f17bdada218b1c16cba51ac2c0616e8bab5d0ffc0cfed",
+    "json_sha256": "45f9af0e08309de0dc88a030de498c09e9273600fa5d2e10fff933753b18b266",
+    "direct_verified": 36,
+    "historical_passes": 36,
+    "gates": {
+      "G1": [
+        15,
+        0
+      ],
+      "G2": [
+        27,
+        2
+      ],
+      "G3": [
+        41,
+        4
+      ]
+    }
+  },
+  "workflow_counts": {
+    "success": 28,
+    "in_progress": 1
+  },
+  "workflows": [
+    {
+      "name": "Investigation acceptance revalidation",
+      "id": 46490473647,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Backend bootstrap",
+      "id": 46490473554,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Checkpoint integrity",
+      "id": 46490473406,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Frontend workbench",
+      "id": 46490473500,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Financial API revalidation",
+      "id": 46490473553,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Clean candidate drill parity",
+      "id": 46490473446,
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "name": "Restore current bootstrap receipt",
+      "id": 46490473411,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Transfer pinned browser evidence bytes",
+      "id": 46490473287,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "ML and offline evaluation revalidation",
+      "id": 46490473404,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Repository secret scan",
+      "id": 46490473132,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Direct receipt diagnostics",
+      "id": 46490473340,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Recover ML evaluation artifact",
+      "id": 46490473176,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Foundation revalidation",
+      "id": 46490473425,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Diagnostic pilot",
+      "id": 46490473114,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "T46 corpus acceptance",
+      "id": 46490473437,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Recover financial gate artifact",
+      "id": 46490473668,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "PostgreSQL bootstrap smoke",
+      "id": 46490473432,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Recover frontend acceptance artifact",
+      "id": 46490473729,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Release receipt checker",
+      "id": 46490473357,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Engineering readiness",
+      "id": 46490473413,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Financial foundation revalidation",
+      "id": 46490473234,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Reconciliation and auth revalidation",
+      "id": 46490473420,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "T33 case and investigation acceptance",
+      "id": 46490473386,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Browser integration",
+      "id": 46490473276,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "T52 adversarial ranker acceptance",
+      "id": 46490473412,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Containerized local runner parity",
+      "id": 46490473418,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "T41 timed synthetic demo capture",
+      "id": 46490473143,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Compose integration",
+      "id": 46490473409,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Financial gate revalidation",
+      "id": 46490473294,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "backend": {
+    "tests": 306,
+    "warnings": 8,
+    "job_id": 142101391783
+  },
+  "ml": {
+    "job_id": 142101390369,
+    "byte_identical": true,
+    "max_score_delta": 0,
+    "train_validation_pairs": 718,
+    "selected_policy": "HEURISTIC",
+    "test_used_for_selection": false
+  },
+  "browser": {
+    "job_id": 142101391295,
+    "journeys": 4,
+    "independent_sql_sum_minor": 1565000
+  },
+  "security": {
+    "job_id": 142101390491,
+    "files": 812,
+    "findings": 0
+  },
+  "demo": {
+    "job_id": 142101390671,
+    "duration_seconds": 7.72,
+    "video_sha256": "4c5f72c047d8b012283986eca38b19f9bfdeb2657318055f520c7cd13b185d12",
+    "independent_download": false
+  },
+  "limitations": [
+    "Historical synthetic offline regressions, not live generalization.",
+    "No owner-local or human execution.",
+    "No provider authorization or release approval.",
+    "Workflow snapshot records actual state at inspection; pending jobs are not accepted."
+  ]
+}

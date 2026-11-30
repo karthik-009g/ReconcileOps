@@ -123,3 +123,7 @@ Checkpoint 85: independently recomputed approved v2.2-A1 three locked file hashe
 Checkpoint 86: produced 94s 1920x1080 captioned explanatory draft from labeled paused frames of original synthetic browser capture; delivered in chat, not committed as media. Verification metadata archived, T41 remains partial. No owner-local execution, full strict checker, new provider request, release or PR merge. CI skip requested.
 
 Checkpoint 87: public repository confirmed; clean mergeable PR #5. Fresh CI requested by a documentation-only commit without skip marker. Execution and strict receipt audit pending. No application, corpus, ledger, provider or main branch change.
+
+Checkpoint 88: actual strict audit 46490473340/job 142101391462 passed locked blueprint and all 36/36 direct receipts. Original artifact 15412316349 downloaded and ZIP SHA-256 independently matched; checked PR merge tree identical to ea57c8d head tree. Gate blockers G1 15/0, G2 27/2, G3 41/4. NOT_RELEASED.
+
+Checkpoint 89: current ea57c8d workflow snapshot 28/29 successful, 1 pending; failures 0. Actual backend 306 passed (8 warnings), T52 14 targeted plus 306 backend, four browser journeys and independent SQL 1565000 paise, T33 pagination/recovery, Compose fallback and browser, frozen model byte-identical/zero delta, offline 6/6 valid proposals and abstentions each, repository scan 812 files zero findings, actual demo 7.72s. See CP89_REMOTE_REVALIDATION.json. No new task promotion. Pending local/human/provider requirements unchanged. Evidence-only archive skips redundant CI, not due to quota.
