@@ -85,3 +85,5 @@ Checkpoint 65: T46 post-commit strict audit 46445690781 verified 35/35 direct re
 Checkpoint 66: current 35/35 strict direct audit confirmed; prioritized T40 issue register added, including actual resolved Ruff/F23 failures, F26 adapter and heldout negative result, owner-local and human dependencies. Preparatory triage only until T39 local execution. No PASS promotion or scope waiver.
 
 Checkpoint 67: README current regression and limitations refreshed; ranker-v1 model card added from frozen manifest and actual T48/T50 evidence. H1/H2 separated, negative heldout outcome preserved; no runtime changes, no model tuning. T41 partial pending reproducible timed demo and local drill.
+
+Checkpoint 68: dedicated exact-head T41 synthetic browser capture workflow and owner-local execution handoff committed. Actual duration, video, SQL and post-commit audit pending; no recording claimed. T40/T41 remain partial until prerequisites and execution verified. No production logic modified, no provider calls, merge, or file cleanup.
