@@ -103,3 +103,9 @@ Checkpoint 74: repaired candidate 09bc809 all 29 workflows green, including prio
 Checkpoint 76: added source-derived architecture/data dictionary and actual frozen T50 evidence-budget table, linked from README. No runtime or receipt-bound source change. T41 still requires owner-local prerequisites and explanatory presentation; no PASS promotion. CP75 GitHub reports PR dirty despite base ancestor and zero behind; new CI runs absent. T26 relevant Git blobs unchanged (454/454); full checker audit still outstanding.
 
 Checkpoint 77: final independent reviewer worksheet and heldout inventory created from frozen manifest and ADR-005. No human review or release decision represented as completed. Owner-local and independent acceptance remain outstanding; no PASS promotion. Current candidate CI/PR status discrepancy remains open.
+
+Checkpoint 78: live refs reveal main a28854a (two README-only commits) and development e16cf19 diverged 123 ahead/2 behind; stale PR base metadata reports 6613ba3. No other main-side changed paths. No merge performed.
+
+Checkpoint 79: T26 current 454/454 relevant Git blobs match exact tested 09bc809 tree; both archived evidence bytes independently SHA-256 matched; original financial/offline/secret scan workflows succeeded, and prior direct audit 46449545329 confirmed 35/35. Current full strict checker not executed. No promotion.
+
+Checkpoint 80: prepared root-targeted reconciled README preserving main overview, diagrams, evaluation and author attribution plus verified development instructions and limitations. All 23 relative link occurrences resolve against candidate tree. Draft and read-only evidence archived in docs/audit; actual README unchanged and PR conflict remains until authorized branch synchronization. CI skip requested to conserve quota; current candidate still requires fresh strict audit and owner-local/human acceptance. No provider, merge or release authorization.
