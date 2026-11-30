@@ -1,0 +1,38 @@
+{
+  "checkpoint": 86,
+  "candidate": "249720534bcd15b5b0767bcab0b7906dec41e6f6",
+  "source_artifact": {
+    "run": 46448690746,
+    "id": 15393500852,
+    "zip_sha256": "7fae35f8060ec532a3631291454c75d61ae7ad59038af231e5bbc14874b41985",
+    "video_sha256": "0bdd09a89ce0c46280148a8c483198763a7e0d61125f48679dfd2e2063ddf9f3",
+    "video_bytes": 1019878,
+    "duration_seconds": 7.88,
+    "width": 1440,
+    "height": 900,
+    "decode_exit": 0,
+    "sampled_frames_inspected": true
+  },
+  "blueprint": {
+    "task_count": 52,
+    "planned_hours": 101.5,
+    "sha256_matches": 3,
+    "adr_git_blob": "ad68edeb1bf760c8996c020669a6f2a467150bd9",
+    "plan_sha256": "344154dd8a69fb629ab590a31dc95fe673fbe3d6cf9588fc52a13df08a833a2b"
+  },
+  "explanatory_draft": {
+    "filename": "ReconcileOps_Explained.mp4",
+    "sha256": "2e7dfa03ee085d2252d016b740ef7ae52fb941e7d1aeb8696f12396cd7abe0d8",
+    "duration_seconds": 94,
+    "width": 1920,
+    "height": 1080,
+    "bytes": 4710069,
+    "format": "Seven captioned paused-frame segments from actual capture; no narration or new live execution.",
+    "storage": "Chat attachment only; MP4 bytes not committed to repository."
+  },
+  "limitations": [
+    "No owner-local run or human acceptance.",
+    "Explanatory draft uses historical captured stills, not a new full continuous recorded demonstration.",
+    "Strict current checker remains pending; no acceptance promotion."
+  ]
+}
