@@ -47,3 +47,7 @@ T26 direct BASE acceptance is recorded from exact remote PG execution (306 tests
 | T45 | gate report and honest classification, explicit authorization separate | Record decision; do not deploy by default |
 
 FULL T25/T27/T36 stay blocked absent explicit model/data/cost authorization; T43 requires the actual reviewed final candidate remote CI and approval, not an earlier green development run. A LIMITED_WORKBENCH candidate requires every BASE item; no FULL authorization is needed to complete BASE. Keep the original evidence outside the checkout and only share redacted results. No deletion, provider request, release or merge is authorized by this handoff.
+
+## CP83 exact-candidate execution supplement
+
+Use [CP83 owner-local runbook](CP83_OWNER_LOCAL_RUNBOOK.md) for pinning the SHA, capturing the complete console output, executing the separate tracked-file/build secret scan, and running the strict receipt checker locally. This supplements (not replaces) independent exercises and final human review.
