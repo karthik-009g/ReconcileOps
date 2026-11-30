@@ -121,3 +121,5 @@ Checkpoint 84: downloaded original T41 artifact 15393500852; ZIP digest and vide
 Checkpoint 85: independently recomputed approved v2.2-A1 three locked file hashes and canonical 52-task plan SHA-256; all matched, ADR blob matched, 101.5 planned hours preserved. No scope changes.
 
 Checkpoint 86: produced 94s 1920x1080 captioned explanatory draft from labeled paused frames of original synthetic browser capture; delivered in chat, not committed as media. Verification metadata archived, T41 remains partial. No owner-local execution, full strict checker, new provider request, release or PR merge. CI skip requested.
+
+Checkpoint 87: public repository confirmed; clean mergeable PR #5. Fresh CI requested by a documentation-only commit without skip marker. Execution and strict receipt audit pending. No application, corpus, ledger, provider or main branch change.
