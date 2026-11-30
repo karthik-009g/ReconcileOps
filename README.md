@@ -169,13 +169,13 @@ Recorded development-candidate evidence as of November 30, 2026:
 
 | Verification | Recorded result |
 | --- | --- |
-| PostgreSQL-backed financial regression | 306 tests passed; 7 warnings ([CI execution](https://github.com/karthik-009g/ReconcileOps/actions/runs/46449544997)) |
+| PostgreSQL-backed financial regression | 306 tests passed; 7–8 non-failing warnings across fresh runs ([CI execution](https://github.com/karthik-009g/ReconcileOps/actions/runs/46490473294)) |
 | Browser integration | 4 journeys passed, including independent persisted SQL verification ([CI execution](https://github.com/karthik-009g/ReconcileOps/actions/runs/46448690746)) |
 | Four-service Compose integration | Passed on an earlier candidate ([CI execution](https://github.com/karthik-009g/ReconcileOps/actions/runs/46186779868)) |
-| Strict task evidence audit | 35 direct verified receipts; T26 is the 36th recorded PASS, with its 454 source blobs unchanged and both evidence hashes independently matched; full updated strict checker pending |
+| Strict task evidence audit | 36/36 direct recorded PASS receipts verified ([CI execution](https://github.com/karthik-009g/ReconcileOps/actions/runs/46490473340)) |
 | Release acceptance | Not released; local and independent review gates remain open |
 
-All 29 workflows succeeded on candidate `09bc809aa9f99c0bbfd940c0df1bcaeb4ad52204`. These are historical, candidate-specific synthetic results, not a claim that all checks are green on the latest branch head. See the [status log](docs/STATUS.md) and [GitHub Actions](https://github.com/karthik-009g/ReconcileOps/actions) for current execution details.
+All 29 workflows succeeded on candidate `ea57c8dcc1a9c5c7afedb4427301982522c3862d`, including the [remote clean-candidate drill](https://github.com/karthik-009g/ReconcileOps/actions/runs/46490473446). These are historical, candidate-specific synthetic results, not a claim that all checks are green on the latest branch head. See the [status log](docs/STATUS.md) and [GitHub Actions](https://github.com/karthik-009g/ReconcileOps/actions) for current execution details.
 
 ## Getting started
 
