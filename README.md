@@ -10,5 +10,3 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check_machine.ps1
 ```
 
 The script reports versions, Docker daemon readiness, and local disk space. It installs nothing, starts nothing, and does not read credentials. Fix missing prerequisites using §2.2 before app work. Save the console output. The bootstrap compose file is not a verified running DB. T04 requires a local `.env` with replaced secrets, validated config, healthy PostgreSQL, actual SQL and dependency lock.
-
-Never commit `.env`, API keys, real financial data, or unreviewed remote changes. No live requests or remote pushes have been authorized. Do not share credentials in chat.
