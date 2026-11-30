@@ -4,7 +4,7 @@ from datetime import timedelta
 import pytest
 from sqlalchemy import select
 from test_jobs import row, world
-from test_live_disabled_boundary import synthetic_campaign, substitute_synthetic_mode
+from test_live_disabled_boundary import substitute_synthetic_mode, synthetic_campaign
 from test_reconciler import engine as engine
 from test_safety_operation_controls import business_digest
 
