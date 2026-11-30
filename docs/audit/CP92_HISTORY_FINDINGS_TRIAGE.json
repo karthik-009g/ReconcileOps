@@ -1,0 +1,44 @@
+{
+  "checkpoint": 92,
+  "original_scan": {
+    "run_id": 46504356657,
+    "artifact_id": 15420655024,
+    "unique_objects": 2457,
+    "flagged_objects": 55
+  },
+  "triage": {
+    "run_id": 46506409515,
+    "job_id": 142157729014,
+    "artifact_id": 15421490274,
+    "archive_sha256_reported_by_github": "b406fb0d500d0ac21321fad142dfd93fa7e418bc73c7efb26089c3e00db1e3cf",
+    "conclusion": "success",
+    "explained_by_source_context": 51,
+    "historical_test_secret_instances": 4,
+    "occurrences": {
+      "crossline_regex_artifacts": 4,
+      "exact_template_placeholder_assignment": 9,
+      "local_exact_template_placeholder": 5,
+      "local_powershell_generated_random_password": 2,
+      "local_single_character_test_credential": 4,
+      "local_workflow_generated_random_password": 48,
+      "python_constructor_not_literal": 1,
+      "python_type_annotation_not_secret": 1,
+      "unresolved_assignment": 4
+    }
+  },
+  "connector_followup": {
+    "all_four_remaining_assignments_identical": true,
+    "category": "CSRF test secret",
+    "workflow_context": "frontend build and local proxy smoke checks; current workflow points to loopback frontend and intentionally unreachable loopback backend; no external service credential demonstrated",
+    "confirmed_production_credential_leaks": 0,
+    "external_credential_bearing_database_urls_in_matched_set": 0,
+    "disposition": "Retain as historical evidence; never reuse this public test value for any real deployment. Consider replacing fixed CI test secret with per-run random value after impact review; no history rewrite."
+  },
+  "stable_candidate": "07e22bedf9342a1f28f01409723750da0b2a1f7a",
+  "limitations": [
+    "No authentication against any service attempted.",
+    "No proof that a publicly known test value was never reused outside the audited repository.",
+    "Bounded scanner cannot establish absence of all secret formats, deleted refs, external copies or historical logs.",
+    "Formal acceptance unchanged; no candidate promotion or source deletion."
+  ]
+}
