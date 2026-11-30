@@ -12,3 +12,7 @@ Short demo outline (planned, not recorded timing):
 Use actual capture duration, not the outline, in claims. If raw footage exceeds 180 seconds, label actual duration; do not fake timing. No narrator audio is generated. The 10-minute walkthrough remains an owner presentation outline, not an existing recording: setup/scope (1 min), revision/replay (2), case and navigation (2), approval/transaction safety (2), frozen ML and negative results (2), limits/next steps (1). Use the actual UI and original receipts. Owner local execution and independent review remain separate.
 
 Workflow: `.github/workflows/t41-demo.yml`; capture config: `frontend/e2e/demo.config.ts`. Open successful run artifacts only after verification.
+
+## Executed capture (checkpoint 72)
+
+[Run 46448690746](https://github.com/karthik-009g/ReconcileOps/actions/runs/46448690746), artifact `t41-synthetic-demo` ID 15393500852. Candidate c22dd691f337957fd820bca9319ebe6229f49858. Actual duration 7.88 seconds, 1,019,878 bytes, video SHA-256 `0bdd09a89ce0c46280148a8c483198763a7e0d61125f48679dfd2e2063ddf9f3`. All four real browser journeys and independent SQL passed; CI decoded the capture. See `docs/audit/T41_CP72_CAPTURE.json`. Video bytes not independently viewed/downloaded in this review; artifact expiry applies. This raw automated clip is far too fast for a narrated three-minute presentation. Preserve as authentic execution evidence, not an already completed explanatory presentation. The 10-minute outline is not a recording.
