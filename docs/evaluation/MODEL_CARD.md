@@ -24,7 +24,7 @@ Logistic pipeline: StandardScaler then L2 logistic regression, C=10, unweighted,
 
 Selection requires validation Recall@3 improvement >=.03 and nondecreasing MRR. Logistic gain was zero, so heuristic stays selected; no TEST-driven tuning. TEST budget 3: heuristic found at least one relevant lead in 26/30 positive contexts, logistic 29/30. Ten no-positive contexts reported separately; no fabricated recall. See RANKER_REPORT.md for five concrete failures, per-family metrics and raw evidence; T48/T50 receipts bind actual outputs.
 
-H1: learned ranking improved observed held-out retrieval metrics in this small synthetic experiment, but did not meet validation selection criterion. No statistical generalization or real analyst productivity claim. H2: live adaptive search hypothesis remains untested. Separate offline financial experiment: both RULES and scripted FIXTURE classified 12/12, produced 0/6 expected valid proposals, abstained correctly on 6/6; preserve this negative finding.
+H1: learned ranking improved observed held-out retrieval metrics in this small synthetic experiment, but did not meet validation selection criterion. No statistical generalization or real analyst productivity claim. H2: live adaptive search hypothesis remains untested. Separate offline financial experiment: initial RULES and scripted FIXTURE both classified 12/12, produced 0/6 expected valid proposals and abstained correctly on 6/6. Following documented provider-map interpretation, T28 regression on the same exposed cases produced 6/6 valid proposals per arm, with unchanged labels. Preserve both results; this is not fresh generalization or live evidence. See OFFLINE_REGRESSION_RECONCILIATION.md.
 
 ## Safety and use
 
