@@ -87,3 +87,5 @@ Checkpoint 66: current 35/35 strict direct audit confirmed; prioritized T40 issu
 Checkpoint 67: README current regression and limitations refreshed; ranker-v1 model card added from frozen manifest and actual T48/T50 evidence. H1/H2 separated, negative heldout outcome preserved; no runtime changes, no model tuning. T41 partial pending reproducible timed demo and local drill.
 
 Checkpoint 68: dedicated exact-head T41 synthetic browser capture workflow and owner-local execution handoff committed. Actual duration, video, SQL and post-commit audit pending; no recording claimed. T40/T41 remain partial until prerequisites and execution verified. No production logic modified, no provider calls, merge, or file cleanup.
+
+Checkpoint 69: original exact-head demo workflow 46447521325/job 141948807379: recorded correction journey 1 passed (9.5s), three remaining browser controls 3 passed (6.5s), independent SQL PASS, but capture verification exited 1 before printing ffprobe path. Explicit ffmpeg/ffprobe installation/check, video count diagnostics, decode check and duration fallback added. No video artifact accepted; rerun required.

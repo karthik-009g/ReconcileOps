@@ -81,21 +81,35 @@ jobs:
           (cd frontend/e2e && npm test -- --grep-invert "actual analyst-to-reviewer correction and refusal controls")
           git diff --exit-code -- artifacts/models/ranker-v1
           (cd backend && uv run --locked python -m scripts.browser_fixture verify "$E2E_FIXTURE")
+      - name: Install and check media verification tools
+        run: |
+          if ! command -v ffprobe >/dev/null || ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffprobe -version | head -n 1
       - name: Verify actual capture and duration
         run: |
           set -euo pipefail
           command -v ffprobe
           mkdir /tmp/reconcileops-demo-public
           mapfile -t videos < <(find /tmp/reconcileops-demo-private-capture -type f -name '*.webm')
+          printf "Captured video count: %s\n" "${#videos[@]}"
           test "${#videos[@]}" = 1
           cp "${videos[0]}" /tmp/reconcileops-demo-public/synthetic-correction.webm
+          ffmpeg -v error -xerror -i /tmp/reconcileops-demo-public/synthetic-correction.webm -map 0:v:0 -f null -
           python - <<'PY'
           import hashlib, json, os, subprocess
           from pathlib import Path
           folder=Path("/tmp/reconcileops-demo-public")
           video=folder/"synthetic-correction.webm"
           probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_format","-show_streams","-of","json",str(video)]))
-          duration=float(probe["format"]["duration"])
+          raw_duration=probe["format"].get("duration")
+          if raw_duration in (None,"N/A"):
+              packets=json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_packets","-show_entries","packet=pts_time,duration_time","-of","json",str(video)]))["packets"]
+              duration=max(float(p["pts_time"])+float(p.get("duration_time") or 0) for p in packets if p.get("pts_time") not in (None,"N/A"))
+          else:
+              duration=float(raw_duration)
           assert duration>0
           streams=[s for s in probe["streams"] if s["codec_type"]=="video"]
           assert len(streams)==1
