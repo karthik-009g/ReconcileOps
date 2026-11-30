@@ -1,0 +1,18 @@
+# T40 — remaining issue register (checkpoint 66, pre-local drill)
+
+Candidate reviewed: `c830ae3160d0ab23212e6049c599040fd51f9f6d`. Strict receipt diagnostic run 46446417910: 35 direct accepted receipts, no invalid recorded PASS; G1 15 BASE blockers, G2 27 BASE/2 FULL, G3 41 BASE/4 FULL. These include transitive dependencies; not 41 implementation defects. This register is preparatory T40 work; T39 local drill remains unexecuted.
+
+| Priority / ID | Actual finding and evidence | Disposition and next acceptance action |
+|---|---|---|
+| P0 / T01 | Owner-local preflight still missing. `scripts/check_machine_containerized.ps1` exists; remote parity cannot establish user's Git, Docker and tools. | Owner runs clean checkout preflight and retains output outside checkout. No waiver. |
+| P0 / T26 | Frozen F26 requires authorized mock timeout; `backend/tests/test_live_disabled_boundary.py` proves synthetic worker boundary only. Four cases pass, but test-only claim substitution is not provider protocol. | Preserve disabled LIVE; no adapter authorization or paid calls. Resolve exact adapter requirement before promotion. See crosswalk and CP62 evidence. |
+| P0 / T29, T37, T39 | Remote Windows-helper/clean candidate parity passed at f64ef33 (46262580663/46262580861); actual owner-local commands, mutation and clean clone not run. | Run locked local backend and full clean drill; perform independent exercise; archive redacted outputs. |
+| P0 / T42, T44 | No independent developer repair or human semantic review. ADR-005 defers review, not independence. | Owner independently repairs a seeded issue, explains required questions and manually computes ML score; obtain genuine reviewer and final exact SHA run. |
+| P1 / held-out investigation | Both offline arms 0/6 valid proposals; 6/6 correct abstentions and 12/12 financial classifications. HO-01 map lookup/source-reference mismatch; source compatibility unresolved. | Preserve negative frozen results. Independently adjudicate source contract before new DEV example; untouched future split for a generalization claim. Never weaken verifier or tune against exposed labels. |
+| P1 / T25, T27, T36, T43 | Provider authorization/adapter/live paired/campaign missing; reviewed exact final remote candidate also not yet accepted. | FULL blocked. No real provider calls, budget, final release or deployment without required approval. |
+| P1 / T41 | README historically quotes 218 backend tests although 292 subsequently passed; no verified timed recording/model card. | Update claims with exact receipts; produce reproducible demo capture separately, include limitations. |
+| P2 / historical lint | Ruff I001 introduced at 274a676; backend bootstrap 46261065352 failed. Fixed ca48884; backend/runner passed and all 27 workflows passed at f64ef33. | Resolved; keep original failure and fix evidence. |
+| P2 / F23 isolation | Earlier separate-tenant control missed same-merchant case; test_f23_same_merchant.py added 1f5a672; run 46262310927 passed 292 tests. | Resolved; preserve independent SQL and expected pointer update distinction. |
+| P2 / public repository | Current project public; final cleanup requested after completion. Full historical exposure audit not certified. | Never defer actual secret remediation if discovered; otherwise classify tracked/generated/private files after acceptance. No deletion or history rewriting now. |
+
+No scope cuts approved. Current operational choice remains RULES-first and scripted FIXTURE only; HEURISTIC selected on validation. This is NOT_RELEASED, not a LIMITED_WORKBENCH release. T45 final decision must follow actual final verification. The remaining issue list must be reviewed again after T39 and tied to exact local failures before T40 can be marked PASS.
