@@ -10,13 +10,17 @@ Requirements: Docker Desktop/Compose running, Git and Node v24.20.0 with npm. Th
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\local_full_ci.ps1
 ```
 
-This runs backend tests, real PostgreSQL migrations, mutation controls, offline reports, frozen ranker training/evaluation, four-service Compose build and readiness, frontend lint/unit/build and two actual Chromium journeys with independent persisted SQL checks. Output is outside the checkout; synthetic credentials are not included in the evidence folder. It stops only its own Compose projects and retains their isolated volumes. It refuses an existing dirty checkout and never deletes the demo database. The helper itself still requires exact CI parity and independent local execution on the final candidate.
+This runs backend tests, real PostgreSQL migrations, mutation controls, offline reports, frozen ranker training/evaluation, four-service Compose build and readiness, frontend lint/unit/build and the actual Chromium journey suite with independent persisted SQL checks. Output is outside the checkout; synthetic credentials are not included in the evidence folder. It stops only its own Compose projects and retains their isolated volumes. It refuses an existing dirty checkout and never deletes the demo database. The helper itself still requires exact CI parity and independent local execution on the final candidate.
 
 For an interactive synthetic demo rather than a verification drill, use `docs/COMPOSE_DEMO.md`. No real payment data or API keys should enter this application.
 
 ## Actual evidence and limits
 
-- The 218-test PostgreSQL regression, two real Chromium journeys, guarded isolated reset and four-service Compose build passed at historical branch candidate `cfbc08bad8b0ac2f172ea1a6683910af9558045a`. See receipts and actual GitHub Actions links.
+- The 292-test PostgreSQL regression passed at exact branch candidate `1f5a67271e8c4c736b6173a76de46640df21f9a2` ([financial gate execution](https://github.com/karthik-009g/ReconcileOps/actions/runs/46262310927)). Four actual Chromium journeys, guarded isolated reset and four-service Compose acceptance are recorded separately in T35/T38 receipts. These are remote synthetic results, not owner-local proof.
 - Frozen synthetic offline investigation: both RULES and scripted FIXTURE correctly classified 12/12 held-out cases but made 0/6 expected valid proposals; both abstained appropriately in 6/6 abstention cases. This is a negative investigation result, not live-agent performance. See `docs/evaluation/OFFLINE_HELDOUT_V1.md`.
-- Frozen synthetic ranking TEST: logistic Recall@3 96.67% versus heuristic 80%, but the validation-selected heuristic stays the runtime policy. Scores navigate untrusted notes only; typed source authority and independent simulation govern corrections. See `docs/evaluation/RANKER_REPORT.md`.
+- Frozen synthetic ranking TEST: logistic Recall@3 96.67% versus heuristic 80%, but the validation-selected heuristic stays the runtime policy. Scores navigate untrusted notes only; typed source authority and independent simulation govern corrections. See [ranking evaluation](docs/evaluation/RANKER_REPORT.md) and [model card](docs/evaluation/MODEL_CARD.md).
 - Final release requires strict receipt metadata, a clean local candidate run, independent developer exercises and human semantic review. Remote CI is not proof of local execution or release authorization.
+
+## Current acceptance and remaining work
+
+35 direct strict receipts verified, plus three decision checkpoints completed; no release gate cleared. See [remaining issue register](docs/audit/T40_REMAINING_ISSUES.md), [status](docs/STATUS.md) and the canonical ledger. The final owner-local drill and timed demo, independent exercises, human review and live provider authorization remain open. Do not present a CI result or scripted FIXTURE as an actual live adaptive agent.
