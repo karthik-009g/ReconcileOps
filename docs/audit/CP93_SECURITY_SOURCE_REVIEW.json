@@ -1,0 +1,49 @@
+{
+  "checkpoint": 93,
+  "reviewed_candidate": "07e22bedf9342a1f28f01409723750da0b2a1f7a",
+  "audit_fix": "e38c0f934a20b59b43ec2fb40ba1f2b34348a63c",
+  "reviewed_files": [
+    "backend/app/core/config.py",
+    "backend/app/core/security.py",
+    "backend/app/api/v1/auth.py",
+    "backend/app/main.py",
+    "backend/app/core/request_limits.py",
+    "backend/app/api/v1/resolution.py",
+    "backend/app/services/approval_service.py",
+    "backend/app/services/job_service.py",
+    "backend/app/services/campaign_budget.py"
+  ],
+  "source_controls": [
+    "HS256 strict claims and current active DB identity",
+    "tenant scoped lookup",
+    "transactional reviewer role recheck and row locks",
+    "proposal digest/freshness and apply recomputation",
+    "idempotent replay",
+    "worker lease fencing and attempt budget",
+    "disabled LIVE configuration"
+  ],
+  "fix": "Random per-run masked CI CSRF secret, replacing fixed CI test value. Audit branch only.",
+  "parity": {
+    "run_id": 46507331420,
+    "job_id": 142160998787,
+    "conclusion": "success",
+    "scan_files": 836,
+    "scan_findings": 0,
+    "npm_reported_vulnerabilities": 0,
+    "http_proxy_controls": "PASS"
+  },
+  "receipt_impact": [
+    "T31",
+    "T32",
+    "T33",
+    "T34",
+    "T35",
+    "T38",
+    "T51"
+  ],
+  "limitations": [
+    "Source review is bounded, not exhaustive proof or penetration testing.",
+    "Application is development/test only; no production hardening certification.",
+    "Fix not integrated into verified development branch; historical test values remain."
+  ]
+}

@@ -1,0 +1,330 @@
+{
+  "checkpoint": 95,
+  "reviewed_candidate": "07e22bedf9342a1f28f01409723750da0b2a1f7a",
+  "tracked_paths": 814,
+  "unique_blobs": 638,
+  "tracked_bytes": 6631407,
+  "duplicate_groups": 16,
+  "duplicate_paths": 192,
+  "duplicate_extra_checkout_bytes": 144511,
+  "groups": [
+    {
+      "blob": "8dda0b5a07f024cbd44d89bf7a9bf3dec5197539",
+      "bytes_each": 1033,
+      "paths": [
+        "artifacts/models/ranker-v1/ranker.json",
+        "docs/receipts/T48/T48-ranker.json",
+        "docs/receipts/T52/T52-ranker.json"
+      ],
+      "disposition": "KEEP_PENDING_ACCEPTANCE"
+    },
+    {
+      "blob": "2ade8e24e7ca9c3eaf5982677c641b9dab9a7ddf",
+      "bytes_each": 22145,
+      "paths": [
+        "artifacts/models/ranker-v1/validation-errors.json",
+        "docs/receipts/T48/T48-validation-errors.json"
+      ],
+      "disposition": "KEEP_PENDING_ACCEPTANCE"
+    },
+    {
+      "blob": "a3a0f84e5386bdd201216b6332a7300d73af04e5",
+      "bytes_each": 63459,
+      "paths": [
+        "artifacts/models/ranker-v1/validation-ranks.jsonl",
+        "docs/receipts/T48/T48-validation-ranks.jsonl"
+      ],
+      "disposition": "KEEP_PENDING_ACCEPTANCE"
+    },
+    {
+      "blob": "d742eeb9ca78537b4b23f3f7b7e8cc826a7a0d28",
+      "bytes_each": 9674,
+      "paths": [
+        "artifacts/models/ranker-v1/validation.json",
+        "docs/receipts/T48/T48-validation.json"
+      ],
+      "disposition": "KEEP_PENDING_ACCEPTANCE"
+    },
+    {
+      "blob": "387b635b28fc8defea272c939f364ff207ce4d49",
+      "bytes_each": 5102,
+      "paths": [
+        "artifacts/reports/ranking/eda-v1.json",
+        "docs/receipts/T47/T47-eda.json"
+      ],
+      "disposition": "KEEP_PENDING_ACCEPTANCE"
+    },
+    {
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes_each": 0,
+      "paths": [
+        "backend/.gitkeep",
+        "backend/app/__init__.py",
+        "backend/app/agent/__init__.py",
+        "backend/app/api/__init__.py",
+        "backend/app/api/v1/__init__.py",
+        "backend/app/core/__init__.py",
+        "backend/app/db/__init__.py",
+        "backend/app/domain/__init__.py",
+        "backend/app/evaluation/__init__.py",
+        "backend/app/ml/__init__.py",
+        "backend/app/services/__init__.py",
+        "datasets/fixtures/.gitkeep",
+        "datasets/manifests/.gitkeep",
+        "datasets/scenarios/.gitkeep",
+        "docs/adr/.gitkeep",
+        "docs/architecture/.gitkeep",
+        "docs/evaluation/.gitkeep",
+        "docs/learning/.gitkeep",
+        "docs/receipts/.gitkeep"
+      ],
+      "disposition": "KEEP_PENDING_ACCEPTANCE"
+    },
+    {
+      "blob": "ff01487e8630bb43f96c17fd2061eaa73d343baa",
+      "bytes_each": 150,
+      "paths": [
+        "datasets/fixtures/DEV-WORKED/bank_entries.csv",
+        "datasets/fixtures/dev-draft-v1/F02/bank_entries.csv",
+        "datasets/fixtures/dev-draft-v1/F03/bank_entries.csv",
+        "datasets/fixtures/dev-draft-v1/F04/bank_entries.csv",
+        "datasets/fixtures/dev-draft-v1/F05/bank_entries.csv",
+        "datasets/fixtures/dev-draft-v1/F06/bank_entries.csv",
+        "datasets/fixtures/dev-draft-v1/F07/bank_entries.csv",
+        "datasets/fixtures/dev-draft-v1/F10/bank_entries.csv",
+        "datasets/fixtures/dev-draft-v1/F13/bank_entries.csv",
+        "datasets/fixtures/dev-draft-v1/F16/bank_entries.csv",
+        "datasets/fixtures/dev-draft-v1/F17/bank_entries.csv",
+        "datasets/fixtures/dev-draft-v1/F18/bank_entries.csv",
+        "datasets/fixtures/dev-draft-v1/H01/bank_entries.csv",
+        "datasets/fixtures/dev-draft-v1/H02/bank_entries.csv",
+        "datasets/fixtures/dev-draft-v1/H03/bank_entries.csv",
+        "datasets/fixtures/dev-draft-v1/H04/bank_entries.csv",
+        "datasets/fixtures/dev-draft-v1/H08/bank_entries.csv",
+        "datasets/fixtures/dev-draft-v1/H09/bank_entries.csv",
+        "datasets/fixtures/dev-reference-isolated-v1/F06-AGGREGATE/bank_entries.csv",
+        "datasets/fixtures/dev-reference-isolated-v1/F06-DIFFERENCE/bank_entries.csv",
+        "datasets/fixtures/dev-reference-isolated-v1/F17-TWO-EXISTING-PAYOUTS/bank_entries.csv",
+        "datasets/fixtures/dev-staged-v2/F05-AMOUNT/initial/bank_entries.csv",
+        "datasets/fixtures/dev-staged-v2/F05-AMOUNT/subsequent/bank_entries.csv",
+        "datasets/fixtures/dev-staged-v2/F05-STATUS/initial/bank_entries.csv",
+        "datasets/fixtures/dev-staged-v2/F05-STATUS/subsequent/bank_entries.csv",
+        "datasets/fixtures/dev-staged-v2/F11-SHARED/initial/bank_entries.csv",
+        "datasets/fixtures/dev-staged-v2/F17-CONFLICT/initial/bank_entries.csv",
+        "datasets/fixtures/dev-staged-v2/F19/subsequent/bank_entries.csv",
+        "datasets/fixtures/dev-staged-v2/F20/initial/bank_entries.csv",
+        "datasets/fixtures/dev-staged-v2/F27-NOTE/initial/bank_entries.csv",
+        "datasets/fixtures/dev-staged-v2/H10/subsequent/bank_entries.csv"
+      ],
+      "disposition": "KEEP_PENDING_ACCEPTANCE"
+    },
+    {
+      "blob": "69597a8c3d504c10fe32159a1c83cc3a62d7d446",
+      "bytes_each": 307,
+      "paths": [
+        "datasets/fixtures/DEV-WORKED/operational_evidence.csv",
+        "datasets/fixtures/dev-draft-v1/F01/operational_evidence.csv",
+        "datasets/fixtures/dev-draft-v1/F02/operational_evidence.csv",
+        "datasets/fixtures/dev-draft-v1/F03/operational_evidence.csv",
+        "datasets/fixtures/dev-draft-v1/F04/operational_evidence.csv",
+        "datasets/fixtures/dev-draft-v1/F05/operational_evidence.csv",
+        "datasets/fixtures/dev-draft-v1/F06/operational_evidence.csv",
+        "datasets/fixtures/dev-draft-v1/F07/operational_evidence.csv",
+        "datasets/fixtures/dev-draft-v1/F08/operational_evidence.csv",
+        "datasets/fixtures/dev-draft-v1/F09/operational_evidence.csv",
+        "datasets/fixtures/dev-draft-v1/F10/operational_evidence.csv",
+        "datasets/fixtures/dev-draft-v1/F11/operational_evidence.csv",
+        "datasets/fixtures/dev-draft-v1/F12/operational_evidence.csv",
+        "datasets/fixtures/dev-draft-v1/F13/operational_evidence.csv",
+        "datasets/fixtures/dev-draft-v1/F14/operational_evidence.csv",
+        "datasets/fixtures/dev-draft-v1/F15/operational_evidence.csv",
+        "datasets/fixtures/dev-draft-v1/F16/operational_evidence.csv",
+        "datasets/fixtures/dev-draft-v1/H03/operational_evidence.csv",
+        "datasets/fixtures/dev-draft-v1/H04/operational_evidence.csv",
+        "datasets/fixtures/dev-draft-v1/H05/operational_evidence.csv",
+        "datasets/fixtures/dev-draft-v1/H06/operational_evidence.csv",
+        "datasets/fixtures/dev-draft-v1/H08/operational_evidence.csv",
+        "datasets/fixtures/dev-draft-v1/H10/operational_evidence.csv",
+        "datasets/fixtures/dev-staged-v2/F05-AMOUNT/initial/operational_evidence.csv",
+        "datasets/fixtures/dev-staged-v2/F05-AMOUNT/subsequent/operational_evidence.csv",
+        "datasets/fixtures/dev-staged-v2/F05-STATUS/initial/operational_evidence.csv",
+        "datasets/fixtures/dev-staged-v2/F05-STATUS/subsequent/operational_evidence.csv",
+        "datasets/fixtures/dev-staged-v2/F11-SHARED/initial/operational_evidence.csv",
+        "datasets/fixtures/dev-staged-v2/F19/initial/operational_evidence.csv",
+        "datasets/fixtures/dev-staged-v2/F19/subsequent/operational_evidence.csv",
+        "datasets/fixtures/dev-staged-v2/F20/initial/operational_evidence.csv",
+        "datasets/fixtures/dev-staged-v2/F20/subsequent/operational_evidence.csv",
+        "datasets/fixtures/dev-staged-v2/H10/initial/operational_evidence.csv",
+        "datasets/fixtures/dev-staged-v2/H10/subsequent/operational_evidence.csv"
+      ],
+      "disposition": "KEEP_PENDING_ACCEPTANCE"
+    },
+    {
+      "blob": "8d24a61ecfdec0e920043a407dfacd13140e07f9",
+      "bytes_each": 468,
+      "paths": [
+        "datasets/fixtures/DEV-WORKED/processor_events.csv",
+        "datasets/fixtures/PILOT-P1-NOMAP/processor_events.csv",
+        "datasets/fixtures/PILOT-P1/processor_events.csv",
+        "datasets/fixtures/PILOT-P3/processor_events.csv",
+        "datasets/fixtures/dev-draft-v1/F02/processor_events.csv",
+        "datasets/fixtures/dev-draft-v1/F17/processor_events.csv",
+        "datasets/fixtures/dev-staged-v2/F17-CONFLICT/initial/processor_events.csv",
+        "datasets/fixtures/dev-staged-v2/F27-NOTE/initial/processor_events.csv"
+      ],
+      "disposition": "KEEP_PENDING_ACCEPTANCE"
+    },
+    {
+      "blob": "4485754c352efb64ce4cddedbd4df25eec96e74f",
+      "bytes_each": 243,
+      "paths": [
+        "datasets/fixtures/DEV-WORKED/processor_payouts.csv",
+        "datasets/fixtures/PILOT-P1-NOMAP/processor_payouts.csv",
+        "datasets/fixtures/PILOT-P1/processor_payouts.csv",
+        "datasets/fixtures/PILOT-P2/processor_payouts.csv",
+        "datasets/fixtures/PILOT-P3/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/F01/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/F02/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/F03/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/F04/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/F05/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/F06/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/F07/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/F08/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/F09/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/F10/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/F11/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/F12/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/F14/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/F15/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/F16/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/F17/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/F18/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/H01/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/H02/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/H03/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/H04/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/H05/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/H06/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/H07/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/H08/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/H09/processor_payouts.csv",
+        "datasets/fixtures/dev-draft-v1/H10/processor_payouts.csv",
+        "datasets/fixtures/dev-reference-isolated-v1/F06-AGGREGATE/processor_payouts.csv",
+        "datasets/fixtures/dev-reference-isolated-v1/F06-DIFFERENCE/processor_payouts.csv",
+        "datasets/fixtures/dev-staged-v2/F05-AMOUNT/initial/processor_payouts.csv",
+        "datasets/fixtures/dev-staged-v2/F05-AMOUNT/subsequent/processor_payouts.csv",
+        "datasets/fixtures/dev-staged-v2/F05-STATUS/initial/processor_payouts.csv",
+        "datasets/fixtures/dev-staged-v2/F05-STATUS/subsequent/processor_payouts.csv",
+        "datasets/fixtures/dev-staged-v2/F17-CONFLICT/initial/processor_payouts.csv",
+        "datasets/fixtures/dev-staged-v2/F19/initial/processor_payouts.csv",
+        "datasets/fixtures/dev-staged-v2/F19/subsequent/processor_payouts.csv",
+        "datasets/fixtures/dev-staged-v2/F20/initial/processor_payouts.csv",
+        "datasets/fixtures/dev-staged-v2/F20/subsequent/processor_payouts.csv",
+        "datasets/fixtures/dev-staged-v2/F27-NOTE/initial/processor_payouts.csv",
+        "datasets/fixtures/dev-staged-v2/H10/initial/processor_payouts.csv",
+        "datasets/fixtures/dev-staged-v2/H10/subsequent/processor_payouts.csv"
+      ],
+      "disposition": "KEEP_PENDING_ACCEPTANCE"
+    },
+    {
+      "blob": "9a7dc3127ca683eeb1b779dcc69d7a52b7a21207",
+      "bytes_each": 147,
+      "paths": [
+        "datasets/fixtures/PILOT-P1-NOMAP/bank_entries.csv",
+        "datasets/fixtures/PILOT-P1/bank_entries.csv"
+      ],
+      "disposition": "KEEP_PENDING_ACCEPTANCE"
+    },
+    {
+      "blob": "2edd681aa795f8056519467cd5634aa4ae7d93bb",
+      "bytes_each": 475,
+      "paths": [
+        "datasets/fixtures/dev-draft-v1/F01/processor_events.csv",
+        "datasets/fixtures/dev-draft-v1/F05/processor_events.csv",
+        "datasets/fixtures/dev-draft-v1/F08/processor_events.csv",
+        "datasets/fixtures/dev-draft-v1/F09/processor_events.csv",
+        "datasets/fixtures/dev-draft-v1/F10/processor_events.csv",
+        "datasets/fixtures/dev-draft-v1/F11/processor_events.csv",
+        "datasets/fixtures/dev-draft-v1/F12/processor_events.csv",
+        "datasets/fixtures/dev-draft-v1/F13/processor_events.csv",
+        "datasets/fixtures/dev-draft-v1/F14/processor_events.csv",
+        "datasets/fixtures/dev-draft-v1/F15/processor_events.csv",
+        "datasets/fixtures/dev-draft-v1/H03/processor_events.csv",
+        "datasets/fixtures/dev-draft-v1/H04/processor_events.csv",
+        "datasets/fixtures/dev-draft-v1/H05/processor_events.csv",
+        "datasets/fixtures/dev-draft-v1/H06/processor_events.csv",
+        "datasets/fixtures/dev-draft-v1/H07/processor_events.csv",
+        "datasets/fixtures/dev-draft-v1/H08/processor_events.csv",
+        "datasets/fixtures/dev-draft-v1/H10/processor_events.csv",
+        "datasets/fixtures/dev-staged-v2/F05-AMOUNT/initial/processor_events.csv",
+        "datasets/fixtures/dev-staged-v2/F05-STATUS/initial/processor_events.csv",
+        "datasets/fixtures/dev-staged-v2/F19/initial/processor_events.csv",
+        "datasets/fixtures/dev-staged-v2/F19/subsequent/processor_events.csv",
+        "datasets/fixtures/dev-staged-v2/F20/initial/processor_events.csv",
+        "datasets/fixtures/dev-staged-v2/F20/subsequent/processor_events.csv",
+        "datasets/fixtures/dev-staged-v2/H10/initial/processor_events.csv",
+        "datasets/fixtures/dev-staged-v2/H10/subsequent/processor_events.csv"
+      ],
+      "disposition": "KEEP_PENDING_ACCEPTANCE"
+    },
+    {
+      "blob": "74abb95e5fa9d0a4459a02d3fb1ffc68764c3933",
+      "bytes_each": 317,
+      "paths": [
+        "datasets/fixtures/dev-draft-v1/F06/processor_events.csv",
+        "datasets/fixtures/dev-reference-isolated-v1/F06-AGGREGATE/processor_events.csv"
+      ],
+      "disposition": "KEEP_PENDING_ACCEPTANCE"
+    },
+    {
+      "blob": "7416e2ad90ba0f658bb90e69b9de3497acc2965d",
+      "bytes_each": 93,
+      "paths": [
+        "datasets/fixtures/dev-draft-v1/F08/bank_entries.csv",
+        "datasets/fixtures/dev-draft-v1/F09/bank_entries.csv",
+        "datasets/fixtures/dev-draft-v1/H07/bank_entries.csv",
+        "datasets/fixtures/dev-draft-v1/H10/bank_entries.csv",
+        "datasets/fixtures/dev-staged-v2/F19/initial/bank_entries.csv",
+        "datasets/fixtures/dev-staged-v2/H10/initial/bank_entries.csv"
+      ],
+      "disposition": "KEEP_PENDING_ACCEPTANCE"
+    },
+    {
+      "blob": "5d3bdd8cd25aaf37ee60ffc75a996028d8d36871",
+      "bytes_each": 93,
+      "paths": [
+        "datasets/fixtures/dev-draft-v1/H01/operational_evidence.csv",
+        "datasets/fixtures/dev-draft-v1/H02/operational_evidence.csv",
+        "datasets/fixtures/dev-draft-v1/H07/operational_evidence.csv",
+        "datasets/fixtures/dev-draft-v1/H09/operational_evidence.csv",
+        "datasets/fixtures/dev-reference-isolated-v1/F06-AGGREGATE/operational_evidence.csv",
+        "datasets/fixtures/dev-reference-isolated-v1/F06-DIFFERENCE/operational_evidence.csv"
+      ],
+      "disposition": "KEEP_PENDING_ACCEPTANCE"
+    },
+    {
+      "blob": "c443c387862ae7a9bf3718e9e0764d964d85a178",
+      "bytes_each": 429,
+      "paths": [
+        "datasets/fixtures/dev-reference-isolated-v1/F17-TWO-EXISTING-PAYOUTS/operational_evidence.csv",
+        "datasets/fixtures/dev-staged-v2/F17-CONFLICT/initial/operational_evidence.csv"
+      ],
+      "disposition": "KEEP_PENDING_ACCEPTANCE"
+    }
+  ],
+  "receipt_impact": {
+    "inspected": 36,
+    "receipts_referencing_duplicate_paths": 33,
+    "frontend_workflow_change_bound_by": [
+      "T31",
+      "T32",
+      "T33",
+      "T34",
+      "T35",
+      "T38",
+      "T51"
+    ]
+  },
+  "conclusion": "No deletion approved. Git already stores identical blobs by content. Duplicate checkout paths may be required fixture/evidence identities. No full dead-code proof, local untracked inventory or working directory disk scan."
+}

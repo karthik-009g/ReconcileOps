@@ -1,0 +1,40 @@
+{
+  "checkpoint": 94,
+  "reviewed_candidate": "07e22bedf9342a1f28f01409723750da0b2a1f7a",
+  "source_job": 142101391783,
+  "actual_backend_result": {
+    "passed": 306,
+    "warnings": 8
+  },
+  "locked_versions": {
+    "fastapi": "0.165.0",
+    "starlette": "1.10.0",
+    "httpx": "0.29.0",
+    "pydantic": "2.14.4",
+    "scikit_learn": "1.9.1",
+    "numpy": "2.5.5"
+  },
+  "findings": [
+    {
+      "category": "StarletteDeprecationWarning",
+      "count": 1,
+      "detail": "TestClient httpx deprecation; dependency migration needs compatibility and lockfile validation",
+      "disposition": "DEFER_PINNED_DEPENDENCY_CHANGE"
+    },
+    {
+      "category": "FutureWarning",
+      "count": 6,
+      "detail": "LogisticRegression explicit penalty=l2 in backend/app/ml/train.py; frozen manifest binds train.py; change requires model parity and receipt revalidation",
+      "disposition": "DEFER_FROZEN_MODEL_CHANGE"
+    },
+    {
+      "category": "UnsupportedFieldAttributeWarning",
+      "count": 1,
+      "detail": "Pydantic alias warning observed during concurrent apply control; origin not isolated; test passed",
+      "disposition": "INVESTIGATE_IF_REPRODUCIBLE"
+    }
+  ],
+  "limitations": [
+    "No warning suppression or dependency modifications; no claim all warnings resolved."
+  ]
+}
