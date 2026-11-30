@@ -48,10 +48,11 @@ jobs:
       - run: npm audit --audit-level=high
       - name: Verify running Next proxy controls and page render
         env:
-          CSRF_SECRET: ci-synthetic-session-secret-not-for-deployment-0001
           FRONTEND_ORIGIN: http://127.0.0.1:3000
           BACKEND_INTERNAL_URL: http://127.0.0.1:1
         run: |
+          export CSRF_SECRET="$(openssl rand -hex 32)"
+          echo "::add-mask::$CSRF_SECRET"
           npm start > /tmp/next-smoke.log 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
