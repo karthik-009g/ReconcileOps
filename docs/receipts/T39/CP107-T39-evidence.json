@@ -1,0 +1,39 @@
+{
+  "browser_log_sha256": "778930a7cce8ad62c3896f99924741fafece1f89348ce6cf45bd4c7824225d56",
+  "candidate_sha": "32516b8e31103ca93acb7056f3f109a4f09be829",
+  "compose_services": [
+    {
+      "Health": "healthy",
+      "Service": "api",
+      "State": "running"
+    },
+    {
+      "Health": "healthy",
+      "Service": "db",
+      "State": "running"
+    },
+    {
+      "Health": "healthy",
+      "Service": "frontend",
+      "State": "running"
+    },
+    {
+      "Health": "healthy",
+      "Service": "worker",
+      "State": "running"
+    }
+  ],
+  "drill_verdict": "PASS",
+  "drill_verdict_sha256": "d938fa189912f8776c3deb31a6bec42f403f57b9c8e3ed936bdb076caf6bd61c",
+  "migration": "0008_reset_scope",
+  "sql_verification": [
+    "\u00ff\u00feB\u0000r\u0000o\u0000w\u0000s\u0000e\u0000r\u0000 \u0000r\u0000e\u0000j\u0000e\u0000c\u0000t\u0000i\u0000o\u0000n\u0000 \u0000n\u0000e\u0000g\u0000a\u0000t\u0000i\u0000v\u0000e\u0000:\u0000 \u0000R\u0000E\u0000J\u0000E\u0000C\u0000T\u0000E\u0000D\u0000,\u0000 \u0000O\u0000P\u0000E\u0000N\u0000,\u0000 \u0000m\u0000i\u0000s\u0000m\u0000a\u0000t\u0000c\u0000h\u0000 \u0000u\u0000n\u0000c\u0000h\u0000a\u0000n\u0000g\u0000e\u0000d\u0000,\u0000 \u00003\u0000 \u0000o\u0000r\u0000i\u0000g\u0000i\u0000n\u0000a\u0000l\u0000 \u0000l\u0000i\u0000n\u0000k\u0000s\u0000,\u0000 \u0000n\u0000o\u0000 \u0000a\u0000c\u0000t\u0000i\u0000o\u0000n\u0000 \u0000P\u0000A\u0000S\u0000S\u0000",
+    "\u0000",
+    "\u0000B\u0000r\u0000o\u0000w\u0000s\u0000e\u0000r\u0000 \u0000s\u0000t\u0000a\u0000l\u0000e\u0000 \u0000n\u0000e\u0000g\u0000a\u0000t\u0000i\u0000v\u0000e\u0000:\u0000 \u0000n\u0000o\u0000 \u0000a\u0000p\u0000p\u0000r\u0000o\u0000v\u0000a\u0000l\u0000/\u0000a\u0000c\u0000t\u0000i\u0000o\u0000n\u0000,\u0000 \u0000o\u0000r\u0000i\u0000g\u0000i\u0000n\u0000a\u0000l\u0000 \u00003\u0000 \u0000l\u0000i\u0000n\u0000k\u0000s\u0000 \u0000r\u0000e\u0000t\u0000a\u0000i\u0000n\u0000e\u0000d\u0000 \u0000P\u0000A\u0000S\u0000S\u0000",
+    "\u0000",
+    "\u0000B\u0000r\u0000o\u0000w\u0000s\u0000e\u0000r\u0000 \u0000i\u0000n\u0000d\u0000e\u0000p\u0000e\u0000n\u0000d\u0000e\u0000n\u0000t\u0000 \u0000S\u0000Q\u0000L\u0000:\u0000 \u00005\u0000 \u0000s\u0000u\u0000c\u0000c\u0000e\u0000s\u0000s\u0000f\u0000u\u0000l\u0000 \u0000i\u0000m\u0000p\u0000o\u0000r\u0000t\u0000s\u0000,\u0000 \u00004\u0000 \u0000e\u0000v\u0000e\u0000n\u0000t\u0000 \u0000l\u0000i\u0000n\u0000k\u0000s\u0000,\u0000 \u00001\u0000 \u0000a\u0000p\u0000p\u0000r\u0000o\u0000v\u0000a\u0000l\u0000,\u0000 \u00001\u0000 \u0000a\u0000p\u0000p\u0000l\u0000i\u0000e\u0000d\u0000 \u0000a\u0000c\u0000t\u0000i\u0000o\u0000n\u0000,\u0000 \u0000s\u0000u\u0000m\u0000 \u00001\u00005\u00006\u00005\u00000\u00000\u00000\u0000 \u0000P\u0000A\u0000S\u0000S\u0000",
+    "\u0000",
+    "\u0000"
+  ],
+  "sql_verification_sha256": "54becc092949ab2b3fc7d0563d4ad779c2f7bac226de350b373c1738b468c648"
+}
