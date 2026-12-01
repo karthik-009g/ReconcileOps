@@ -16,6 +16,19 @@ $output = $null
 function Check-Exit([string]$step) {
     if ($LASTEXITCODE -ne 0) { throw "$step failed with exit $LASTEXITCODE" }
 }
+function Invoke-Native([scriptblock]$Command, [string]$LogFile = "") {
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        if ($LogFile) {
+            & $Command 2>&1 | ForEach-Object { $_.ToString() } | Tee-Object -FilePath $LogFile
+        } else {
+            & $Command 2>&1 | ForEach-Object { $_.ToString() }
+        }
+    } finally {
+        $ErrorActionPreference = $prev
+    }
+}
 try {
     $head = (git rev-parse HEAD).Trim()
     Check-Exit "git revision"
@@ -55,11 +68,11 @@ try {
     $env:E2E_FALLBACK_CONTROL = "false"
     $env:E2E_OUTPUT = Join-Path $output "browser"
     $argsList = @("-p",$project,"-f","docker-compose.yml","-f","docker-compose.app.yml","-f","docker-compose.local-app.yml")
-    docker compose @argsList config --quiet
+    Invoke-Native { docker compose @argsList config --quiet }
     Check-Exit "Compose config"
-    docker compose @argsList build 2>&1 | Tee-Object -FilePath (Join-Path $output "compose-build.log")
+    Invoke-Native { docker compose @argsList build } (Join-Path $output "compose-build.log")
     Check-Exit "Compose build"
-    docker compose @argsList up -d --wait --wait-timeout 180
+    Invoke-Native { docker compose @argsList up -d --wait --wait-timeout 180 }
     Check-Exit "Four healthy services"
     docker compose @argsList ps --format json | Set-Content (Join-Path $output "compose-services.json")
     Check-Exit "Compose state"
@@ -67,41 +80,41 @@ try {
     Check-Exit "DB revision"
     if ($rev -ne "0008_reset_scope") { throw "Unexpected migration revision: $rev" }
     $rev | Set-Content (Join-Path $output "migration.txt")
-    docker compose @argsList exec -T worker python -m app.worker --healthcheck
+    Invoke-Native { docker compose @argsList exec -T worker python -m app.worker --healthcheck }
     Check-Exit "Worker heartbeat"
     # Create ephemeral credentials inside the disposable API container, copy only to a new temp folder.
-    docker compose @argsList exec -T api mkdir -m 700 /tmp/reconcileops-fixture
+    Invoke-Native { docker compose @argsList exec -T api mkdir -m 700 /tmp/reconcileops-fixture }
     Check-Exit "Fixture directory"
-    docker compose @argsList exec -T api python -m scripts.browser_fixture create /tmp/reconcileops-fixture/fixture.json
+    Invoke-Native { docker compose @argsList exec -T api python -m scripts.browser_fixture create /tmp/reconcileops-fixture/fixture.json }
     Check-Exit "Synthetic fixture"
     $fixtureDir = (New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ($project + "_credentials"))).FullName
-    docker compose @argsList cp api:/tmp/reconcileops-fixture/. $fixtureDir
+    Invoke-Native { docker compose @argsList cp api:/tmp/reconcileops-fixture/. $fixtureDir }
     Check-Exit "Copy synthetic fixture"
     $env:E2E_FIXTURE = Join-Path $fixtureDir "fixture.json"
     if (!(Test-Path $env:E2E_FIXTURE)) { throw "Fixture copy missing" }
     Push-Location (Join-Path $root "frontend")
     try {
-        & $npm.Source ci
+        Invoke-Native { & $npm.Source ci }
         Check-Exit "Frontend exact lock"
-        & $npm.Source run lint
+        Invoke-Native { & $npm.Source run lint }
         Check-Exit "Frontend lint"
-        & $npm.Source test
+        Invoke-Native { & $npm.Source test }
         Check-Exit "Frontend unit tests"
-        & $npm.Source run build
+        Invoke-Native { & $npm.Source run build }
         Check-Exit "Frontend build"
-        & $npm.Source audit --audit-level=high
+        Invoke-Native { & $npm.Source audit --audit-level=high }
         Check-Exit "Frontend dependency audit"
     } finally { Pop-Location }
     Push-Location (Join-Path $root "frontend/e2e")
     try {
-        & $npm.Source ci
+        Invoke-Native { & $npm.Source ci }
         Check-Exit "Playwright exact lock"
-        & $npm.Source exec -- playwright install chromium
+        Invoke-Native { & $npm.Source exec -- playwright install chromium }
         Check-Exit "Chromium installation"
-        & $npm.Source test 2>&1 | Tee-Object -FilePath (Join-Path $output "browser.log")
+        Invoke-Native { & $npm.Source test } (Join-Path $output "browser.log")
         Check-Exit "Browser integration"
     } finally { Pop-Location }
-    docker compose @argsList exec -T api python -m scripts.browser_fixture verify /tmp/reconcileops-fixture/fixture.json 2>&1 | Tee-Object -FilePath (Join-Path $output "sql-verification.log")
+    Invoke-Native { docker compose @argsList exec -T api python -m scripts.browser_fixture verify /tmp/reconcileops-fixture/fixture.json } (Join-Path $output "sql-verification.log")
     Check-Exit "Independent persisted SQL verification"
     $after = git status --porcelain --untracked-files=normal
     Check-Exit "Final git status"
@@ -110,7 +123,7 @@ try {
     Write-Host "Clean candidate drill PASS: $output"
     Write-Host "This is runtime evidence only; independent developer exercise and human review remain separate."
 } finally {
-    if ($argsList) { docker compose @argsList down }
+    if ($argsList) { Invoke-Native { docker compose @argsList down } }
     if ($fixtureDir -and (Test-Path $fixtureDir)) {
         # Remove only the exact new synthetic credential directory created above.
         Remove-Item -LiteralPath $fixtureDir -Recurse -Force

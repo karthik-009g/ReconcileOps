@@ -11,6 +11,19 @@ $project = "reconcileops_verify_" + ([Guid]::NewGuid().ToString("N").Substring(0
 function Check-Exit([string]$step) {
     if ($LASTEXITCODE -ne 0) { throw "$step failed with exit $LASTEXITCODE" }
 }
+function Invoke-Native([scriptblock]$Command, [string]$LogFile = "") {
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        if ($LogFile) {
+            & $Command 2>&1 | ForEach-Object { $_.ToString() } | Tee-Object -FilePath $LogFile
+        } else {
+            & $Command 2>&1 | ForEach-Object { $_.ToString() }
+        }
+    } finally {
+        $ErrorActionPreference = $prev
+    }
+}
 try {
     $head = (git rev-parse HEAD).Trim()
     Check-Exit "git revision"
@@ -31,18 +44,18 @@ try {
     $env:LOCAL_CI_OUTPUT = $output
     $argsList = @("-p",$project,"-f","docker-compose.yml","-f","docker-compose.local-ci.yml")
     $head | Set-Content (Join-Path $output "candidate-sha.txt")
-    docker compose @argsList config --quiet
+    Invoke-Native { docker compose @argsList config --quiet }
     Check-Exit "Compose config"
-    docker compose @argsList build checks
+    Invoke-Native { docker compose @argsList build checks }
     Check-Exit "Verification image build"
-    docker compose @argsList up -d --wait --wait-timeout 120 db
+    Invoke-Native { docker compose @argsList up -d --wait --wait-timeout 120 db }
     Check-Exit "Isolated database"
-    docker compose @argsList run --rm --no-deps checks 2>&1 | Tee-Object -FilePath (Join-Path $output "backend.log")
+    Invoke-Native { docker compose @argsList run --rm --no-deps checks } (Join-Path $output "backend.log")
     Check-Exit "Backend verification"
     Write-Host "Local backend evidence: $output"
     Write-Host "Independent developer exercise and browser/Compose verification remain separate."
 } finally {
-    if ($argsList) { docker compose @argsList down }
+    if ($argsList) { Invoke-Native { docker compose @argsList down } }
     foreach ($name in $names) { [Environment]::SetEnvironmentVariable($name,$saved[$name],"Process") }
     Pop-Location
 }

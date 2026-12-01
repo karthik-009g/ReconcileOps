@@ -4,12 +4,12 @@ This is a source-reviewed handoff, not an execution receipt. Use the actual owne
 
 ## 1. Select and pin a candidate
 
-Choose the reviewed 40-character development commit from PR #5 at the time of acceptance. Use a new directory, with Docker Desktop running, Node v24.20.0, Git, port 3000 free and enough disk for Docker builds, npm and Chromium. The native host Python used below is only for the standard-library scanner/checker; the application drill uses Python 3.12 in Docker. No provider credential is required.
+Choose the reviewed 40-character development commit from PR #5 at the time of acceptance. Use a new directory, with Docker Desktop running, Node v24.20.0, Git, port 3000 free and enough disk for Docker builds, npm and Chromium. On Windows, clone with `-c core.autocrlf=false` so checked-out files preserve canonical LF bytes matching locked blueprint and receipt SHA-256 digests. The native host Python used below is only for the standard-library scanner/checker; the application drill uses Python 3.12 in Docker. No provider credential is required.
 
 ```powershell
 $candidate = Read-Host "Reviewed 40-character candidate SHA"
 if ($candidate -notmatch '^[0-9a-f]{40}$') { throw "Invalid SHA" }
-git clone --branch engineering/controlled-resolution https://github.com/karthik-009g/ReconcileOps.git ReconcileOps-acceptance
+git clone -c core.autocrlf=false --branch engineering/controlled-resolution https://github.com/karthik-009g/ReconcileOps.git ReconcileOps-acceptance
 if ($LASTEXITCODE -ne 0) { throw "Clone failed" }
 Set-Location ReconcileOps-acceptance
 git checkout --detach $candidate

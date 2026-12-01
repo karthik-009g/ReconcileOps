@@ -1,9 +1,9 @@
 # Owner-local acceptance handoff — T01/T29/T37/T39/T42/T44
 
-Remote CI cannot verify the owner's Windows machine or independent developer work. Use a fresh clone in a new folder, never overwrite existing local work. Choose a reviewed candidate SHA after the development batch, not an arbitrary old SHA.
+Remote CI cannot verify the owner's Windows machine or independent developer work. Use a fresh LF clone (`-c core.autocrlf=false`) in a new folder, never overwrite existing local work. Choose a reviewed candidate SHA after the development batch, not an arbitrary old SHA.
 
 ```powershell
-git clone --branch engineering/controlled-resolution https://github.com/karthik-009g/ReconcileOps.git ReconcileOps-acceptance
+git clone -c core.autocrlf=false --branch engineering/controlled-resolution https://github.com/karthik-009g/ReconcileOps.git ReconcileOps-acceptance
 Set-Location ReconcileOps-acceptance
 git rev-parse HEAD
 git status --porcelain

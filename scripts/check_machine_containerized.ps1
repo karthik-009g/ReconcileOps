@@ -15,14 +15,18 @@ function Check-Native {
         $script:Failures++
         return
     }
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
     try {
-        & $Exe @Argv
+        & $Exe @Argv 2>&1 | ForEach-Object { $_.ToString() }
         $code = $LASTEXITCODE
         Write-Output "EXIT: $code"
         if ($code -ne 0) { $script:Failures++ }
     } catch {
         Write-Output 'EXIT: 1 (command failed)'
         $script:Failures++
+    } finally {
+        $ErrorActionPreference = $prevEap
     }
 }
 function Check-Clean {
@@ -60,7 +64,7 @@ if ($InstallUvInContainer) {
     # Image must already exist locally; package download may need network.
     Check-Native -Exe docker -Argv @('image','inspect','--format','{{.Id}} {{json .RepoDigests}}',$ToolImage)
     Check-Native -Exe docker -Argv @('run','--rm','--pull=never','--entrypoint','sh',$ToolImage,
-        '-ec','python --version; python -c "import sys; assert sys.version_info[:2] == (3, 12)"; pip install --no-cache-dir uv==0.13.10; uv --version')
+        '-ec',"python --version; python -c 'import sys; assert sys.version_info[:2] == (3, 12)'; pip install --no-cache-dir uv==0.13.10; uv --version")
 } else {
     Write-Output 'Container toolchain not checked: use -InstallUvInContainer to explicitly permit a disposable package install.'
     $script:Failures++
