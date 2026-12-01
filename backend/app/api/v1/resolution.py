@@ -24,8 +24,17 @@ class DecisionBody(ApplyBody):
 
 
 def failure(exc):
-    status={"NOT_FOUND":404,"FORBIDDEN":403,"SELF_REVIEW":403,"UNAUTHENTICATED":401,
-            "INVALID_DECISION":422,"INVALID_IDEMPOTENCY_KEY":422,"LIVE_DISABLED":503}.get(exc.code,409)
+    status={
+        "NOT_FOUND":404,
+        "FORBIDDEN":403,
+        "SELF_REVIEW":403,
+        "CAMPAIGN_UNAUTHORIZED":403,
+        "MODEL_NOT_ALLOWED":403,
+        "UNAUTHENTICATED":401,
+        "INVALID_DECISION":422,
+        "INVALID_IDEMPOTENCY_KEY":422,
+        "LIVE_DISABLED":503,
+    }.get(exc.code,409)
     return ApiError(status,exc.code,"Resolution request could not be completed.")
 
 
