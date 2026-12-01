@@ -136,19 +136,28 @@ Operational notes are useful leads but not authoritative accounting records. Rec
 
 The frozen synthetic corpus contains **120 contexts, 1,076 candidate pairs and 100 positive labels**, with six template families separated across training, validation and test splits. The experimental logistic model uses eight visible-evidence features, standardized inputs and L2 regularization; a shallow random forest serves as an offline challenger.
 
-| Held-out TEST metric | Heuristic | Logistic regression | Random forest |
-| --- | ---: | ---: | ---: |
-| Recall@1 | 31.67% | 46.67% | 5.00% |
-| Recall@3 | 80.00% | 96.67% | 31.67% |
-| Recall@5 | 100.00% | 100.00% | 85.00% |
-| MRR | 0.6000 | 0.7306 | 0.3364 |
-| AP | 0.2522 | 0.5709 | 0.1427 |
+| Held-out TEST metric | Heuristic | Logistic regression | Random forest | Random baseline |
+| --- | ---: | ---: | ---: | ---: |
+| Recall@1 | 31.67% | 46.67% | 5.00% | 0.00% |
+| Recall@3 | 80.00% | 96.67% | 31.67% | 21.67% |
+| Recall@5 | 100.00% | 100.00% | 85.00% | 46.67% |
+| MRR | 0.6000 | 0.7306 | 0.3364 | 0.2439 |
+| AP (scored pool) | 0.2522 | 0.5709 | 0.1427 | 0.0887 |
 
-The logistic model achieved higher observed test retrieval metrics, including a 16.67-percentage-point improvement in Recall@3. However, both heuristic and logistic ranking achieved 75% validation Recall@3. The logistic model did not satisfy the predetermined validation improvement threshold, so **the heuristic remains the selected runtime default**. Test results were not used to override model selection.
+Across the 30 positive TEST contexts (10 no-positive contexts are tracked separately without fabricated recall), budget-limited retrieval (`k = 1, 3, 5`) gave:
+- **Heuristic (runtime default)**: `20 / 4 / 0` censored failures at `k = 1 / 3 / 5`, `26/30` positive contexts reached at `k = 3`, mean `1.85` inspections among budget-3 successes (`2.13` at `k = 5`).
+- **Logistic regression**: `15 / 1 / 0` censored failures at `k = 1 / 3 / 5`, `29/30` positive contexts reached at `k = 3`, mean `1.55` inspections among budget-3 successes (`1.63` at `k = 5`).
 
-The experimental logistic artifact is stored as strict numeric JSON rather than executable pickle. Its reproduction was byte-identical with zero observed score deviation over 718 train/validation pairs. Missing or invalid model artifacts explicitly fall back to heuristic ordering.
+The logistic model achieved higher observed test retrieval metrics, including a 16.67-percentage-point improvement in Recall@3. However, both heuristic and logistic ranking achieved 75.00% validation Recall@3 (MRR `0.6452` vs `0.6655`), so the logistic model did not satisfy the predetermined `>= 0.03` validation Recall@3 improvement threshold. **The heuristic remains the selected runtime default**, and test results were not used to override model selection.
 
-See the [model card](docs/evaluation/MODEL_CARD.md) and [ranking report](docs/evaluation/RANKER_REPORT.md) for methodology, metrics and limitations.
+**Failure analysis and H1 vs H2 separation:**
+- Five concrete budget-3 TEST misses are documented in `docs/evaluation/RANKER_REPORT.md` (`RK-AM-008`, `RK-AM-015`, `RK-AM-019`, `RK-IC-002` under `HEURISTIC`; `RK-AM-011` under `LOGISTIC`), showing both displaced second positives and complete budget-3 misses where negative notes scored `0.5057–0.5794`. High navigation scores never confer accounting authority.
+- **H1 (retrieval relevance)**: learned ranking improved observed held-out TEST retrieval metrics in this small synthetic corpus, but failed the validation selection criterion (`NOT_SELECTED`).
+- **H2 (adaptive live agent benefit)**: remains **untested** because live provider execution (`T25`, `T27`, `T36`) is disabled and authorization-blocked.
+
+The experimental logistic artifact is stored as strict numeric JSON rather than executable pickle. On the original Linux CI build (`T48`, `bfa8ad4`), reproduction was byte-identical with zero score deviation over 718 train/validation pairs (`2.78e-16` sklearn/JSON parity); in the local Windows Docker clean-clone verification (`T52`, `32516b8`), numerical reproduction passed well within the `1e-8` criterion (`max_learned_score_delta = 1.94e-14`, `byte_identical_ranker = false`), leaving the frozen `ranker-v1` artifact (`4d241687...`) and `HEURISTIC` runtime default unchanged. Missing or invalid model artifacts explicitly fall back to heuristic ordering.
+
+See the [model card](docs/evaluation/MODEL_CARD.md), [ranking report](docs/evaluation/RANKER_REPORT.md), and [evidence-budget table](docs/architecture/WORKBENCH.md#evidence-budget-frozen-ranking-test) for full methodology, metrics, failures and limitations.
 
 ### Offline financial investigation
 
@@ -159,23 +168,24 @@ See the [model card](docs/evaluation/MODEL_CARD.md) and [ranking report](docs/ev
 | Corrected same-case regression: valid proposals | 6/6 | 6/6 |
 | Corrected same-case regression: appropriate abstentions | 6/6 | 6/6 |
 
-The initial negative outcome is retained. The corrected regression followed a documented source-map contract interpretation and used the same exposed cases. It is not independent generalization evidence or proof of live adaptive AI performance.
+The initial negative outcome (`OFFLINE_HELDOUT_V1.md`) is retained unchanged. The corrected regression (`T28`) followed a documented provider-map contract interpretation (`docs/audit/PROVIDER_MAP_COMPATIBILITY.md`) and used the same exposed cases with unchanged labels. It is not independent generalization evidence or proof of live adaptive AI performance.
 
 [Initial held-out evaluation](docs/evaluation/OFFLINE_HELDOUT_V1.md) · [Corrected regression](docs/evaluation/OFFLINE_REGRESSION_RECONCILIATION.md)
 
 ### Engineering verification
 
-Recorded development-candidate evidence as of November 30, 2026:
+Local clean-clone candidate evidence as of December 1, 2026 (runtime candidate `32516b8e31103ca93acb7056f3f109a4f09be829`, CP107 receipt/ledger baseline `53316b6f6a41bfc3d6894ced5f33aad9e3cfba0b` + CP108 `T40` closure):
 
 | Verification | Recorded result |
 | --- | --- |
-| PostgreSQL-backed financial regression | 306 tests passed; 7–8 non-failing warnings across fresh runs ([CI execution](https://github.com/karthik-009g/ReconcileOps/actions/runs/46490473294)) |
-| Browser integration | 4 journeys passed, including independent persisted SQL verification ([CI execution](https://github.com/karthik-009g/ReconcileOps/actions/runs/46448690746)) |
-| Four-service Compose integration | Passed on an earlier candidate ([CI execution](https://github.com/karthik-009g/ReconcileOps/actions/runs/46186779868)) |
-| Strict task evidence audit | 36/36 direct recorded PASS receipts verified ([CI execution](https://github.com/karthik-009g/ReconcileOps/actions/runs/46490473340)) |
-| Release acceptance | Not released; local and independent review gates remain open |
+| Machine & LF checkout preflight (`T01`) | Passed exit `0` (`check_machine_containerized.ps1 -InstallUvInContainer`; Git `2.49.0`, Node `v24.20.0`, npm `11.19.0`, Docker `29.9.2`, Compose `v5.6.1`, `python:3.12-slim` + `uv 0.13.10`) |
+| PostgreSQL-backed financial & ML regression | `306` pytest passed (`7` non-failing warnings, `126.22s`), Ruff clean, `F02` reversed-sign mutation FAIL→restored PASS, `27` DEV executed cases (`3` import-only excluded; `tp=6, fn=0, fp=0, tn=8`), `6/6` offline paired valid proposals and `6/6` abstentions per arm, numerical model reproduction PASS (`1.94e-14`, `HEURISTIC`), `40`-context ranking verification |
+| Four-service Compose & browser integration (`T37`/`T39`) | `local_full_ci.ps1` exited `0` (`drill-verdict.txt = PASS`): `api`, `db`, `frontend`, `worker` healthy, migration `0008_reset_scope`, worker `--healthcheck` PASS, `3/3` frontend unit tests, lint/build, `0` high+ `npm audit` vulnerabilities, `4/4` Chromium journeys (`22.7s`), independent SQL (`5` imports, `4` links, `1` approval, `1` applied action, `1565000` paise PASS) and rejection/stale negative controls PASS |
+| Secret & build artifact scan (`T37`) | `scripts/scan_secrets.py --build frontend/.next` scanned `1,081` files with `0` findings (exit `0`) |
+| Blueprint & strict task receipt audit (CP107 `53316b6` + CP108 `T40`) | `check_blueprint_contract.py` PASS (`52` tasks, `101.5` planned hours, v2.2-A1 hashes unchanged); `audit_receipts.py` verified **40/40** direct recorded PASS receipts (up from `39/39` at CP107 `53316b6`; `G1`: `0` BASE / `0` FULL blockers; `G2`: `1` BASE `T29` / `2` FULL `T25, T27`; `G3`: `4` BASE `T29, T41, T42, T44` / `4` FULL `T25, T27, T36, T43`), plus `3` completed checkpoint decisions (`T06`, `T17`, `T30`) and `9` open/blocked tasks (`84.24%` PASS-only / `85.71%` incl. decisions) |
+| Release acceptance | `NOT_RELEASED`; human-dependent BASE gates (`T29`, `T41`, `T42`, `T44`, `T45`) and authorization-dependent FULL gates (`T25`, `T27`, `T36`, `T43`) remain open |
 
-All 29 workflows succeeded on candidate `ea57c8dcc1a9c5c7afedb4427301982522c3862d`, including the [remote clean-candidate drill](https://github.com/karthik-009g/ReconcileOps/actions/runs/46490473446). These are historical, candidate-specific synthetic results, not a claim that all checks are green on the latest branch head. See the [status log](docs/STATUS.md) and [GitHub Actions](https://github.com/karthik-009g/ReconcileOps/actions) for current execution details.
+Historical remote CI reference: `29/29` GitHub Actions workflows succeeded on historical candidates [`ea57c8dcc1a9c5c7afedb4427301982522c3862d`](https://github.com/karthik-009g/ReconcileOps/actions/runs/46490473446) (Nov 30, 2026; `36/36` receipts at that checkpoint) and `146084e` / `2318e5d` (Dec 1, 2026). Local commits `32516b8` and `53316b6` have not been pushed to remote CI (`T43` requires explicit push authorization on the final candidate). See the [status log](docs/STATUS.md) and [GitHub Actions](https://github.com/karthik-009g/ReconcileOps/actions) for historical remote runs.
 
 ## Getting started
 
@@ -183,25 +193,27 @@ The complete workbench is currently on the `engineering/controlled-resolution` d
 
 ### Prerequisites
 
-Git, Docker Desktop with Compose, and a running Docker daemon. The optional native demo-seeding commands require Python 3.12 and [uv](https://docs.astral.sh/uv/). The Windows verification drill additionally requires Node.js and npm as specified in the local verification guide.
+Git, Docker Desktop with Compose, a running Docker daemon, and port `3000` free. The full local clean-clone drill requires **Node.js `v24.20.0`** and npm (enforced by `scripts/local_full_ci.ps1`). The optional native demo-seeding commands and read-only verification scripts use Python 3.12 and [uv](https://docs.astral.sh/uv/) (for `seed_demo`) or a host Python 3 interpreter (standard-library only for `scan_secrets.py`, `check_blueprint_contract.py`, and `audit_receipts.py`).
 
 ### Run the synthetic workbench
 
+On Windows, clone with `-c core.autocrlf=false` so checked-out files preserve canonical LF line endings matching the locked blueprint and receipt SHA-256 digests:
+
 ```powershell
-git clone --branch engineering/controlled-resolution https://github.com/karthik-009g/ReconcileOps.git
+git clone -c core.autocrlf=false --branch engineering/controlled-resolution https://github.com/karthik-009g/ReconcileOps.git
 cd ReconcileOps
 Copy-Item .env.example .env
 ```
 
-Before starting the services, edit `.env` locally. Replace the sample database password and authentication secrets with distinct random values, keep both database URLs consistent with the selected password, set `FRONTEND_ORIGIN=http://localhost:3000`, and leave `LIVE_ENABLED=false`. See the [Compose demo guide](docs/COMPOSE_DEMO.md) for required configuration.
+Before starting the services, edit `.env` locally. Replace the sample database password and authentication secrets (`POSTGRES_PASSWORD`, `JWT_SECRET`, `CSRF_SECRET` — 32+ bytes recommended) with distinct random values, keep `DATABASE_URL` (host `localhost`) and `COMPOSE_DATABASE_URL` (host `db`) consistent with the selected password and database (`reconcileops_demo`), set `FRONTEND_ORIGIN=http://localhost:3000`, and leave `LIVE_ENABLED=false`. See the [Compose demo guide](docs/COMPOSE_DEMO.md) for required configuration.
 
 ```powershell
 docker compose -f docker-compose.yml -f docker-compose.app.yml up -d --build --wait
 ```
 
-Open **http://localhost:3000**. The application API is internal to the Compose network in this configuration. Database migrations run as a one-shot prerequisite.
+Open **http://localhost:3000**. In this Compose overlay, `migrate` runs `alembic upgrade head` once before startup, `db`, `api`, `worker`, and `frontend` are the four steady services, and the API is internal to the Compose network.
 
-To create synthetic analyst and reviewer identities and import the demo dataset, set distinct local `DEMO_ANALYST_PASSWORD` and `DEMO_REVIEWER_PASSWORD` environment variables (at least 12 characters each), then run:
+To create synthetic analyst and reviewer identities and import the frozen `F02` demo dataset, set distinct local `DEMO_ANALYST_PASSWORD` and `DEMO_REVIEWER_PASSWORD` environment variables (at least 12 characters each), then run:
 
 ```powershell
 cd backend
@@ -209,21 +221,27 @@ uv sync --locked
 uv run --locked python -m scripts.seed_demo --import-demo
 ```
 
-See the [demo guide](docs/COMPOSE_DEMO.md) for account setup and safe reset procedures. Do not commit `.env` or use real payment data. Avoid `docker compose down -v` unless you explicitly intend to delete the associated volumes.
+See the [demo guide](docs/COMPOSE_DEMO.md) for account setup and safe installation-bound reset procedures (`scripts/reset_demo.py`). Do not commit `.env` or use real payment data. Avoid `docker compose down -v` unless you explicitly intend to delete the associated volumes.
 
 ## Development and testing
 
-On a clean Windows checkout with the required tools installed, run the isolated verification drill from the repository root:
+On a clean LF Windows checkout (`-c core.autocrlf=false`) with Docker running, Node.js `v24.20.0`, and port `3000` free, run the preflight and isolated verification sequence from the repository root (consistent with `docs/CP83_OWNER_LOCAL_RUNBOOK.md`):
 
 ```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check_machine_containerized.ps1 -InstallUvInContainer
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\local_full_ci.ps1
+python scripts/scan_secrets.py --build frontend/.next
+python scripts/check_blueprint_contract.py
+python scripts/audit_receipts.py --candidate (git rev-parse HEAD) --out "$env:TEMP\receipt-diagnostics.json"
 ```
 
-The drill is designed to exercise backend tests, PostgreSQL migrations, financial mutation controls, offline evaluation, model reproduction, container readiness, frontend checks and Chromium journeys. It uses isolated Compose resources and does not delete the ordinary demo database. Final owner-local execution remains an acceptance requirement.
+The backend-only helper (`.\scripts\local_backend_ci.ps1`) or full drill (`.\scripts\local_full_ci.ps1`) runs locked Python 3.12 / `uv` inside Docker (no native Python/uv needed for the drill itself), exercises PostgreSQL migrations, `306` backend/ML tests, the `F02` mutation control, offline evaluation, numerical model reproduction, four-service Compose readiness, frontend lint/unit/build/`npm audit`, and all four Chromium E2E journeys with independent SQL verification. Each helper refuses a dirty checkout, writes logs/artifacts outside the checkout, stops only its own Compose project, and leaves ordinary demo volumes untouched. See [local verification](docs/LOCAL_VERIFICATION.md), [CP83 owner-local runbook](docs/CP83_OWNER_LOCAL_RUNBOOK.md), and [owner-local acceptance](docs/OWNER_LOCAL_ACCEPTANCE.md).
 
-The full drill uses the locked Python/uv environment in Docker; native Python and uv are not required for that drill. It refuses a dirty checkout, writes evidence outside the checkout, stops only its own Compose projects and retains isolated volumes. Keep port 3000 free. See [local verification](docs/LOCAL_VERIFICATION.md) and [owner-local acceptance](docs/OWNER_LOCAL_ACCEPTANCE.md) for detailed requirements and expected evidence.
+### Demonstration and worked trace
 
-A 7.88-second authentic unedited automated browser capture is documented in [demo evidence](docs/DEMO_CAPTURE.md). It is not an explanatory presentation or final owner-local proof.
+The offline demonstration walks through the frozen `F02` (`PO-1001`) synthetic case (`₹15,700.00` computed from `EV-1` `+₹17,000.00`, `EV-2` `−₹300.00`, `EV-3` `−₹1,000.00` vs `₹15,650.00` declared/bank `BK-1`, `−₹50.00` `AMOUNT_MISMATCH`), contrasts untrusted `NOTE-1` (escaped XSS payload, navigation relevance only under `HEURISTIC` budget 3) against authoritative `MAP-1` (`TYPED_PROVIDER_MAP`), demonstrates `AGENT_LIVE` refusal (`503 LIVE_DISABLED`), executes the `FIXTURE` worker investigation to link `EV-4` (`−₹50.00` reserve) via `LINK_EXISTING_EVENT`, enforces analyst self-approval denial (`403`), applies the verified link atomically as a separate reviewer (`MATCHED` / `RESOLVED_BY_ACTION`, `₹15,650.00` / `1565000` paise, idempotent replay), and verifies negative rejection and stale-revision (`409`) controls in PostgreSQL.
+
+Authentic execution evidence includes a `7.88`-second unedited CI Chromium capture (Run `46448690746`, artifact `15393500852`, candidate `c22dd69`), a `94`-second 1920×1080 paused-frame captioned explanatory draft generated from those stills, and the `22.7`-second local four-journey Playwright execution on `32516b8` (`CP107`). See [demo evidence and scripts](docs/DEMO_CAPTURE.md) for the complete 3-minute and 10-minute presentation outlines, worked trace, and artifact hashes. `T41` remains `IN_PROGRESS` pending `T29` and owner-paced presentation review.
 
 ## Repository structure
 
@@ -254,11 +272,15 @@ ReconcileOps/
 
 | Document | Description |
 | --- | --- |
-| [Local demo](docs/COMPOSE_DEMO.md) | Run and seed the synthetic workbench |
+| [Workbench architecture](docs/architecture/WORKBENCH.md) | Source-derived boundaries, data dictionary and evidence-budget table |
+| [Local demo](docs/COMPOSE_DEMO.md) | Run, seed and safely reset the synthetic workbench |
+| [Demo scripts and trace](docs/DEMO_CAPTURE.md) | Worked `PO-1001` trace, 3/10-minute offline scripts and capture evidence |
+| [Local verification](docs/LOCAL_VERIFICATION.md) | Windows LF clean-clone verification helpers and checklist |
+| [Owner-local runbook](docs/CP83_OWNER_LOCAL_RUNBOOK.md) | Pinned-SHA console, secret scan and strict receipt commands |
 | [Engineering blueprint](RECONCILEOPS_FROM_ZERO_TO_RELEASE.md) | Architecture, implementation scope and acceptance criteria |
 | [Architecture decisions](docs/adr/) | Documented technical and financial design decisions |
 | [Model card](docs/evaluation/MODEL_CARD.md) | Ranking features, data, model selection and safety constraints |
-| [Ranking evaluation](docs/evaluation/RANKER_REPORT.md) | Offline ranking experiment and analysis |
+| [Ranking evaluation](docs/evaluation/RANKER_REPORT.md) | Offline ranking experiment and failure analysis |
 | [Current status](docs/STATUS.md) | Candidate-specific verification and outstanding issues |
 | [Acceptance ledger](TASK_LEDGER.csv) | Task-level evidence and release dependencies |
 | [Remaining issues](docs/audit/T40_REMAINING_ISSUES.md) | Prioritized remaining blockers |
@@ -268,9 +290,12 @@ ReconcileOps/
 
 Start with [README_FIRST.md](README_FIRST.md), [AGENTS.md](AGENTS.md), and [AUDIT_REMEDIATION.md](AUDIT_REMEDIATION.md) for the locked scope and acceptance rules.
 
-ReconcileOps currently targets synthetic INR payout reconciliation with one-to-one payout-to-bank matching and one supported correction type. It is not a banking system, payment processor, or general ledger.
+ReconcileOps currently targets synthetic INR payout reconciliation with one-to-one payout-to-bank matching and one supported internal correction action (`LINK_EXISTING_EVENT`). It is not a banking system, payment processor, or general ledger. Multi-currency settlements, external money movement, grouped bank matching, accepted-exception closure, and production deployment are outside the demonstrated scope.
 
-Live provider integration, fresh independent generalization testing, final local verification and independent human acceptance remain outstanding. The observed ranking metrics cannot be extrapolated to real-world analyst productivity or financial risk. Multi-currency settlements, external money movement, grouped bank matching, and production deployment are outside the demonstrated scope.
+The observed ranking metrics cannot be extrapolated to real-world analyst productivity, financial accuracy, or calibrated financial confidence; `HEURISTIC` remains the selected runtime default and `H2` (adaptive live investigation) remains untested. The current candidate is `NOT_RELEASED`:
+
+- **Human-dependent BASE gates open**: `T29` (independent developer bug/test exercise, `NOT_STARTED`), `T41` (human explanatory presentation and `T29` dependency, `IN_PROGRESS`), `T42` (independent defense, 33 blueprint questions, manual feature/score calculation and test repair, `NOT_STARTED`), `T44` (final independent human semantic review and final-SHA verification, `NOT_STARTED`), and `T45` (release decision checkpoint, `NOT_STARTED`). (`T40` post-`T39` engineering triage is closed in CP108.)
+- **Authorization-dependent FULL gates blocked**: `T25` (actual provider adapter), `T27` (live paired discovery proof), `T36` (authorized held-out live campaign), and `T43` (explicitly authorized push and remote CI on the final candidate).
 
 ## Author
 

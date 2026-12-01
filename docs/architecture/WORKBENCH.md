@@ -1,6 +1,6 @@
 # Architecture and data flow — ReconcileOps
 
-Current mode: synthetic offline workbench, NOT_RELEASED. No external money movement or actual provider inference.
+Current mode: synthetic offline workbench, `NOT_RELEASED` (verified runtime `32516b8e31103ca93acb7056f3f109a4f09be829` / CP107 receipts `53316b6f6a41bfc3d6894ced5f33aad9e3cfba0b` `39/39` + CP108 `T40` closure = `40/40` direct strict receipts verified). No external money movement or actual provider inference.
 
 ```mermaid
 flowchart TD
@@ -30,7 +30,7 @@ The diagram is derived from the current route, service and schema layout, not a 
 
 | Stage | Source | Responsibility |
 |---|---|---|
-| Browser trust boundary | `frontend/src/app/api/proxy/[...path]/route.ts`, `api/csrf/route.ts` | allowlisted server proxy, session and request protection |
+| Browser trust boundary | `frontend/src/app/api/proxy/[...path]/route.ts`, `frontend/src/app/api/csrf/route.ts` | allowlisted server proxy, session and request protection |
 | Identity and source import | `backend/app/api/v1/auth.py`, `financial.py`, `services/import_service.py` | actor/merchant scope, validated import and revision publication |
 | Snapshot and money rules | `services/revision_service.py`, `services/reconcile_service.py`, `domain/reconciler.py` | pinned source, signed minor-unit arithmetic, deterministic observations and allocation |
 | Investigation | `api/v1/investigations.py`, `services/job_service.py`, `worker.py`, `agent/offline.py` | durable jobs, attempt fencing, explicit offline modes; LIVE disabled |
