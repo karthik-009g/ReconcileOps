@@ -1,0 +1,207 @@
+{
+  "checkpoint": 97,
+  "run_id": 46513546797,
+  "tested_sha": "830be27949d967685faf17cea5028c912e369365",
+  "previous_strict_baseline": "ea57c8dcc1a9c5c7afedb4427301982522c3862d",
+  "development_head": "07e22bedf9342a1f28f01409723750da0b2a1f7a",
+  "completed_at": "2026-11-30T21:10:58Z",
+  "old_workflow_sha256": "75678153107606d2a2bfc9ce830dd9421fc66820111021311cabcd47b4a282f9",
+  "new_workflow_sha256": "da9362e8f7797de1c461265e8120938436ee2ee20ea672a38085f589257da8cd",
+  "strict_before": {
+    "historical": 36,
+    "verified": 29,
+    "stale": [
+      "T31",
+      "T32",
+      "T33",
+      "T34",
+      "T35",
+      "T38",
+      "T51"
+    ],
+    "gates": {
+      "G1": [
+        15,
+        0
+      ],
+      "G2": [
+        27,
+        2
+      ],
+      "G3": [
+        41,
+        4
+      ]
+    }
+  },
+  "receipt_blob_comparisons": [
+    {
+      "task": "T31",
+      "relevant_files": 112,
+      "evidence_files": 2,
+      "changed": [
+        ".github/workflows/frontend.yml"
+      ]
+    },
+    {
+      "task": "T32",
+      "relevant_files": 112,
+      "evidence_files": 2,
+      "changed": [
+        ".github/workflows/frontend.yml"
+      ]
+    },
+    {
+      "task": "T33",
+      "relevant_files": 116,
+      "evidence_files": 3,
+      "changed": [
+        ".github/workflows/frontend.yml"
+      ]
+    },
+    {
+      "task": "T34",
+      "relevant_files": 112,
+      "evidence_files": 2,
+      "changed": [
+        ".github/workflows/frontend.yml"
+      ]
+    },
+    {
+      "task": "T35",
+      "relevant_files": 112,
+      "evidence_files": 2,
+      "changed": [
+        ".github/workflows/frontend.yml"
+      ]
+    },
+    {
+      "task": "T38",
+      "relevant_files": 122,
+      "evidence_files": 1,
+      "changed": [
+        ".github/workflows/frontend.yml"
+      ]
+    },
+    {
+      "task": "T51",
+      "relevant_files": 112,
+      "evidence_files": 3,
+      "changed": [
+        ".github/workflows/frontend.yml"
+      ]
+    }
+  ],
+  "jobs": {
+    "frontend": {
+      "id": 142182958177,
+      "unit_tests": 3,
+      "scan_files": 840,
+      "findings": 0,
+      "npm_vulnerabilities": 0,
+      "proxy_controls": "PASS"
+    },
+    "browser": {
+      "id": 142182957924,
+      "tests": 4,
+      "independent_sql": "5 successful imports, 4 event links, 1 approval, 1 applied action, sum 1565000; rejection/stale negative controls PASS"
+    },
+    "t33": {
+      "id": 142182957958,
+      "tests": 1,
+      "sql": "31 visible cases, one completed FIXTURE job, one proposed correction, three original links, zero approvals/actions; pagination, filters, transport recovery and terminal polling PASS"
+    },
+    "compose": {
+      "id": 142182957315,
+      "tests": 4,
+      "guarded_reset": "PASS",
+      "packaged_model_fallback": "PASS",
+      "sql": "PASS"
+    },
+    "financial": {
+      "id": 142182957899,
+      "tests": 306,
+      "warnings": 7,
+      "checker_tests": 4,
+      "restored_mutation": "PASS"
+    },
+    "diagnostics": {
+      "id": 142182957774,
+      "locked_contract": "PASS"
+    }
+  },
+  "artifacts": [
+    {
+      "name": "receipt-diagnostics",
+      "id": 15423309777,
+      "bytes": 2259,
+      "sha256": "a442b458ca886d4fb5a17b876ad283bd2a216482ec79d7e485805e8aa3292826",
+      "independent_zip_crc": "PASS",
+      "independent_sha256_match": true
+    },
+    {
+      "name": "browser-resolution-screenshot",
+      "id": 15424001171,
+      "bytes": 806376,
+      "sha256": "0b2bc55f48d3974d161b1f31a8c7106c9f83584b5308f811af92e85081d2e29b",
+      "independent_zip_crc": "PASS",
+      "independent_sha256_match": true
+    },
+    {
+      "name": "gate-prospective-receipts",
+      "id": 15424320887,
+      "bytes": 59347,
+      "sha256": "11b1da2b62ce880cf4a66494e63c41f27b9cb96b8e59d95ac1fe31e949cee238",
+      "independent_zip_crc": "PASS",
+      "independent_sha256_match": true
+    },
+    {
+      "name": "frontend-npm-audit",
+      "id": 15424475278,
+      "bytes": 333,
+      "sha256": "0f05f1a2907178a3766d1eb659388b867994169fda3f12f2be1d0e0f95752db2",
+      "independent_zip_crc": "PASS",
+      "independent_sha256_match": true
+    },
+    {
+      "name": "frontend-package-lock",
+      "id": 15424505249,
+      "bytes": 50674,
+      "sha256": "83405cc1e874da06ba42bc7fd0670523b93ec5fad022172b32ab3b449bb9da15",
+      "independent_zip_crc": "PASS",
+      "independent_sha256_match": true
+    },
+    {
+      "name": "browser-package-lock",
+      "id": 15423588705,
+      "bytes": 892,
+      "sha256": "d6721ccc8c727c522f1f08184fb07e4c0bfd5b08cfeaab1bfb0831aaf4f8ff55",
+      "independent_zip_crc": "PASS",
+      "independent_sha256_match": true
+    },
+    {
+      "name": "t33-browser-package-lock",
+      "id": 15422749984,
+      "bytes": 892,
+      "sha256": "d6721ccc8c727c522f1f08184fb07e4c0bfd5b08cfeaab1bfb0831aaf4f8ff55",
+      "independent_zip_crc": "PASS",
+      "independent_sha256_match": true
+    }
+  ],
+  "ranking": {
+    "policy": "HEURISTIC",
+    "model_digest": "673598f1525ec949112e954c22cf193ce31bb1e0ad1c0546a9acc8d3b74aa1c2",
+    "order_digest": "fd54eeec6c2ca7eae0be7c6fcffced926c4d5e1d74141dadbf3d1367fe76bc10",
+    "scores": [
+      "0.469761453824",
+      "0.377703373016",
+      "0.369786706349"
+    ],
+    "ranked_api_sha256": "21e8e1f1546e7c4b15aa5571ea4630c5022759f2bea545cad7ccb577041a7702"
+  },
+  "limitations": [
+    "Prior original receipt files and archived evidence remain untouched. Newly downloaded ZIPs were independently hashed and CRC checked; new raw ZIPs are not committed, only their immutable run IDs, digest inventory and selected verified log facts.",
+    "Receipt rebindings are prospective until exact clean-head strict checker executes after commit.",
+    "No owner-local execution, independent human review, live provider or release authorization."
+  ]
+}
