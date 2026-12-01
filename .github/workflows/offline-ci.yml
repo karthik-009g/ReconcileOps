@@ -1,0 +1,113 @@
+name: Offline CI (zero live calls)
+on:
+  pull_request:
+    branches: [main, engineering/controlled-resolution]
+  push:
+    branches: [engineering/controlled-resolution]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  LIVE_ENABLED: 'false'
+  GEMINI_API_KEY: ''
+  GROQ_API_KEY: ''
+  NEXT_TELEMETRY_DISABLED: '1'
+jobs:
+  backend-ml-and-mock-eval:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      POSTGRES_USER: reconcileops
+      POSTGRES_DB: reconcileops_test
+      COMPOSE_PROJECT_NAME: reconcileops_offline_ci
+      APP_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.10'
+          enable-cache: false
+      - name: Generate disposable database credentials
+        run: |
+          secret=$(openssl rand -hex 24)
+          echo "::add-mask::$secret"
+          echo "POSTGRES_PASSWORD=$secret" >> "$GITHUB_ENV"
+          url="postgresql+psycopg://reconcileops:$secret@127.0.0.1:5432/reconcileops_test"
+          echo "::add-mask::$url"
+          echo "DATABASE_URL=$url" >> "$GITHUB_ENV"
+      - name: Start disposable PostgreSQL 16
+        run: |
+          docker compose config --quiet
+          docker compose up -d --wait --wait-timeout 120 db
+          test "$(docker compose exec -T db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc 'SELECT 1;')" = 1
+      - name: Lint, migrate, and run backend/PG/ML/mock tests
+        working-directory: backend
+        run: |
+          uv sync --locked
+          uv run --locked ruff check .
+          uv run --locked alembic upgrade head
+          uv run --locked alembic current
+          uv run --locked alembic check
+          uv run --locked pytest -q
+          uv run --locked python -m scripts.check_sign_mutation
+      - name: Run deterministic and offline rules,fixture benchmarks
+        working-directory: backend
+        run: |
+          uv run --locked python ../scripts/run_benchmark.py --suite deterministic --out /tmp/reconcileops-financial
+          python ../scripts/verify_deterministic.py /tmp/reconcileops-financial
+          uv run --locked python ../scripts/run_benchmark.py --suite investigation --split heldout --arms rules,fixture --out /tmp/reconcileops-offline
+          python ../scripts/verify_benchmark.py /tmp/reconcileops-offline
+          uv run --locked python ../scripts/evaluate_ranker.py --data ../datasets/ranking --model ../artifacts/models/ranker-v1 --out /tmp/reconcileops-ranking-test
+          python ../scripts/verify_ranking.py /tmp/reconcileops-ranking-test
+      - name: Cleanup disposable database
+        if: always()
+        run: docker compose down
+
+  frontend-security-and-contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.20.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install, lint, test, build, and audit frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+          npm audit --audit-level=high
+      - name: Verify Next proxy origin and CSRF controls on non-3000 port
+        working-directory: frontend
+        env:
+          FRONTEND_PORT: '3100'
+          FRONTEND_ORIGIN: http://127.0.0.1:3100
+          BACKEND_INTERNAL_URL: http://127.0.0.1:1
+        run: |
+          export CSRF_SECRET="$(openssl rand -hex 32)"
+          echo "::add-mask::$CSRF_SECRET"
+          npx next start --hostname 127.0.0.1 --port "$FRONTEND_PORT" > /tmp/next-smoke.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS "${FRONTEND_ORIGIN}/login" >/tmp/login.html && break; sleep 1; done
+          grep -q 'ReconcileOps' /tmp/login.html
+          node scripts/proxy-smoke.mjs
+      - name: Scan secrets, run security/release tests, and verify blueprint contract
+        run: |
+          python scripts/scan_secrets.py --build frontend/.next
+          python -m unittest discover -s tests/security -v
+          python -m pip install pytest==8.3.5
+          python -m pytest -q tests/security tests/release
+          python scripts/check_blueprint_contract.py

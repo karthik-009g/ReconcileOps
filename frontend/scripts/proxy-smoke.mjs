@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-const base="http://127.0.0.1:3000";
+const base=process.env.FRONTEND_ORIGIN??`http://127.0.0.1:${process.env.FRONTEND_PORT??"3100"}`;
 const path="/api/proxy/auth/login";
 const request=(headers,body={email:"demo@test.invalid",password:"test-only"})=>fetch(base+path,{method:"POST",headers:{"Content-Type":"application/json",...headers},body:JSON.stringify(body)});
 const csrf=await fetch(base+"/api/csrf");

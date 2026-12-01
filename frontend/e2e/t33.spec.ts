@@ -3,6 +3,7 @@ import {readFileSync,writeFileSync} from "node:fs";
 import {dirname,join,resolve} from "node:path";
 import type {CasePage,Case} from "../src/lib/client";
 
+const frontendOrigin=process.env.FRONTEND_ORIGIN??`http://127.0.0.1:${process.env.FRONTEND_PORT??"3100"}`;
 const fixturePath=resolve(process.env.E2E_FIXTURE!);
 const fixture=JSON.parse(readFileSync(fixturePath,"utf8"));
 const data=join(dirname(fixturePath),"sources");
@@ -15,7 +16,7 @@ test("T33 real case pages, filters and queued investigation transport recovery",
   await expect(page.getByText("ANALYST",{exact:true})).toBeVisible();
   async function post(path:string,body:Record<string,unknown>,multipart=false){
     const {csrf}=await (await page.request.get("/api/csrf")).json();
-    const headers={origin:"http://127.0.0.1:3000","x-csrf-token":csrf};
+    const headers={origin:frontendOrigin,"x-csrf-token":csrf};
     return page.request.post("/api/proxy/"+path,multipart?{
       headers,multipart:body as Record<string,string|{name:string;mimeType:string;buffer:Buffer}>
     }:{headers,data:body});

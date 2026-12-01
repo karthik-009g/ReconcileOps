@@ -29,7 +29,37 @@ export function route(method:string,parts:string[],search:URLSearchParams):strin
   }
   return "/api/v1/"+parts.map(encodeURIComponent).join("/")+(search.size?"?"+search.toString():"");
 }
-export function originAllowed(origin:string|null,expected:string){return origin===expected;}
+export function parseLoopbackPort(raw?:string):string|null{
+  if(raw===undefined)return "3100";
+  if(!/^[1-9][0-9]{0,4}$/.test(raw))return null;
+  const num=Number(raw);
+  return num>=1&&num<=65535?raw:null;
+}
+export function resolveFrontendOrigin(envOrigin?:string,envPort?:string):string|null{
+  let expectedPort:string|null=null;
+  if(envPort!==undefined){
+    expectedPort=parseLoopbackPort(envPort);
+    if(!expectedPort)return null;
+  }
+  if(envOrigin===undefined){
+    return `http://127.0.0.1:${expectedPort??"3100"}`;
+  }
+  if(!envOrigin||/\s/.test(envOrigin)||envOrigin.includes("*"))return null;
+  let parsed:URL;
+  try{parsed=new URL(envOrigin);}catch{return null;}
+  if(parsed.origin!==envOrigin||parsed.username||parsed.password)return null;
+  if(parsed.protocol==="https:")return envOrigin;
+  if(parsed.protocol!=="http:")return null;
+  if(parsed.hostname!=="127.0.0.1"&&parsed.hostname!=="localhost")return null;
+  const parsedPort=parseLoopbackPort(parsed.port);
+  if(!parsedPort)return null;
+  if(expectedPort!==null&&parsedPort!==expectedPort)return null;
+  return envOrigin;
+}
+export function originAllowed(origin:string|null,expected:string){
+  if(!origin||!expected||origin.includes("*")||expected.includes("*"))return false;
+  return origin===expected;
+}
 export function csrfDigest(secret:string,session:string,nonce:string){
   return createHmac("sha256",secret).update(session+"\u0000"+nonce).digest("hex");
 }

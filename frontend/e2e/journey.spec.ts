@@ -1,6 +1,7 @@
 import {test,expect} from "@playwright/test";
 import {readFileSync,writeFileSync} from "node:fs";
 import {dirname,join,resolve} from "node:path";
+const frontendOrigin=process.env.FRONTEND_ORIGIN??`http://127.0.0.1:${process.env.FRONTEND_PORT??"3100"}`;
 const fixturePath=resolve(process.env.E2E_FIXTURE!);
 const fixture=JSON.parse(readFileSync(fixturePath,"utf8"));
 // Resolve copied synthetic files relative to the actual fixture location, not a container path.
@@ -123,7 +124,7 @@ test("actual analyst-to-reviewer correction and refusal controls",async({page})=
   const body={expected_proposal_digest:p.proposal_digest,reason:"browser negative control"};
   async function post(path:string,data:unknown,key:string){
     const {csrf}=await (await page.request.get("/api/csrf")).json();
-    return page.request.post("/api/proxy/"+path,{data,headers:{origin:"http://127.0.0.1:3000","x-csrf-token":csrf,"idempotency-key":key}});
+    return page.request.post("/api/proxy/"+path,{data,headers:{origin:frontendOrigin,"x-csrf-token":csrf,"idempotency-key":key}});
   }
   expect((await post("proposals/"+pid+"/approve",body,"analyst-refused")).status()).toBe(403);
   await page.goto("/login");
@@ -162,25 +163,25 @@ test("stale reviewer view refuses correction after actual source revision change
   try{
     const a=await analyst.newPage(),r=await reviewer.newPage();
     async function login(page:typeof a,email:string,password:string,role:string){
-      await page.goto("http://127.0.0.1:3000/login");
+      await page.goto(`${frontendOrigin}/login`);
       await page.getByLabel("Email").fill(email);await page.getByLabel("Password").fill(password);
       await page.getByRole("button",{name:"Sign in"}).click();
       await expect(page.getByText(role,{exact:true})).toBeVisible();
     }
     await login(a,stale.analyst_email,stale.analyst_password,"ANALYST");
     async function post(path:string,body:unknown,multipart=false){
-      const {csrf}=await (await a.request.get("http://127.0.0.1:3000/api/csrf")).json();
-      const headers={origin:"http://127.0.0.1:3000","x-csrf-token":csrf};
-      return a.request.post("http://127.0.0.1:3000/api/proxy/"+path,multipart?{headers,multipart:body as Record<string,string|{name:string;mimeType:string;buffer:Buffer}>}:{headers,data:body});
+      const {csrf}=await (await a.request.get(`${frontendOrigin}/api/csrf`)).json();
+      const headers={origin:frontendOrigin,"x-csrf-token":csrf};
+      return a.request.post(`${frontendOrigin}/api/proxy/`+path,multipart?{headers,multipart:body as Record<string,string|{name:string;mimeType:string;buffer:Buffer}>}:{headers,data:body});
     }
     for(const [kind,name] of Object.entries(stale.files) as [string,string][]){
       const response=await post("imports",{source_type:kind,file:{name,mimeType:kind==="COVERAGE"?"application/json":"text/csv",buffer:readFileSync(join(staleDirectory,"sources",name))}},true);
       expect(response.status(),kind).toBe(201);
     }
     expect((await post("reconciliation-runs",{mode:"CURRENT",as_of:"2026-11-24T12:00:00+05:30"})).status()).toBe(201);
-    const cases=await (await a.request.get("http://127.0.0.1:3000/api/proxy/cases")).json();
+    const cases=await (await a.request.get(`${frontendOrigin}/api/proxy/cases`)).json();
     const cid=cases.items[0].case_id;
-    const url="http://127.0.0.1:3000/cases/"+cid;
+    const url=`${frontendOrigin}/cases/`+cid;
     await a.goto(url);
     await a.getByRole("button",{name:"Start investigation"}).click();
     await expect(a.getByText("Verified proposal · PROPOSED",{exact:true})).toBeVisible({timeout:45000});
@@ -203,7 +204,7 @@ test("stale reviewer view refuses correction after actual source revision change
 
 
 test("expired signed session and integrated proxy security refusals",async({browser})=>{
-  const base="http://127.0.0.1:3000";
+  const base=frontendOrigin;
   const ctx=await browser.newContext({baseURL:base});
   try{
     // Signed by the actual disposable API secret; expired in the past, never
@@ -250,7 +251,7 @@ test("expired signed session and integrated proxy security refusals",async({brow
 
 
 test("reviewer rejection is terminal for the proposal and leaves original mismatch",async({browser})=>{
-  const base="http://127.0.0.1:3000";
+  const base=frontendOrigin;
   const folder=join(data,"..","rejected");
   const f=JSON.parse(readFileSync(join(folder,"fixture.json"),"utf8"));
   const analyst=await browser.newContext({baseURL:base});

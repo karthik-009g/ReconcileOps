@@ -10,6 +10,7 @@ from pathlib import Path
 
 PATTERNS={
     "provider_token":re.compile(rb"(?<![A-Za-z0-9])gsk_[A-Za-z0-9]{32,}"),
+    "gemini_token":re.compile(rb"(?<![A-Za-z0-9])AIza[0-9A-Za-z_-]{35}"),
     "github_token":re.compile(rb"(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})"),
     "private_key":re.compile(rb"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----"),
     "openai_token":re.compile(rb"(?<![A-Za-z0-9])sk-(?:proj-)?[A-Za-z0-9_-]{32,}"),
@@ -22,6 +23,10 @@ def findings(raw):
     return sorted(name for name,pattern in PATTERNS.items() if pattern.search(raw))
 
 
+def display_path(path,root):
+    return str(path.relative_to(root)) if path.is_relative_to(root) else str(path)
+
+
 def scan(root,build):
     result=subprocess.run(["git","-C",str(root),"ls-files","-z"],capture_output=True,check=True)
     tracked=[root/Path(name.decode()) for name in result.stdout.split(b"\0") if name]
@@ -29,19 +34,20 @@ def scan(root,build):
     failures=[]
     scanned=0
     for path in paths:
+        shown=display_path(path,root)
         if path.is_symlink() or not path.is_file():
-            failures.append((str(path.relative_to(root)),"UNREADABLE_OR_LINK"))
+            failures.append((shown,"UNREADABLE_OR_LINK"))
             continue
         if path.name.startswith(".env") and path.name!=".env.example":
-            failures.append((str(path.relative_to(root)),"TRACKED_ENV"))
+            failures.append((shown,"TRACKED_ENV"))
         if path.stat().st_size>MAX:
-            failures.append((str(path.relative_to(root)),"OVERSIZE_UNSCANNED"))
+            failures.append((shown,"OVERSIZE_UNSCANNED"))
             continue
         raw=path.read_bytes()
         scanned+=1
         for kind in findings(raw):
             # Scanner source contains its own pattern syntax, not concrete keys.
-            failures.append((str(path.relative_to(root)),kind))
+            failures.append((shown,kind))
     for path,kind in failures:
         print("SECRET_SCAN_REFUSED",kind,path)
     print("Secret scan files:",scanned,"findings:",len(failures))
@@ -55,8 +61,11 @@ if __name__=="__main__":
     root=Path(__file__).resolve().parents[1]
     # Split prefix so negative-control text is not itself a tracked secret.
     canary=b"g"+"sk_".encode()+b"A"*40
+    gemini_canary=b"AI"+b"za"+b"0"*35
     assert findings(canary)==["provider_token"]
+    assert findings(gemini_canary)==["gemini_token"]
     assert findings(b"GROQ_API_KEY=replace-with-placeholder")==[]
+    assert findings(b"GEMINI_API_KEY=")==[]
     if args.build is not None and not args.build.is_dir():
         raise SystemExit("requested build is absent")
     raise SystemExit(0 if scan(root,args.build.resolve() if args.build else None) else 1)
