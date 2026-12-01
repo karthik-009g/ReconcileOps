@@ -1,0 +1,56 @@
+name: CP100 registry-verified dependency patch
+on:
+  push:
+    branches: ['audit/phase3-security']
+    paths: ['.github/workflows/cp100-dependency-patch.yml']
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 14f10ecdcafd528e3cb906ccb8294f7c9ea0c5de
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.20.0'
+      - name: Pin patched transitive package and regenerate exact lock
+        run: |
+          cp package-lock.json /tmp/original-lock.json
+          npm pkg set 'overrides.cross-spawn=7.1.0'
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const old = JSON.parse(fs.readFileSync('/tmp/original-lock.json'));
+          const current = JSON.parse(fs.readFileSync('package-lock.json'));
+          const root = JSON.parse(fs.readFileSync('package.json'));
+          assert.equal(root.overrides['cross-spawn'], '7.1.0');
+          const changes = [...new Set([...Object.keys(old.packages), ...Object.keys(current.packages)])].filter(p => JSON.stringify(old.packages[p]) !== JSON.stringify(current.packages[p]));
+          const entries = Object.entries(current.packages).filter(([p]) => p.endsWith('/cross-spawn'));
+          assert(entries.length > 0 && entries.every(([,p]) => p.version === '7.1.0'));
+          console.log('LOCK_DELTA_JSON '+JSON.stringify({changes:changes.map(p=>({path:p,before:old.packages[p],after:current.packages[p]})),override:root.overrides}));
+          JS
+          sha256sum package.json package-lock.json
+      - name: Verify locked dependency, lint, tests and production build
+        run: |
+          npm ci
+          npm audit --audit-level=high
+          npm run lint
+          npm test
+          npm run build
+          python ../scripts/scan_secrets.py --build .next/static
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cp100-generated-lock
+          path: |
+            frontend/package.json
+            frontend/package-lock.json
+          if-no-files-found: error
