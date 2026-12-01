@@ -32,7 +32,10 @@ jobs:
           fetch actions/jobs/141045322593/logs browser.log
           fetch git/commits/69783a24c153724ec0db234777fec77d1e632f0a merge.json
           fetch actions/artifacts/15271303449/zip browser.zip
-          python scripts/recover_frontend_artifact.py /tmp/frontend-source /tmp/frontend-receipts
+          # Reconstruct historical receipts from their actual tested checkout, not current source.
+          git worktree add --detach /tmp/frontend-historical a8f24e1738d8262981149ae30bf18a38fc5a866e
+          cd /tmp/frontend-historical
+          python "$GITHUB_WORKSPACE/scripts/recover_frontend_artifact.py" /tmp/frontend-source /tmp/frontend-receipts
       - uses: actions/upload-artifact@v4
         with:
           name: frontend-prospective-receipts
