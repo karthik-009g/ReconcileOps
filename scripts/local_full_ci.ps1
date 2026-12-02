@@ -1,12 +1,20 @@
 # Exact clean checkout, synthetic data only. Requires Docker Compose and Node/npm.
 # Never removes the existing demo database or volumes. No native Python/uv needed.
-param([string]$OutputDirectory = "")
+param(
+    [string]$OutputDirectory = "",
+    [int]$FrontendPort = 3100
+)
 $ErrorActionPreference = "Stop"
+if (-not $PSBoundParameters.ContainsKey("FrontendPort") -and $env:FRONTEND_PORT) {
+    if ($env:FRONTEND_PORT -notmatch '^[1-9][0-9]{0,4}$') { throw "Invalid FRONTEND_PORT: $($env:FRONTEND_PORT)" }
+    $FrontendPort = [int]$env:FRONTEND_PORT
+}
+if ($FrontendPort -lt 1 -or $FrontendPort -gt 65535) { throw "Invalid FrontendPort: $FrontendPort" }
 $root = Split-Path -Parent $PSScriptRoot
 Push-Location $root
 $project = "reconcileops_drill_" + ([Guid]::NewGuid().ToString("N").Substring(0,12))
 $names = @("APP_ENV","POSTGRES_USER","POSTGRES_DB","POSTGRES_PASSWORD","DATABASE_URL",
-"COMPOSE_DATABASE_URL","JWT_SECRET","CSRF_SECRET","FRONTEND_ORIGIN","LIVE_ENABLED",
+"COMPOSE_DATABASE_URL","JWT_SECRET","CSRF_SECRET","FRONTEND_PORT","FRONTEND_ORIGIN","LIVE_ENABLED",
 "NEXT_TELEMETRY_DISABLED","E2E_FIXTURE","E2E_OUTPUT","E2E_FALLBACK_CONTROL","COMPOSE_FILE","COMPOSE_PROJECT_NAME")
 $saved = @{}
 foreach ($name in $names) { $saved[$name] = [Environment]::GetEnvironmentVariable($name,"Process") }
@@ -50,8 +58,8 @@ try {
     docker info --format '{{.ServerVersion}}' | Set-Content (Join-Path $output "docker-version.txt")
     Check-Exit "Docker daemon"
     # The frontend is loopback-only. Refuse an occupied port instead of stopping any service.
-    $probe = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback,3000)
-    try { $probe.Start() } catch { throw "Port 3000 is occupied; close your own service before this drill." } finally { $probe.Stop() }
+    $probe = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback,$FrontendPort)
+    try { $probe.Start() } catch { throw "Port $FrontendPort is occupied; close your own service before this drill." } finally { $probe.Stop() }
     # Independent backend/ML run in its own isolated Compose network and volume.
     & (Join-Path $PSScriptRoot "local_backend_ci.ps1") -OutputDirectory (Join-Path $output "backend")
     $env:APP_ENV = "test"
@@ -62,7 +70,8 @@ try {
     $env:CSRF_SECRET = [Guid]::NewGuid().ToString("N") + [Guid]::NewGuid().ToString("N")
     $env:COMPOSE_DATABASE_URL = "postgresql+psycopg://reconcileops:$($env:POSTGRES_PASSWORD)@db:5432/$($env:POSTGRES_DB)"
     $env:DATABASE_URL = $env:COMPOSE_DATABASE_URL
-    $env:FRONTEND_ORIGIN = "http://127.0.0.1:3000"
+    $env:FRONTEND_PORT = "$FrontendPort"
+    $env:FRONTEND_ORIGIN = "http://127.0.0.1:$FrontendPort"
     $env:LIVE_ENABLED = "false"
     $env:NEXT_TELEMETRY_DISABLED = "1"
     $env:E2E_FALLBACK_CONTROL = "false"

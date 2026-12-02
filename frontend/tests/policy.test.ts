@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {csrfDigest,csrfValid,originAllowed,route} from "../src/lib/proxy-policy.ts";
+import {csrfDigest,csrfValid,originAllowed,parseLoopbackPort,resolveFrontendOrigin,route} from "../src/lib/proxy-policy.ts";
 import {money} from "../src/lib/money.ts";
 test("int64 exact money",()=>{assert.equal(money("-5000"),"−₹50.00");assert.equal(money("9223372036854775807"),"₹92,23,37,20,36,85,47,758.07");assert.throws(()=>money("1.2"));assert.throws(()=>money("9223372036854775808"));});
 test("explicit route/method/query allowlist",()=>{const id="00000000-0000-4000-8000-000000000001";const empty=new URLSearchParams();
@@ -11,4 +11,31 @@ assert.equal(route("POST",["cases"],empty),null);assert.equal(route("GET",["case
 assert.equal(route("GET",["cases"],new URLSearchParams("url=http://bad")),null);});
 test("origin and session-bound csrf",()=>{const secret="a".repeat(64),nonce="b".repeat(64),token=nonce+"."+csrfDigest(secret,"session",nonce);
 assert.equal(csrfValid(secret,"session",token),true);assert.equal(csrfValid(secret,"other",token),false);assert.equal(csrfValid(secret,"session",null),false);
-assert.equal(originAllowed("http://localhost:3000","http://localhost:3000"),true);assert.equal(originAllowed(null,"http://localhost:3000"),false);assert.equal(originAllowed("http://localhost:3000.evil","http://localhost:3000"),false);});
+assert.equal(originAllowed("http://127.0.0.1:3100","http://127.0.0.1:3100"),true);
+assert.equal(originAllowed("http://localhost:3100","http://127.0.0.1:3100"),false);
+assert.equal(originAllowed("http://127.0.0.1:3000","http://127.0.0.1:3100"),false);
+assert.equal(originAllowed(null,"http://127.0.0.1:3100"),false);
+assert.equal(originAllowed("*","http://127.0.0.1:3100"),false);
+assert.equal(originAllowed("*","*"),false);
+assert.equal(originAllowed("http://127.0.0.1:3100*","http://127.0.0.1:3100*"),false);
+assert.equal(originAllowed("http://localhost:3100.evil","http://localhost:3100"),false);});
+test("loopback port and frontend origin resolution",()=>{
+assert.equal(parseLoopbackPort(undefined),"3100");
+assert.equal(parseLoopbackPort("3105"),"3105");
+assert.equal(parseLoopbackPort("0"),null);
+assert.equal(parseLoopbackPort("65536"),null);
+assert.equal(parseLoopbackPort("03100"),null);
+assert.equal(parseLoopbackPort("abc"),null);
+assert.equal(resolveFrontendOrigin(undefined,undefined),"http://127.0.0.1:3100");
+assert.equal(resolveFrontendOrigin(undefined,"3105"),"http://127.0.0.1:3105");
+assert.equal(resolveFrontendOrigin(undefined,"70000"),null);
+assert.equal(resolveFrontendOrigin("http://127.0.0.1:3100",undefined),"http://127.0.0.1:3100");
+assert.equal(resolveFrontendOrigin("http://localhost:3100",undefined),"http://localhost:3100");
+assert.equal(resolveFrontendOrigin("http://127.0.0.1:3000",undefined),"http://127.0.0.1:3000");
+assert.equal(resolveFrontendOrigin("http://localhost:3100","3100"),"http://localhost:3100");
+assert.equal(resolveFrontendOrigin("https://reconcileops.example",undefined),"https://reconcileops.example");
+for(const bad of [""," ","*","http://*","http://127.0.0.1:3100/","http://127.0.0.1:3100/path","http://127.0.0.1:3100?x=1","http://user:pass@127.0.0.1:3100","http://127.0.0.1","http://127.0.0.1:80","http://example.com:3100","http://0.0.0.0:3100","ftp://127.0.0.1:3100"]){
+  assert.equal(resolveFrontendOrigin(bad,undefined),null,`expected null for ${bad}`);
+}
+assert.equal(resolveFrontendOrigin("http://127.0.0.1:3000","3100"),null);
+assert.equal(resolveFrontendOrigin("http://127.0.0.1:3100","0"),null);});

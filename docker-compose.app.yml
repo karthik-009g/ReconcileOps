@@ -1,14 +1,27 @@
 # Layer over docker-compose.yml; migration exits before the four long-lived services.
+x-backend-env: &backend-env
+  APP_ENV: ${APP_ENV:-development}
+  DATABASE_URL: ${COMPOSE_DATABASE_URL:?set COMPOSE_DATABASE_URL with host db}
+  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+  LIVE_ENABLED: ${LIVE_ENABLED:-false}
+  LLM_MODE: ${LLM_MODE:-disabled}
+  LLM_PROVIDER: ${LLM_PROVIDER:-}
+  GEMINI_MODEL: ${GEMINI_MODEL:-}
+  GEMINI_MODEL_ALLOWLIST: ${GEMINI_MODEL_ALLOWLIST:-}
+  GROQ_MODEL: ${GROQ_MODEL:-}
+  GROQ_MODEL_ALLOWLIST: ${GROQ_MODEL_ALLOWLIST:-}
+  PRICE_ASSUMPTIONS_PATH: ${PRICE_ASSUMPTIONS_PATH:-}
+  CAMPAIGN_MAX_REQUESTS: ${CAMPAIGN_MAX_REQUESTS:-0}
+  CAMPAIGN_MAX_INPUT_TOKENS: ${CAMPAIGN_MAX_INPUT_TOKENS:-0}
+  CAMPAIGN_MAX_OUTPUT_TOKENS: ${CAMPAIGN_MAX_OUTPUT_TOKENS:-0}
+  CAMPAIGN_MAX_COST_USD: ${CAMPAIGN_MAX_COST_USD:-0}
 x-backend: &backend
   image: reconcileops-backend:local
   build:
     context: .
     dockerfile: backend/Dockerfile
   environment:
-    APP_ENV: ${APP_ENV:-development}
-    DATABASE_URL: ${COMPOSE_DATABASE_URL:?set COMPOSE_DATABASE_URL with host db}
-    JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
-    LIVE_ENABLED: 'false'
+    <<: *backend-env
   security_opt: ["no-new-privileges:true"]
 services:
   migrate:
@@ -30,6 +43,10 @@ services:
   worker:
     <<: *backend
     command: ["python","-m","app.worker"]
+    environment:
+      <<: *backend-env
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
     depends_on:
       api:
         condition: service_healthy
@@ -45,10 +62,11 @@ services:
       dockerfile: frontend/Dockerfile
     environment:
       BACKEND_INTERNAL_URL: http://api:8000
-      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://127.0.0.1:3000}
+      FRONTEND_PORT: ${FRONTEND_PORT:-3100}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://127.0.0.1:3100}
       CSRF_SECRET: ${CSRF_SECRET:?set CSRF_SECRET}
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:${FRONTEND_PORT:-3100}:3000"
     security_opt: ["no-new-privileges:true"]
     depends_on:
       api:

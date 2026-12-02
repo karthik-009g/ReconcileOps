@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { csrfValid, originAllowed, route } from "@/lib/proxy-policy";
+import { csrfValid, originAllowed, resolveFrontendOrigin, route } from "@/lib/proxy-policy";
 export const runtime="nodejs";
 const cookie="reconcile_session";
 const error=(status:number,code:string)=>NextResponse.json({error:{code}},{status,headers:{"Cache-Control":"no-store"}});
@@ -7,7 +7,8 @@ async function handle(req:NextRequest,context:{params:Promise<{path:string[]}>})
   const {path}=await context.params;
   const target=route(req.method,path,req.nextUrl.searchParams);
   if(!target)return error(404,"NOT_FOUND");
-  const origin=process.env.FRONTEND_ORIGIN??"http://localhost:3000";
+  const origin=resolveFrontendOrigin(process.env.FRONTEND_ORIGIN,process.env.FRONTEND_PORT);
+  if(!origin)return error(503,"UNSAFE_ORIGIN");
   const secret=process.env.CSRF_SECRET;
   const backend=process.env.BACKEND_INTERNAL_URL;
   if(!secret||secret.length<32||!backend)return error(503,"PROXY_UNAVAILABLE");
@@ -15,7 +16,6 @@ async function handle(req:NextRequest,context:{params:Promise<{path:string[]}>})
   const login=target==="/api/v1/auth/login";
   const logout=target==="/api/v1/auth/logout";
   const secure=origin.startsWith("https://");
-  if(!secure&&!["http://localhost:3000","http://127.0.0.1:3000"].includes(origin))return error(503,"UNSAFE_ORIGIN");
   if(req.method==="POST"&&(!originAllowed(req.headers.get("origin"),origin)||
       !csrfValid(secret,session,req.headers.get("x-csrf-token"))))return error(403,"CSRF_REJECTED");
   if(logout){
