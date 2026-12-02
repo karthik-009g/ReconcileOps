@@ -1,0 +1,61 @@
+{
+  "blockers": [],
+  "commands": [
+    {
+      "actual_exit": 0,
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\local_full_ci.ps1",
+      "expected_exit": 0
+    },
+    {
+      "actual_exit": 0,
+      "command": "python scripts/scan_secrets.py --build frontend/.next",
+      "expected_exit": 0
+    },
+    {
+      "actual_exit": 0,
+      "command": "python -m unittest tests/security/test_scan_secrets.py -v",
+      "expected_exit": 0
+    },
+    {
+      "actual_exit": 0,
+      "command": "python scripts/check_blueprint_contract.py",
+      "expected_exit": 0
+    }
+  ],
+  "evidence_files": {
+    "docs/receipts/T37/CP109-consolidated-evidence.json": "569bbdff56dfc64f6c6e33765fd43086d61d06df2dce91b27a9525d1688663e6"
+  },
+  "independent_db_state_check": "No database mutation during triage; T39/T37 CP107 independent SQL checks (5 imports, 4 links, 1 approval, 1 applied action, 1565000 paise) remain verified and unchanged.",
+  "limitations": [
+    "T40 closes post-T39 engineering triage with zero remaining reproducible BASE code/config defects; T29, T41, T42, T44, T45 and FULL-track authorization (T25, T27, T36, T43) remain separate blockers."
+  ],
+  "mode": "LOCAL_CONSOLIDATED_CP109_REVALIDATION",
+  "negative_control": "CP105 CRLF checkout blueprint mismatch (exit 1), T01 PowerShell quote SyntaxError (exit 1), local_backend_ci NativeCommandError (exit 1), port-3000 refusal, and stale T52/T01 detection at 32516b8 prior to CP107 archival preserved in register; check_release.py continues to report NOT_RELEASED with remaining BASE/FULL blockers.",
+  "plan_version": "2.2-A1",
+  "positive_control": "Clean LF checkout blueprint check, 39/39 strict receipt audit, 843-file tracked secret scan, 3/3 frontend unit tests, deterministic/benchmark/ranking raw verifiers, and 12-doc reproducibility checks exited 0; all CP105-CP107 Windows/LF/port-3000 issues mapped to exact failing logs and passing 32516b8/53316b6 regression evidence.",
+  "relevant_files": {
+    "docs/CP83_OWNER_LOCAL_RUNBOOK.md": "b9a9a7c5ea1bd524e9a0e5f1e29c03fc5f81752b3f8142e37ce59c4765d22b23",
+    "docs/OWNER_LOCAL_ACCEPTANCE.md": "67976c60a49e12c7513d42a74574d52daaff25857b8e31f4a11f530c0c8880fd",
+    "docs/audit/T40_REMAINING_ISSUES.md": "f0d4ee1e152b6129f61555ed75575f1885326376ae4a2fd277a64a47ebc0df65",
+    "docs/receipts/T01/CP107-local-containerized.json": "b828df175f7581e418ccd867066e21f3523b350e8c218126b183fc4914268808",
+    "docs/receipts/T37/CP107-local-ci.json": "b1e3d986b26b74bf701cd8668861a85f53c5148e2625f3c233b25b7e3286059f",
+    "docs/receipts/T39/CP107-clean-clone-drill.json": "679d578987564dd1a37b7209e15b723f5fff6b71fa15efaed37a37089342f5da",
+    "docs/receipts/T52/CP107-local-revalidated.json": "09087978b0202e1f4a0a4bc218e0da3b64d1f189ae923dca61a8eaf08c88d6c4",
+    "scripts/check_machine_containerized.ps1": "6714464a8a959c8dbd522b61d119fab59eb374d895c054b10d14317be91f4d75",
+    "scripts/local_backend_ci.ps1": "4865a3907bdcfc36049e5020e73752a84c8238f3ecb877fd22ade5f21a75d129",
+    "scripts/local_full_ci.ps1": "7af9d9b7563d627edf5e3e248cf1874e52540a4c8bc322774ae014a1b34d40bd"
+  },
+  "task_id": "T40",
+  "test_node_ids": [
+    "frontend/tests/policy.test.ts (3 passed)",
+    "scripts/check_blueprint_contract.py (Locked v2.2-A1 contract unchanged PASS)",
+    "scripts/audit_receipts.py (39/39 direct strict verified prior to T40 archival)",
+    "scripts/scan_secrets.py (843 tracked files, 0 findings)",
+    "scripts/verify_deterministic.py (DEV tp:6 fn:0 fp:0 tn:8)",
+    "scripts/verify_benchmark.py (RULES & FIXTURE 6/6 valid, 6/6 abstain)",
+    "scripts/verify_ranking.py (40 contexts across 4 policies)"
+  ],
+  "tested_sha": "51fa5eb2daffdbeba0f7a85419a70be1e96c0316",
+  "utc_timestamp": "2026-12-02T09:50:00Z",
+  "verdict": "PASS"
+}

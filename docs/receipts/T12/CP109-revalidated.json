@@ -1,0 +1,95 @@
+{
+  "blockers": [],
+  "commands": [
+    {
+      "actual_exit": 0,
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\local_full_ci.ps1",
+      "expected_exit": 0
+    },
+    {
+      "actual_exit": 0,
+      "command": "python scripts/scan_secrets.py --build frontend/.next",
+      "expected_exit": 0
+    },
+    {
+      "actual_exit": 0,
+      "command": "python -m unittest tests/security/test_scan_secrets.py -v",
+      "expected_exit": 0
+    },
+    {
+      "actual_exit": 0,
+      "command": "python scripts/check_blueprint_contract.py",
+      "expected_exit": 0
+    }
+  ],
+  "evidence_files": {
+    "docs/receipts/T37/CP109-consolidated-evidence.json": "569bbdff56dfc64f6c6e33765fd43086d61d06df2dce91b27a9525d1688663e6"
+  },
+  "independent_db_state_check": "Actual SQL rows of allocation, revision, case, run and observation tables checked before/after replay and invalidation.",
+  "limitations": [
+    "Prospective direct receipt; review raw output before ledger update.",
+    "Remote disposable CI does not satisfy local T01/T29/T39 or final human review."
+  ],
+  "mode": "LOCAL_CONSOLIDATED_CP109_REVALIDATION",
+  "negative_control": "Replay cannot alter operational state; ambiguity invalidates allocation; unavailable historical rules and stale as_of refuse.",
+  "plan_version": "2.2-A1",
+  "positive_control": "CURRENT retains valid allocation; late bank resolves by data; recurrence and same-revision time change preserve case identity.",
+  "relevant_files": {
+    ".github/workflows/financial-revalidation.yml": "288a13593c77dcf81f5c418fcb3340cb5093342e5dab7fb025a20b9969fd24c0",
+    ".github/workflows/reconciliation-revalidation.yml": "030161caf35252d24fa3ef850453b958f7d8834f3f5334aa90f90564b0a55012",
+    "backend/alembic.ini": "1448cfbef9aa5c0f6f1f5b5a2198fc7efe51b3d65709db8d668d2f9f8dffc915",
+    "backend/alembic/env.py": "bbea585cca39cc58bb08111709bcc946f2b589f815b7e082ddd0c600699f3bbc",
+    "backend/alembic/script.py.mako": "ee17fd544305900be1cff78f7d9ad2af8b2494d19bc7fa8f1d94a3a728cb9466",
+    "backend/alembic/versions/0001_bootstrap.py": "259176da41ef6817b5be81987bd0e79de8e199c7fd2e176bd2e1c69e003d74e5",
+    "backend/alembic/versions/0002_core_sources.py": "b94f96db31c9fdb19ef5e075b9d95e552645203386eb76880b5cc37dc4f22970",
+    "backend/alembic/versions/0003_import_receipts.py": "c6c9367fa8de288a3ef65d887d4a0c6bb436dc1bafa7e02d739f59aa0779db7f",
+    "backend/alembic/versions/0004_reconciliation.py": "e5595b50d7bd829a179a31ff245a12f27c1975f62be90c1773a8d4998c55b944",
+    "backend/alembic/versions/0005_case_visibility.py": "0c81c140992fa061db494e125fa23582ab0ed6f70b78817893cf324ebfe5502e",
+    "backend/alembic/versions/0006_controlled_resolution.py": "aebf760c93c18429f66c5f23ca28a048b7da2125b7a77ae56f9b600db5fd970d",
+    "backend/alembic/versions/0007_fixture_installation.py": "bb791f65400a09a3879cf68591042ad3692d7c8c2c0fe648275868257222ef26",
+    "backend/alembic/versions/0008_reset_scope.py": "1f565a9adafbbddecdecf302be30f3c5d3a5099218016b75cb5307e8dd7f852e",
+    "backend/app/core/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "backend/app/core/config.py": "6893495cd11ccddcdfcafe8456e76cf80166b3b87a5fbde162eb1d365561daae",
+    "backend/app/core/errors.py": "941db08dcc75925e6327f38a64ec59ffd8e0ab6b29d0c6681a531a228ac92f3c",
+    "backend/app/core/request_limits.py": "fceba54ece8acd60efcb4d25e8f9c668b9e526b2632b759e4709b9180eb669e7",
+    "backend/app/core/security.py": "7d675bea4d9deafb3667414eae353ed7238d130780b182576849f8500ccf12eb",
+    "backend/app/db/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "backend/app/db/models.py": "a29b6527d5c9d601898b9b86be84964ee75c2b5d3d585194d10bb1e00ddc3460",
+    "backend/app/db/reset_guard.py": "71cb88ec393eaed25761923416350c2b16bd407005c23c860fed2367e03cd976",
+    "backend/app/db/seed.py": "fb43e56cc4ba5cc6d74aaa7a951a02a9ed7498d306a6141a5c2da17affb50373",
+    "backend/app/db/session.py": "4df079630d6b82810d1d464f8e575c44afa725d1d648867a1a575750d3195da1",
+    "backend/app/domain/canonical.py": "02e04bfb16edfca63044306a4e9f326027dfad804ae367244ae70d4b5a4563b2",
+    "backend/app/domain/event_rules.py": "14295195cace33623c32615060de67c4db7fed2321295b17d6a45d04666b92a1",
+    "backend/app/domain/input_schemas.py": "21426fd36be926257563e2332b172c819682d3481cfe7724695143ae26ee3b4b",
+    "backend/app/domain/money.py": "8350e3c9116e3ec5372d3b454e17d1bebab37b41cf8ec7e15582deebb18270bd",
+    "backend/app/domain/parser.py": "922270def86e15ebcc5140b0a4923f60c62644abadf57e337afd2ee11630efcb",
+    "backend/app/domain/reconciler.py": "036bf2b254f970f44f1ab9f9cf15e1d5bbde3e77dbfa646eb6a907e58acd8360",
+    "backend/app/services/import_service.py": "e6ab44325c1c5cc6365bae13a6e677b0fc615254106aad24d306540218647b97",
+    "backend/app/services/reconcile_service.py": "6d8135d9f155906da9a7a438efc5d48455cfccadb9b837fdd708e94f8bf47391",
+    "backend/app/services/revision_service.py": "79bc2b6a2e5dda2ef014e2e70c3605d481363e25e0b88178afd433f030710f77",
+    "backend/app/services/workflow_state.py": "3c800e2136a8e5fc761d09cf7a780a1f09cf1669888c38b9892a5df581db02fe",
+    "backend/pyproject.toml": "f977dc49dcd6768b3f898c2f72b549d758170a50cfa5b42722d6a79cba540eb0",
+    "backend/tests/test_import_service.py": "f5e9086354ac7f0889fd27e942348cbd0bee4a57218ad6c5868c0f7fc39f8a56",
+    "backend/tests/test_reconcile_service.py": "4406e4dbbd9411860878b6c2787fe7366a69a923afd30b204ac22eb86bd79a01",
+    "backend/uv.lock": "280cbfbdb147c2a0e149ee76664fac19c3bcd7c4c76b572b9688b9d8862f6b6d",
+    "datasets/fixtures/dev-draft-v1/H03/bank_entries.csv": "4909c0dc4722b17c026330f2b8e9004224512a03a462879bd39ac85309d9bbce",
+    "datasets/fixtures/dev-draft-v1/H03/coverage.json": "7c79777ba0cb9e6714c77c7b51c144fb03ddec9ddef3b996002b63908fe04dd9",
+    "datasets/fixtures/dev-draft-v1/H03/operational_evidence.csv": "272a52890ec1a9fc9dacc0940f7e16b546a69c5c815fec85bfd0790d2104562d",
+    "datasets/fixtures/dev-draft-v1/H03/processor_events.csv": "dbc899cd33228a9b4effa685386236348de29671d3ffaa877f3edb46becd5630",
+    "datasets/fixtures/dev-draft-v1/H03/processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3",
+    "docker-compose.yml": "7ef2949b08e41985b72e0fabe9af994b34185012cc5733f681bab025dbd5b727",
+    "scripts/revalidate_financial_batch.py": "6c0c1b5db603ac56dea98e0c9f59e65340244ef1be0b88bc1fdf29f8f9c1ec23",
+    "scripts/revalidate_reconciliation_batch.py": "a2d4546da881736ef582ca734d729fcf07aa4f2740d2973571a6d1350280e784"
+  },
+  "task_id": "T12",
+  "test_node_ids": [
+    "backend/tests/test_reconcile_service.py::test_current_retains_allocation_and_replay_read_only",
+    "backend/tests/test_reconcile_service.py::test_late_bank_resolves_then_ambiguity_reopens",
+    "backend/tests/test_reconcile_service.py::test_same_revision_time_change_resolves_and_replays",
+    "backend/tests/test_reconcile_service.py::test_unclaimed_credit_becomes_matched_without_double_counting",
+    "backend/tests/test_reconcile_service.py::test_missing_historical_rules_refuses_replay_without_writes"
+  ],
+  "tested_sha": "51fa5eb2daffdbeba0f7a85419a70be1e96c0316",
+  "utc_timestamp": "2026-12-02T09:50:00Z",
+  "verdict": "PASS"
+}
