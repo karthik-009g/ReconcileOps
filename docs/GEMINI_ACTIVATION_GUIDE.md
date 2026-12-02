@@ -8,7 +8,7 @@
 > 3. An active `REVIEWER`-authorized `campaign_budgets` row exists in PostgreSQL, and
 > 4. Actual authorized live runs and independent verifications complete and are archived under `docs/receipts/`.
 >
-> **Consolidation Cross-Check**: Before running live commands after merging parallel worktrees (`feat/r1-live-provider`, `feat/r2-eval-bench`, `feat/r3-deploy-activation`) into `engineering/controlled-resolution`, cross-check the exact environment variable names in `backend/app/core/config.py` / `backend/app/agent/pricing.py` and the live CLI flags in `scripts/run_benchmark.py`.
+> **Consolidation Status**: Consolidated on `engineering/controlled-resolution` at CP109 (`51fa5eb` / `56e8920`); environment variables below match `backend/app/core/config.py`, `backend/app/agent/pricing.py`, and `scripts/run_benchmark.py`.
 
 ---
 
@@ -19,9 +19,9 @@ Never place `GEMINI_API_KEY` in `.env.example`, Git-tracked files, `frontend` en
 In your local, untracked `.env` file (with `core.autocrlf=false` checkout):
 
 ```dotenv
-# Keep offline-safe defaults everywhere else; enable only for an authorized live run
+# Keep offline-safe defaults everywhere else; enable only for an authorized live run (`fixed_live` or `agent_live`)
 LIVE_ENABLED=true
-LLM_MODE=enabled
+LLM_MODE=agent_live
 LLM_PROVIDER=gemini
 
 # Worker-only credential (docker-compose.app.yml injects into worker ONLY)
@@ -32,7 +32,7 @@ GEMINI_MODEL=<VERIFIED_GEMINI_MODEL_ID>
 GEMINI_MODEL_ALLOWLIST=<VERIFIED_GEMINI_MODEL_ID>
 
 # Editable verified pricing assumptions file (must set bounds_verified=true)
-PRICE_ASSUMPTIONS_PATH=<PATH_TO_VERIFIED_PRICING_JSON>
+LLM_PRICING_FILE=<PATH_TO_VERIFIED_PRICING_JSON>
 
 # Non-3000 host loopback UI port (keeps :3000 job_automation_frontend untouched)
 FRONTEND_PORT=3100
