@@ -3,10 +3,10 @@ import json
 import re
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import Field, SecretStr, field_validator, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 from sqlalchemy.engine import make_url
 
 from app.agent.pricing import is_placeholder_model, resolve_model_pricing
@@ -45,11 +45,11 @@ class Settings(BaseSettings):
     llm_provider: Literal["gemini", "groq"] | None = None
     gemini_api_key: SecretStr | None = None
     gemini_model: str = ""
-    gemini_model_allowlist: tuple[str, ...] = ()
+    gemini_model_allowlist: Annotated[tuple[str, ...], NoDecode] = ()
     gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta"
     groq_api_key: SecretStr | None = None
     groq_model: str = ""
-    groq_model_allowlist: tuple[str, ...] = ()
+    groq_model_allowlist: Annotated[tuple[str, ...], NoDecode] = ()
     llm_pricing_json: str = ""
     llm_pricing_file: Path | None = None
     provider_timeout_seconds: float = Field(default=10.0, gt=0, le=10.0)
