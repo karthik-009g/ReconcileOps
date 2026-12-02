@@ -17,7 +17,8 @@ jobs:
       COMPOSE_PROJECT_NAME: reconcileops_compose_ci
       COMPOSE_FILE: docker-compose.yml:docker-compose.app.yml
       LIVE_ENABLED: 'false'
-      FRONTEND_ORIGIN: http://127.0.0.1:3000
+      FRONTEND_PORT: '3100'
+      FRONTEND_ORIGIN: http://127.0.0.1:3100
       NEXT_TELEMETRY_DISABLED: '1'
       E2E_FIXTURE: /tmp/reconcileops-compose-fixture/fixture.json
     steps:
@@ -82,7 +83,7 @@ jobs:
           print("Packaged dependency versions:", numpy.__version__, sklearn.__version__)
           PY
           docker compose exec -T frontend node -e 'if(process.env.JWT_SECRET||process.env.DATABASE_URL||process.env.GROQ_API_KEY)process.exit(1)'
-          curl -fsS http://127.0.0.1:3000/login >/dev/null
+          curl -fsS "$FRONTEND_ORIGIN/login" >/dev/null
       - name: Prepare isolated browser fixture
         working-directory: backend
         run: |

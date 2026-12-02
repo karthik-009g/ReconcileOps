@@ -21,4 +21,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/15254115942/zip" -o /tmp/t15-gate.zip
-          python scripts/recover_gate_artifact.py /tmp/t15-gate.zip
+          git merge-base --is-ancestor ee4c32db571f2bf66235478b4bf43ff6c236b438 HEAD
+          git worktree add --detach /tmp/gate-historical ee4c32db571f2bf66235478b4bf43ff6c236b438
+          cd /tmp/gate-historical
+          python "$GITHUB_WORKSPACE/scripts/recover_gate_artifact.py" /tmp/t15-gate.zip

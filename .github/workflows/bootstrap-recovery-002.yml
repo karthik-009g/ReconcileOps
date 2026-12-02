@@ -21,4 +21,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/15253637433/zip" -o /tmp/t04.zip
+          # Recover historical evidence against the exact original tested source.
+          git merge-base --is-ancestor c62b9cfaa2a57aa164cc9e4224849cd88fe25cac HEAD
+          git worktree add --detach /tmp/bootstrap-historical c62b9cfaa2a57aa164cc9e4224849cd88fe25cac
+          # This packer resolves its source root relative to its own location.
+          cp "$GITHUB_WORKSPACE/scripts/recover_bootstrap_002.py" /tmp/bootstrap-historical/scripts/recover_bootstrap_002.py
+          cd /tmp/bootstrap-historical
           python scripts/recover_bootstrap_002.py --t04 /tmp/t04.zip --out /tmp/t04-receipt
