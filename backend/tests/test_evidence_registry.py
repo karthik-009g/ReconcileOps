@@ -144,3 +144,29 @@ def test_non_json_tool_arguments_rejected_without_delivery(scoped,value):
         registry.call("get_case_summary",{"invalid":value})
     assert registry.manifest.seal().entries==()
     assert registry.trace[0]["status"]=="INVALID_ARGUMENTS_OR_SCOPE"
+
+
+def test_fixed_context_prioritizes_case_and_tracks_exclusions(scoped):
+    _,_,scope=scoped
+    original=scope.records["EVIDENCE:NOTE-1"]
+    extra={}
+    for i in range(45):
+        key=f"EVIDENCE:NOTE-AA-{i:02d}"
+        payload=dict(original.payload)|{"record_id":f"NOTE-AA-{i:02d}","lookup_key":f"UNRELATED-{i:02d}",
+                                       "text":"unrelated background memo"}
+        extra[key]=replace(original,stable_key=key,payload=MappingProxyType(payload),
+                           payload_digest=canonical_digest(payload))
+    expanded=replace(scope,records=MappingProxyType(dict(scope.records)|extra),
+                     scope_digest=canonical_digest(sorted(extra)))
+    fixed=Registry(expanded,"fixed-priority",arm="FIXED_LIVE")
+    bundle=fixed.fixed_context(max_records=20)
+    keys=[r["stable_key"] for r in bundle["records"]]
+    assert len(keys)==20
+    assert bundle["truncated"] is True
+    assert bundle["excluded_count"]==len(expanded.records)-20
+    assert set(bundle["excluded_keys"])==set(expanded.records)-set(keys)
+    assert "PAYOUT:PO-1001" in keys
+    assert "BANK:BK-1" in keys
+    assert "EVIDENCE:MAP-1" in keys
+    manifest=fixed.manifest.seal()
+    assert {e.stable_key for e in manifest.entries}==set(keys)

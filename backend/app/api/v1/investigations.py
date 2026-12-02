@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import and_, or_, select
 
 from app.agent.tools import load_scope
@@ -22,12 +22,20 @@ Analyst=Annotated[Identity,Depends(require_role("ANALYST"))]
 class StartBody(BaseModel):
     model_config=ConfigDict(strict=True,extra="forbid")
     mode: Literal["RULES","FIXTURE","FIXED_LIVE","AGENT_LIVE"]
+    campaign_id: Annotated[UUID,Field(strict=False)] | None=None
 
 
 @router.post("/cases/{case_id}/investigations",status_code=202)
 def start(case_id: UUID,body: StartBody,request: Request,user: Analyst):
     try:
-        jid=enqueue(request.app.state.engine,user,case_id,body.mode)
+        jid=enqueue(
+            request.app.state.engine,
+            user,
+            case_id,
+            body.mode,
+            settings=getattr(request.app.state,"settings",None),
+            campaign_id=body.campaign_id,
+        )
         return {"investigation_id":str(jid)}
     except ResolutionError as exc:
         raise failure(exc) from None

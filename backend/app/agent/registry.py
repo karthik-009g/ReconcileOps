@@ -3,9 +3,10 @@ import base64
 import hashlib
 import hmac
 import json
+import re
 import secrets
 from time import perf_counter
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -209,10 +210,95 @@ class Registry:
         self.manifest.delivered(records,"rules-exhaustive")
         return [r.wire() for r in records]
 
-    def fixed_context(self):
-        """Exact serialized delivered records, never count accessible-only facts."""
-        if self.manifest.arm!="FIXED_LIVE":
+    def fixed_context(self, max_records: int = PAGE_SIZE, max_chars: int | None = None) -> dict[str, Any]:
+        """Deterministic tiered context packing; never counts undelivered facts."""
+        if self.manifest.arm != "FIXED_LIVE":
             raise ToolError("WRONG_ARM")
-        records=[self.scope.records[k] for k in sorted(self.scope.records)[:PAGE_SIZE]]
-        self.manifest.delivered(records,"fixed-context")
-        return {"records":[r.wire() for r in records],"truncated":len(self.scope.records)>PAGE_SIZE}
+        if max_records < 0:
+            raise ToolError("INVALID_ARGUMENTS")
+        entity_id = self.scope.case_key.split(":", 1)[1]
+        payout_rec = self.scope.records.get(self.scope.case_key)
+        batch_id = (
+            payout_rec.payload.get("settlement_batch_id")
+            if payout_rec is not None and payout_rec.source_type == "PAYOUTS"
+            else None
+        )
+        refs: set[str] = {self.scope.case_key, entity_id}
+        if isinstance(batch_id, str) and batch_id:
+            refs.add(batch_id)
+        for key in self.scope.linked_events:
+            ev = self.scope.records.get(key)
+            if ev is not None:
+                for field in ("event_id", "source_reference"):
+                    val = ev.payload.get(field)
+                    if isinstance(val, str) and val:
+                        refs.add(val)
+        for rec in self.scope.records.values():
+            if rec.source_type == "BANK":
+                bref = rec.payload.get("bank_reference")
+                if isinstance(bref, str) and bref:
+                    refs.add(bref)
+                desc = rec.payload.get("description")
+                if isinstance(desc, str) and desc:
+                    for tok in re.findall(r"[A-Za-z0-9_-]{3,}", desc):
+                        refs.add(tok)
+        cf_refs = [r.casefold() for r in sorted(refs) if len(r) >= 3]
+
+        note_rows = [r for r in self.scope.records.values() if r.payload.get("kind") == "NOTE"]
+        note_scores: dict[str, float] = {}
+        ranking_meta: dict[str, Any] | None = None
+        if note_rows:
+            query_text = " ".join(sorted(refs)) or entity_id
+            _, rank_info, ranking_meta, _ = rank_notes(self.scope, query_text, note_rows, self.ranking_policy)
+            for info in rank_info:
+                if info["score"] is not None:
+                    note_scores[info["stable_key"]] = float(info["score"])
+
+        def _tier(rec: Any) -> int:
+            if (
+                rec.stable_key == self.scope.case_key
+                or rec.source_type in {"PAYOUTS", "BANK"}
+                or rec.stable_key in self.scope.linked_events
+            ):
+                return 0
+            p = rec.payload
+            if p.get("payout_ref") == entity_id or (batch_id is not None and p.get("settlement_batch_id") == batch_id):
+                return 1
+            haystack = " ".join(
+                str(p.get(k) or "")
+                for k in ("record_id", "lookup_key", "source_reference", "payout_ref", "event_ref", "text", "event_id")
+            ).casefold()
+            if any(ref in haystack for ref in cf_refs):
+                return 1
+            return 2
+
+        ordered = sorted(
+            self.scope.records.values(),
+            key=lambda r: (
+                _tier(r),
+                -(note_scores[r.stable_key] if r.payload.get("kind") == "NOTE" and r.stable_key in note_scores else 0.0),
+                r.stable_key,
+            ),
+        )
+        selected = []
+        used_chars = 0
+        for rec in ordered:
+            if len(selected) >= max_records:
+                break
+            tier = _tier(rec)
+            wire = rec.wire()
+            rec_chars = len(json.dumps(wire, ensure_ascii=False, separators=(",", ":")))
+            if max_chars is not None and tier > 0 and used_chars + rec_chars > max_chars:
+                continue
+            selected.append(rec)
+            used_chars += rec_chars
+        selected_keys = {r.stable_key for r in selected}
+        excluded_keys = [r.stable_key for r in ordered if r.stable_key not in selected_keys]
+        self.manifest.delivered(selected, "fixed-context")
+        return {
+            "records": [r.wire() for r in selected],
+            "truncated": bool(excluded_keys),
+            "excluded_keys": excluded_keys,
+            "excluded_count": len(excluded_keys),
+            "ranking": ranking_meta,
+        }
