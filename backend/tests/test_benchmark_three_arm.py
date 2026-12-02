@@ -107,7 +107,7 @@ def test_three_arm_benchmark_mock_transport_and_recomputation(engine, tmp_path: 
                         "case_key": case_key,
                         "hypotheses": [{
                             "id": "H1",
-                            "cause": scenario["expected_cause_set"][0],
+                            "cause": (scenario["expected_cause_set"] or ["MISSING_ASSOCIATION"])[0],
                             "candidate_event_key": ev_key,
                             "evidence_keys": req_keys,
                             "contradictory_keys": [],
@@ -145,7 +145,7 @@ def test_three_arm_benchmark_mock_transport_and_recomputation(engine, tmp_path: 
                     "case_key": case_key,
                     "hypotheses": [{
                         "id": "H1",
-                        "cause": scenario["expected_cause_set"][0],
+                        "cause": (scenario["expected_cause_set"] or ["MISSING_ASSOCIATION"])[0],
                         "candidate_event_key": ev_key,
                         "evidence_keys": req_keys,
                         "contradictory_keys": [],

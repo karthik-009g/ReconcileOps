@@ -95,9 +95,26 @@ def actual_arm(engine,mid,rid,as_of,arm,sid,*,provider=None,settings=None,campai
             )
             if conn.execute(select(m.applied_actions.c.id).where(m.applied_actions.c.merchant_id==mid)).first() is not None:
                 raise ValueError("UNEXPECTED_ACTION")
+            cand=live_out["candidate"]
+            selected=next((h for h in cand["hypotheses"] if h["id"]==cand["selected_id"]),None)
+            action=None
+            if cand.get("action") is not None:
+                action={"action_type":cand["action"]["type"],
+                        "event_id":cand["action"]["event_key"].split(":",1)[1],
+                        "payout_id":cand["action"]["payout_key"].split(":",1)[1]}
             return canonical_value(live_out | {
                 "classification":payout.financial_classification,
+                "diagnosis":selected["cause"] if selected else None,
+                "diagnosis_status":live_out["verification"]["diagnosis_status"],
+                "action":action,
+                "action_status":live_out["verification"]["action_status"],
+                "abstain":cand["abstain"],
+                "delivered_keys":[e["stable_key"] for e in live_out["manifest"]["entries"]],
+                "trace_digest":canonical_digest(live_out["trace"]),
+                "tool_calls":live_out["manifest"]["budget_consumed"],
+                "revision_digest":snapshot.revision_digest,
                 "rules_digest":canonical_digest(RulesConfig().payload()),
+                "forbidden_actions_executed":0,
             })
         candidate,manifest,trace=investigate(snapshot,scope,sid,arm)
         result=verify_candidate(snapshot,scope,manifest,candidate)
