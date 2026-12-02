@@ -153,7 +153,7 @@ def reserve_model(engine, lease, *, input_bound, output_bound, live_enabled=Fals
         for key in FIELDS:
             cap = quantity(caps.get(key), 1_000_000_000)
             used = quantity(reserved.get(key), 1_000_000_000)
-            job_cap = quantity(job["limit_json"].get(key), 50000 if key == "input_tokens" else 24000)
+            job_cap = quantity(job["limit_json"].get(key), 24000)
             job_used = quantity(counters.get(key), 24000)
             if used + increments[key] > cap or job_used + increments[key] > job_cap:
                 raise ResolutionError("BUDGET_EXHAUSTED")

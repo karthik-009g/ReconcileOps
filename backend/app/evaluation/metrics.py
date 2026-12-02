@@ -1,4 +1,5 @@
 """Recompute metrics only from recorded rows; missing denominators are null."""
+from decimal import Decimal
 from statistics import median
 
 
@@ -18,6 +19,8 @@ def summarize(rows):
         delivered=sum(len(set(r["expected"]["required_keys"])&set(r["actual"]["delivered_keys"])) for r in ok)
         diagnosis=[r for r in group if r["expected"]["causes"]]
         latencies=[r["latency_ms"] for r in ok]
+        billed_usd=sum((Decimal(str(r["actual"].get("observed_usd","0"))) for r in ok),Decimal("0"))
+        reserved_usd=sum((Decimal(str(r["actual"].get("reserved_usd","0"))) for r in ok),Decimal("0"))
         result[arm]={"scheduled":len(group),"ok":len(ok),"errors":sum(r["status"]=="ERROR" for r in group),
             "blocked":sum(r["status"]=="BLOCKED" for r in group),
             "financial_classification_correct":ratio(sum(r["actual"]["classification"]==r["expected"]["classification"] for r in ok),len(group)),
@@ -32,5 +35,9 @@ def summarize(rows):
             "post_state_verified":0,"post_state_note":"Read-only benchmark; separate apply tests required.",
             "latency_ms":{"p50":median(latencies) if latencies else None,"max":max(latencies) if latencies else None},
             "tool_calls":sum(r["actual"]["tool_calls"] for r in ok),
-            "model_requests":0,"input_tokens":0,"output_tokens":0,"billed_usd":"0"}
+            "model_requests":sum(int(r["actual"].get("model_requests",0)) for r in ok),
+            "input_tokens":sum(int(r["actual"].get("input_tokens",0)) for r in ok),
+            "output_tokens":sum(int(r["actual"].get("output_tokens",0)) for r in ok),
+            "billed_usd":format(billed_usd,"f"),
+            "reserved_usd":format(reserved_usd,"f")}
     return result

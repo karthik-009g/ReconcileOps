@@ -91,12 +91,11 @@ def enqueue(engine, user, case_id, mode, *, settings=None, campaign_id=None):
             state, version = transition(case["workflow_state"], "START", "ANALYST", case["workflow_version"])
         except ValueError:
             raise ResolutionError("ILLEGAL_WORKFLOW") from None
-        if mode == "FIXED_LIVE":
-            job_limits = LIMITS | {"models": 1, "tools": 0, "auth_version": user.auth_version}
-        elif mode == "AGENT_LIVE":
-            job_limits = LIMITS | {"input_tokens": 50000, "auth_version": user.auth_version}
-        else:
-            job_limits = LIMITS | {"auth_version": user.auth_version}
+        job_limits = (
+            LIMITS | {"models": 1, "tools": 0, "auth_version": user.auth_version}
+            if mode == "FIXED_LIVE"
+            else LIMITS | {"auth_version": user.auth_version}
+        )
         jid = (
             conn.execute(
                 m.investigations.insert()

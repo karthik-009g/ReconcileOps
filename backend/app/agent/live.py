@@ -107,12 +107,20 @@ def _parse_candidate(raw: dict[str, Any] | str | None, *, allow_fence_strip: boo
     return Candidate.model_validate(parsed)
 
 
+def _strip_schema_titles(obj: Any) -> Any:
+    if isinstance(obj, dict):
+        return {k: _strip_schema_titles(v) for k, v in obj.items() if k != "title"}
+    if isinstance(obj, list):
+        return [_strip_schema_titles(v) for v in obj]
+    return obj
+
+
 def _tool_declarations() -> list[dict[str, Any]]:
     return [
         {
             "name": item["name"],
             "description": _TOOL_DESCRIPTIONS.get(item["name"], item["name"]),
-            "parameters": item["parameters"],
+            "parameters": _strip_schema_titles(item["parameters"]),
         }
         for item in registry_schemas()
     ]
@@ -389,6 +397,7 @@ def run_live_investigation(
         repairs_used = 0
         in_repair = False
         turn = 0
+        seen_context_keys: set[str] = set()
         while True:
             remaining = remaining_budget_fn()
             if remaining["models"] <= 0 or remaining["output_tokens"] <= 0:
@@ -399,9 +408,29 @@ def run_live_investigation(
                 )
             turn += 1
             out_bound = min(1000, remaining["output_tokens"])
+            active_tools = [] if in_repair else tool_decls
+            est_payload = json.dumps(
+                {
+                    "messages": messages,
+                    "tools": active_tools,
+                    "response_schema": candidate_schema if in_repair else None,
+                },
+                ensure_ascii=False,
+                separators=(",", ":"),
+            )
+            if estimate_input_tokens_bound(est_payload) > remaining["input_tokens"]:
+                # Compact older tool messages (except the most recent turn) to stay within the 24k per-job limit.
+                last_tool_idx = max((i for i, msg in enumerate(messages) if msg.get("role") == "tool"), default=-1)
+                for i, msg in enumerate(messages):
+                    if msg.get("role") == "tool" and i < last_tool_idx and len(str(msg.get("content", ""))) > 256:
+                        msg["content"] = json.dumps(
+                            {"tool": msg.get("name"), "compacted_for_budget": True},
+                            ensure_ascii=False,
+                            separators=(",", ":"),
+                        )
             req = ProviderRequest(
                 messages=list(messages),
-                tools=[] if in_repair else tool_decls,
+                tools=active_tools,
                 max_output_tokens=out_bound,
                 timeout_s=timeout_s,
                 response_schema=candidate_schema if in_repair else None,
@@ -452,6 +481,16 @@ def run_live_investigation(
                     else:
                         if len(registry.trace) > before_len:
                             record_step_fn(registry.trace[-1] | {"kind": "TOOL"})
+                    if isinstance(tool_result, dict) and isinstance(tool_result.get("record"), dict):
+                        rec_key = tool_result["record"].get("stable_key")
+                        if isinstance(rec_key, str) and rec_key in seen_context_keys:
+                            tool_result = {"stable_key": rec_key, "already_in_context": True}
+                        elif isinstance(rec_key, str):
+                            seen_context_keys.add(rec_key)
+                    elif isinstance(tool_result, dict) and isinstance(tool_result.get("items"), list):
+                        for item in tool_result["items"]:
+                            if isinstance(item, dict) and isinstance(item.get("stable_key"), str):
+                                seen_context_keys.add(item["stable_key"])
                     messages.append({
                         "role": "tool",
                         "name": tc.name,
