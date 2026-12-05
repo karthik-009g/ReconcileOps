@@ -216,18 +216,20 @@ event_payout_links = sa.Table(
     sa.ForeignKeyConstraint(["merchant_id","event_id"], ["processor_events.merchant_id","processor_events.id"], name="fk_event_payout_links_event_id_scope"),
     sa.ForeignKeyConstraint(["merchant_id","payout_id"], ["processor_payouts.merchant_id","processor_payouts.id"], name="fk_event_payout_links_payout_id_scope"),
     sa.UniqueConstraint("event_id", name="uq_event_links_event"),
-    sa.CheckConstraint("basis = 'SOURCE' AND proposal_id IS NULL", name="ck_event_links_source_only"),
+    sa.CheckConstraint("(basis='SOURCE' AND proposal_id IS NULL) OR (basis='APPROVED_ACTION' AND proposal_id IS NOT NULL)", name="ck_event_links_basis"),
+    sa.UniqueConstraint("merchant_id","id",name="uq_links_scope_id"),
 )
 
 fixture_ownership = sa.Table(
     "fixture_ownership", Base.metadata,
     sa.Column("id", sa.Integer(), primary_key=True),
     sa.Column("owner_tag", sa.Text(), nullable=False),
+    sa.Column("installation_id", sa.Uuid(), nullable=True),
     sa.Column("database_name", sa.Text(), nullable=False),
     sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
     sa.CheckConstraint("id = 1", name="ck_fixture_ownership_singleton"),
     sa.CheckConstraint("owner_tag = 'reconcileops-synthetic-v2'", name="ck_fixture_ownership_tag"),
-    sa.CheckConstraint("database_name IN ('reconcileops_demo','reconcileops_test')", name="ck_fixture_ownership_database"),
+    sa.CheckConstraint("database_name = 'reconcileops_demo' OR database_name ~ '^reconcileops_test(_[a-z0-9]{1,24})?$'", name="ck_fixture_ownership_database"),
 )
 
 # Deferrable construction ordering, not a deferred integrity check.
@@ -395,3 +397,238 @@ class MatchAllocation(Base):
 
 class ExceptionCase(Base):
     __table__ = exception_cases
+
+campaign_budgets = sa.Table(
+    "campaign_budgets", Base.metadata,
+    sa.Column("id", sa.Uuid(), primary_key=True, server_default=sa.text('gen_random_uuid()')),
+    sa.Column("merchant_id", sa.Uuid(), nullable=False),
+    sa.ForeignKeyConstraint(["merchant_id"], ["merchants.id"], name="fk_campaign_budgets_merchant"),
+    sa.UniqueConstraint("merchant_id", "id", name="uq_campaign_budgets_scope"),
+    sa.Column("authorized_by", sa.Uuid(), nullable=False),
+    sa.Column("provider", sa.Text(), nullable=False),
+    sa.Column("model", sa.Text(), nullable=False),
+    sa.Column("caps_json", pg.JSONB(), nullable=False),
+    sa.Column("price_assumptions_json", pg.JSONB(), nullable=False),
+    sa.Column("reserved_json", pg.JSONB(), nullable=False),
+    sa.Column("observed_json", pg.JSONB(), nullable=False),
+    sa.Column("expires_at", sa.DateTime(timezone=True), nullable=False),
+    sa.Column("status", sa.Text(), nullable=False),
+    sa.ForeignKeyConstraint(["merchant_id","authorized_by"], ["users.merchant_id","users.id"], name="fk_campaigns_authorized_by"),
+    sa.CheckConstraint("status IN ('ACTIVE','EXHAUSTED','REVOKED','EXPIRED')", name="ck_campaigns_status"),
+)
+
+investigations = sa.Table(
+    "investigations", Base.metadata,
+    sa.Column("id", sa.Uuid(), primary_key=True, server_default=sa.text('gen_random_uuid()')),
+    sa.Column("merchant_id", sa.Uuid(), nullable=False),
+    sa.ForeignKeyConstraint(["merchant_id"], ["merchants.id"], name="fk_investigations_merchant"),
+    sa.UniqueConstraint("merchant_id", "id", name="uq_investigations_scope"),
+    sa.Column("case_id", sa.Uuid(), nullable=False),
+    sa.Column("initiator_id", sa.Uuid(), nullable=False),
+    sa.Column("revision_id", sa.Uuid(), nullable=False),
+    sa.Column("observation_hash", sa.Text(), nullable=False),
+    sa.Column("case_evidence_version", sa.Integer(), nullable=False),
+    sa.Column("as_of", sa.DateTime(timezone=True), nullable=False),
+    sa.Column("rules_digest", sa.Text(), nullable=False),
+    sa.Column("policy_version", sa.Text(), nullable=False),
+    sa.Column("mode", sa.Text(), nullable=False),
+    sa.Column("status", sa.Text(), nullable=False),
+    sa.Column("provider", sa.Text(), nullable=True),
+    sa.Column("model", sa.Text(), nullable=True),
+    sa.Column("prompt_version", sa.Text(), nullable=True),
+    sa.Column("requested_at", sa.DateTime(timezone=True), nullable=False),
+    sa.Column("queue_expires_at", sa.DateTime(timezone=True), nullable=False),
+    sa.Column("deadline_at", sa.DateTime(timezone=True), nullable=False),
+    sa.Column("attempt_no", sa.Integer(), nullable=False, server_default=sa.text('0')),
+    sa.Column("lease_token", sa.Uuid(), nullable=True),
+    sa.Column("lease_until", sa.DateTime(timezone=True), nullable=True),
+    sa.Column("first_claim_at", sa.DateTime(timezone=True), nullable=True),
+    sa.Column("counters_json", pg.JSONB(), nullable=False),
+    sa.Column("limit_json", pg.JSONB(), nullable=False),
+    sa.Column("finding_json", pg.JSONB(), nullable=True),
+    sa.Column("error_json", pg.JSONB(), nullable=True),
+    sa.Column("finished_at", sa.DateTime(timezone=True), nullable=True),
+    sa.Column("campaign_id", sa.Uuid(), nullable=True),
+    sa.ForeignKeyConstraint(["merchant_id","case_id"], ["exception_cases.merchant_id","exception_cases.id"], name="fk_jobs_case_id"),
+    sa.ForeignKeyConstraint(["merchant_id","initiator_id"], ["users.merchant_id","users.id"], name="fk_jobs_initiator_id"),
+    sa.ForeignKeyConstraint(["merchant_id","revision_id"], ["dataset_revisions.merchant_id","dataset_revisions.id"], name="fk_jobs_revision_id"),
+    sa.ForeignKeyConstraint(["merchant_id","campaign_id"], ["campaign_budgets.merchant_id","campaign_budgets.id"], name="fk_jobs_campaign_id"),
+    sa.UniqueConstraint("merchant_id", "case_id", "id", name="uq_jobs_case_scope"),
+    sa.CheckConstraint("mode IN ('RULES','FIXTURE','FIXED_LIVE','AGENT_LIVE')", name="ck_jobs_mode"),
+    sa.CheckConstraint("status IN ('QUEUED','RUNNING','COMPLETED','NEEDS_EVIDENCE','FAILED','EXPIRED','STALE')", name="ck_jobs_status"),
+    sa.CheckConstraint("requested_at <= queue_expires_at AND queue_expires_at <= deadline_at AND (lease_until IS NULL OR lease_until <= deadline_at)", name="ck_jobs_times"),
+    sa.CheckConstraint("case_evidence_version > 0 AND attempt_no BETWEEN 0 AND 2", name="ck_jobs_versions"),
+    sa.CheckConstraint("(status='RUNNING' AND lease_token IS NOT NULL AND lease_until IS NOT NULL AND first_claim_at IS NOT NULL) OR (status<>'RUNNING' AND lease_token IS NULL AND lease_until IS NULL)", name="ck_jobs_lease"),
+    sa.CheckConstraint("(status IN ('QUEUED','RUNNING') AND finished_at IS NULL) OR (status NOT IN ('QUEUED','RUNNING') AND finished_at IS NOT NULL)", name="ck_jobs_terminal"),
+    sa.CheckConstraint("(mode IN ('RULES','FIXTURE') AND campaign_id IS NULL AND provider IS NULL AND model IS NULL) OR (mode IN ('FIXED_LIVE','AGENT_LIVE') AND campaign_id IS NOT NULL AND provider IS NOT NULL AND model IS NOT NULL AND prompt_version IS NOT NULL)", name="ck_jobs_provider"),
+    sa.CheckConstraint("observation_hash ~ '^[0-9a-f]{64}$'", name="ck_jobs_observation_hash"),
+    sa.CheckConstraint("rules_digest ~ '^[0-9a-f]{64}$'", name="ck_jobs_rules_digest"),
+)
+
+investigation_steps = sa.Table(
+    "investigation_steps", Base.metadata,
+    sa.Column("id", sa.Uuid(), primary_key=True, server_default=sa.text('gen_random_uuid()')),
+    sa.Column("merchant_id", sa.Uuid(), nullable=False),
+    sa.ForeignKeyConstraint(["merchant_id"], ["merchants.id"], name="fk_investigation_steps_merchant"),
+    sa.UniqueConstraint("merchant_id", "id", name="uq_investigation_steps_scope"),
+    sa.Column("investigation_id", sa.Uuid(), nullable=False),
+    sa.Column("attempt_no", sa.Integer(), nullable=False),
+    sa.Column("sequence_no", sa.Integer(), nullable=False),
+    sa.Column("kind", sa.Text(), nullable=False),
+    sa.Column("provider_request_id", sa.Text(), nullable=True),
+    sa.Column("request_digest", sa.Text(), nullable=False),
+    sa.Column("redacted_payload_json", pg.JSONB(), nullable=False),
+    sa.Column("result_digest", sa.Text(), nullable=True),
+    sa.Column("evidence_keys_json", pg.JSONB(), nullable=False),
+    sa.Column("elapsed_ms", sa.Integer(), nullable=False),
+    sa.Column("reserved_tokens_json", pg.JSONB(), nullable=False),
+    sa.Column("observed_tokens_json", pg.JSONB(), nullable=True),
+    sa.Column("status", sa.Text(), nullable=False),
+    sa.ForeignKeyConstraint(["merchant_id","investigation_id"], ["investigations.merchant_id","investigations.id"], name="fk_steps_investigation_id"),
+    sa.UniqueConstraint("investigation_id", "attempt_no", "sequence_no", name="uq_steps_sequence"),
+    sa.CheckConstraint("kind IN ('MODEL_REQUEST','TOOL','RESULT','ERROR')", name="ck_steps_kind"),
+    sa.CheckConstraint("attempt_no > 0 AND sequence_no > 0 AND elapsed_ms >= 0", name="ck_steps_numbers"),
+    sa.CheckConstraint("request_digest ~ '^[0-9a-f]{64}$'", name="ck_steps_request_digest"),
+    sa.CheckConstraint("result_digest IS NULL OR result_digest ~ '^[0-9a-f]{64}$'", name="ck_steps_result_digest"),
+)
+
+resolution_proposals = sa.Table(
+    "resolution_proposals", Base.metadata,
+    sa.Column("id", sa.Uuid(), primary_key=True, server_default=sa.text('gen_random_uuid()')),
+    sa.Column("merchant_id", sa.Uuid(), nullable=False),
+    sa.ForeignKeyConstraint(["merchant_id"], ["merchants.id"], name="fk_resolution_proposals_merchant"),
+    sa.UniqueConstraint("merchant_id", "id", name="uq_resolution_proposals_scope"),
+    sa.Column("case_id", sa.Uuid(), nullable=False),
+    sa.Column("investigation_id", sa.Uuid(), nullable=False),
+    sa.Column("initiator_id", sa.Uuid(), nullable=False),
+    sa.Column("revision_id", sa.Uuid(), nullable=False),
+    sa.Column("observation_hash", sa.Text(), nullable=False),
+    sa.Column("case_evidence_version", sa.Integer(), nullable=False),
+    sa.Column("creation_workflow_version", sa.Integer(), nullable=False),
+    sa.Column("policy_version", sa.Text(), nullable=False),
+    sa.Column("rules_digest", sa.Text(), nullable=False),
+    sa.Column("as_of", sa.DateTime(timezone=True), nullable=False),
+    sa.Column("action_args_json", pg.JSONB(), nullable=False),
+    sa.Column("claims_json", pg.JSONB(), nullable=False),
+    sa.Column("manifest_json", pg.JSONB(), nullable=False),
+    sa.Column("simulation_json", pg.JSONB(), nullable=False),
+    sa.Column("verifier_json", pg.JSONB(), nullable=False),
+    sa.Column("proposal_digest", sa.Text(), nullable=False),
+    sa.Column("state", sa.Text(), nullable=False),
+    sa.ForeignKeyConstraint(["merchant_id","case_id"], ["exception_cases.merchant_id","exception_cases.id"], name="fk_proposals_case_id"),
+    sa.ForeignKeyConstraint(["merchant_id","initiator_id"], ["users.merchant_id","users.id"], name="fk_proposals_initiator_id"),
+    sa.ForeignKeyConstraint(["merchant_id","revision_id"], ["dataset_revisions.merchant_id","dataset_revisions.id"], name="fk_proposals_revision_id"),
+    sa.ForeignKeyConstraint(["merchant_id","case_id","investigation_id"], ["investigations.merchant_id","investigations.case_id","investigations.id"], name="fk_proposals_job_case"),
+    sa.UniqueConstraint("investigation_id", name="uq_proposals_investigation"),
+    sa.CheckConstraint("state IN ('PROPOSED','APPROVED','REJECTED','APPLIED','STALE')", name="ck_proposals_state"),
+    sa.CheckConstraint("case_evidence_version > 0 AND creation_workflow_version > 0", name="ck_proposals_versions"),
+    sa.CheckConstraint("jsonb_typeof(action_args_json)='object' AND action_args_json ?& ARRAY['action_type','event_key','payout_key'] AND action_args_json->>'action_type'='LINK_EXISTING_EVENT' AND jsonb_typeof(action_args_json->'event_key')='string' AND jsonb_typeof(action_args_json->'payout_key')='string' AND action_args_json - ARRAY['action_type','event_key','payout_key'] = '{}'::jsonb", name="ck_proposals_action"),
+    sa.CheckConstraint("observation_hash ~ '^[0-9a-f]{64}$'", name="ck_proposals_observation_hash"),
+    sa.CheckConstraint("rules_digest ~ '^[0-9a-f]{64}$'", name="ck_proposals_rules_digest"),
+    sa.CheckConstraint("proposal_digest ~ '^[0-9a-f]{64}$'", name="ck_proposals_proposal_digest"),
+)
+
+approval_decisions = sa.Table(
+    "approval_decisions", Base.metadata,
+    sa.Column("id", sa.Uuid(), primary_key=True, server_default=sa.text('gen_random_uuid()')),
+    sa.Column("merchant_id", sa.Uuid(), nullable=False),
+    sa.ForeignKeyConstraint(["merchant_id"], ["merchants.id"], name="fk_approval_decisions_merchant"),
+    sa.UniqueConstraint("merchant_id", "id", name="uq_approval_decisions_scope"),
+    sa.Column("proposal_id", sa.Uuid(), nullable=False),
+    sa.Column("reviewer_id", sa.Uuid(), nullable=False),
+    sa.Column("decision", sa.Text(), nullable=False),
+    sa.Column("reason", sa.Text(), nullable=False),
+    sa.Column("approved_digest", sa.Text(), nullable=False),
+    sa.Column("evidence_version", sa.Integer(), nullable=False),
+    sa.Column("workflow_version_after", sa.Integer(), nullable=False),
+    sa.Column("idempotency_key", sa.Text(), nullable=False),
+    sa.Column("request_digest", sa.Text(), nullable=False),
+    sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+    sa.ForeignKeyConstraint(["merchant_id","proposal_id"], ["resolution_proposals.merchant_id","resolution_proposals.id"], name="fk_decisions_proposal_id"),
+    sa.ForeignKeyConstraint(["merchant_id","reviewer_id"], ["users.merchant_id","users.id"], name="fk_decisions_reviewer_id"),
+    sa.UniqueConstraint("proposal_id", name="uq_decisions_proposal"),
+    sa.UniqueConstraint("reviewer_id", "idempotency_key", name="uq_decisions_key"),
+    sa.CheckConstraint("decision IN ('APPROVE','REJECT')", name="ck_decisions_decision"),
+    sa.CheckConstraint("evidence_version > 0 AND workflow_version_after > 0", name="ck_decisions_versions"),
+    sa.CheckConstraint("length(reason) BETWEEN 1 AND 1024 AND length(idempotency_key) BETWEEN 1 AND 128", name="ck_decisions_text"),
+    sa.CheckConstraint("approved_digest ~ '^[0-9a-f]{64}$'", name="ck_decisions_approved_digest"),
+    sa.CheckConstraint("request_digest ~ '^[0-9a-f]{64}$'", name="ck_decisions_request_digest"),
+)
+
+applied_actions = sa.Table(
+    "applied_actions", Base.metadata,
+    sa.Column("id", sa.Uuid(), primary_key=True, server_default=sa.text('gen_random_uuid()')),
+    sa.Column("merchant_id", sa.Uuid(), nullable=False),
+    sa.ForeignKeyConstraint(["merchant_id"], ["merchants.id"], name="fk_applied_actions_merchant"),
+    sa.UniqueConstraint("merchant_id", "id", name="uq_applied_actions_scope"),
+    sa.Column("proposal_id", sa.Uuid(), nullable=False),
+    sa.Column("event_link_id", sa.Uuid(), nullable=False),
+    sa.Column("resulting_revision_id", sa.Uuid(), nullable=False),
+    sa.Column("verification_run_id", sa.Uuid(), nullable=False),
+    sa.Column("applied_by", sa.Uuid(), nullable=False),
+    sa.Column("idempotency_key", sa.Text(), nullable=False),
+    sa.Column("request_digest", sa.Text(), nullable=False),
+    sa.Column("result_json", pg.JSONB(), nullable=False),
+    sa.Column("applied_at", sa.DateTime(timezone=True), nullable=False),
+    sa.ForeignKeyConstraint(["merchant_id","proposal_id"], ["resolution_proposals.merchant_id","resolution_proposals.id"], name="fk_actions_proposal_id"),
+    sa.ForeignKeyConstraint(["merchant_id","event_link_id"], ["event_payout_links.merchant_id","event_payout_links.id"], name="fk_actions_event_link_id"),
+    sa.ForeignKeyConstraint(["merchant_id","resulting_revision_id"], ["dataset_revisions.merchant_id","dataset_revisions.id"], name="fk_actions_resulting_revision_id"),
+    sa.ForeignKeyConstraint(["merchant_id","verification_run_id"], ["reconciliation_runs.merchant_id","reconciliation_runs.id"], name="fk_actions_verification_run_id"),
+    sa.ForeignKeyConstraint(["merchant_id","applied_by"], ["users.merchant_id","users.id"], name="fk_actions_applied_by"),
+    sa.UniqueConstraint("proposal_id", name="uq_actions_proposal"),
+    sa.UniqueConstraint("event_link_id", name="uq_actions_link"),
+    sa.UniqueConstraint("applied_by", "idempotency_key", name="uq_actions_key"),
+    sa.CheckConstraint("length(idempotency_key) BETWEEN 1 AND 128", name="ck_actions_key"),
+    sa.CheckConstraint("request_digest ~ '^[0-9a-f]{64}$'", name="ck_actions_request_digest"),
+)
+
+audit_events = sa.Table(
+    "audit_events", Base.metadata,
+    sa.Column("id", sa.Uuid(), primary_key=True, server_default=sa.text('gen_random_uuid()')),
+    sa.Column("merchant_id", sa.Uuid(), nullable=False),
+    sa.ForeignKeyConstraint(["merchant_id"], ["merchants.id"], name="fk_audit_events_merchant"),
+    sa.UniqueConstraint("merchant_id", "id", name="uq_audit_events_scope"),
+    sa.Column("actor_id", sa.Uuid(), nullable=True),
+    sa.Column("subject_type", sa.Text(), nullable=False),
+    sa.Column("subject_id", sa.Uuid(), nullable=False),
+    sa.Column("action", sa.Text(), nullable=False),
+    sa.Column("before_digest", sa.Text(), nullable=True),
+    sa.Column("after_digest", sa.Text(), nullable=True),
+    sa.Column("correlation_id", sa.Text(), nullable=False),
+    sa.Column("policy_version", sa.Text(), nullable=False),
+    sa.Column("redacted_payload", pg.JSONB(), nullable=False),
+    sa.Column("occurred_at", sa.DateTime(timezone=True), nullable=False),
+    sa.ForeignKeyConstraint(["merchant_id","actor_id"], ["users.merchant_id","users.id"], name="fk_audit_actor_id"),
+    sa.CheckConstraint("before_digest IS NULL OR before_digest ~ '^[0-9a-f]{64}$'", name="ck_audit_before"),
+    sa.CheckConstraint("after_digest IS NULL OR after_digest ~ '^[0-9a-f]{64}$'", name="ck_audit_after"),
+)
+
+event_payout_links.append_constraint(sa.ForeignKeyConstraint(
+    ["merchant_id","proposal_id"],["resolution_proposals.merchant_id","resolution_proposals.id"],
+    name="fk_links_proposal_scope",use_alter=True,
+))
+sa.Index("uq_active_job_case",investigations.c.case_id,unique=True,
+         postgresql_where=investigations.c.status.in_(["QUEUED","RUNNING"]))
+sa.Index("uq_active_proposal_case",resolution_proposals.c.case_id,unique=True,
+         postgresql_where=resolution_proposals.c.state.in_(["PROPOSED","APPROVED"]))
+
+class CampaignBudget(Base):
+    __table__ = campaign_budgets
+
+class Investigation(Base):
+    __table__ = investigations
+
+class InvestigationStep(Base):
+    __table__ = investigation_steps
+
+class ResolutionProposal(Base):
+    __table__ = resolution_proposals
+
+class ApprovalDecision(Base):
+    __table__ = approval_decisions
+
+class AppliedAction(Base):
+    __table__ = applied_actions
+
+class AuditEvent(Base):
+    __table__ = audit_events

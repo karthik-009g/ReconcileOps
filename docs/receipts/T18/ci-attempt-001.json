@@ -1,0 +1,17 @@
+{
+  "task_id": "T18",
+  "verdict": "NOT_RUN",
+  "tested_sha": "9cf885cb553051228594614f2e64190464c73da8",
+  "run_id": 46041420790,
+  "job_id": 140649815116,
+  "commands": [
+    {
+      "command": "uv run --locked ruff check .; alembic upgrade head; alembic check; pytest -q",
+      "actual_exit": 0,
+      "output": "173 passed, 7 warnings; orphan approved link rejected at commit."
+    }
+  ],
+  "limitations": [
+    "Initial workflow checks green; additional valid paired action, identity and APPLIED-state constraints pending."
+  ]
+}

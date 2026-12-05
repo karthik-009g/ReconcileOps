@@ -1,0 +1,50 @@
+{
+  "blockers": [],
+  "commands": [
+    {
+      "actual_exit": 0,
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\local_full_ci.ps1",
+      "expected_exit": 0
+    },
+    {
+      "actual_exit": 0,
+      "command": "python scripts/scan_secrets.py --build frontend/.next",
+      "expected_exit": 0
+    },
+    {
+      "actual_exit": 0,
+      "command": "python -m unittest tests/security/test_scan_secrets.py -v",
+      "expected_exit": 0
+    },
+    {
+      "actual_exit": 0,
+      "command": "python scripts/check_blueprint_contract.py",
+      "expected_exit": 0
+    }
+  ],
+  "evidence_files": {
+    "docs/receipts/T37/CP109-consolidated-evidence.json": "569bbdff56dfc64f6c6e33765fd43086d61d06df2dce91b27a9525d1688663e6"
+  },
+  "independent_db_state_check": "5 successful imports, 4 event links, 1 approval, 1 applied action, sum 1565000 PASS.",
+  "limitations": [
+    "Independent developer exercises (T29/T42) and human semantic review (T44/T45) remain separate."
+  ],
+  "mode": "LOCAL_CONSOLIDATED_CP109_REVALIDATION",
+  "negative_control": "Rejection, stale reviewer, and auth refusal controls verified; existing unrelated demo/DB volumes untouched.",
+  "plan_version": "2.2-A1",
+  "positive_control": "Fresh LF clean clone, isolated PG volume, migration 0008_reset_scope, 4 healthy Compose services, worker healthcheck, 4/4 Chromium journeys, drill-verdict PASS.",
+  "relevant_files": {
+    "docker-compose.app.yml": "39ca986169947fa336fa9edc2fa00a7f17594f44e31347d80b3f096c5902bc08",
+    "docker-compose.local-app.yml": "fbb418f407d0b7f1ea86f2b656ed438c110776b5fc722ad848e660bd64745c92",
+    "docker-compose.yml": "7ef2949b08e41985b72e0fabe9af994b34185012cc5733f681bab025dbd5b727",
+    "frontend/e2e/journey.spec.ts": "10aa42c9d4eccfb87ec83ba30cdcd787ef81bd71917fe0bcccb88f60a49d24c0",
+    "scripts/local_full_ci.ps1": "7af9d9b7563d627edf5e3e248cf1874e52540a4c8bc322774ae014a1b34d40bd"
+  },
+  "task_id": "T39",
+  "test_node_ids": [
+    "frontend/e2e/journey.spec.ts (4 passed)"
+  ],
+  "tested_sha": "51fa5eb2daffdbeba0f7a85419a70be1e96c0316",
+  "utc_timestamp": "2026-12-02T09:50:00Z",
+  "verdict": "PASS"
+}

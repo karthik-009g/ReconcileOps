@@ -1,0 +1,40 @@
+{
+  "commands": [
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python -m pytest --collect-only -q tests/test_workflow_schema.py tests/test_upgrade_workflow.py",
+      "expected_exit": 0,
+      "output": "tests/test_workflow_schema.py::test_orphan_approved_link_fails_at_commit\ntests/test_workflow_schema.py::test_proposal_immutable_and_terminal_decision_unique\ntests/test_workflow_schema.py::test_transition_table[args0-INVESTIGATING]\ntests/test_workflow_schema.py::test_transition_table[args1-INVESTIGATING]\ntests/test_workflow_schema.py::test_transition_table[args2-NEEDS_EVIDENCE]\ntests/test_workflow_schema.py::test_transition_table[args3-OPEN]\ntests/test_workflow_schema.py::test_transition_table[args4-AWAITING_REVIEW]\ntests/test_workflow_schema.py::test_transition_table[args5-APPROVED]\ntests/test_workflow_schema.py::test_transition_table[args6-OPEN]\ntests/test_workflow_schema.py::test_transition_table[args7-RESOLVED_BY_ACTION]\ntests/test_workflow_schema.py::test_illegal_transition[args0]\ntests/test_workflow_schema.py::test_illegal_transition[args1]\ntests/test_workflow_schema.py::test_illegal_transition[args2]\ntests/test_workflow_schema.py::test_illegal_transition[args3]\ntests/test_workflow_schema.py::test_deferred_pair_allows_consistent_schema_control\ntests/test_workflow_schema.py::test_applied_state_without_action_rejected_at_commit\ntests/test_upgrade_workflow.py::test_upgrade_populated_0005_to_0006\n\n17 tests collected in 0.52s\n"
+    },
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python -m pytest -vv --color=no tests/test_workflow_schema.py tests/test_upgrade_workflow.py",
+      "expected_exit": 0,
+      "output": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python\ncachedir: .pytest_cache\nrootdir: /home/runner/work/ReconcileOps/ReconcileOps/backend\nconfigfile: pyproject.toml\nplugins: anyio-4.16.0, cov-7.1.0\ncollecting ... collected 17 items\n\ntests/test_workflow_schema.py::test_orphan_approved_link_fails_at_commit PASSED [  5%]\ntests/test_workflow_schema.py::test_proposal_immutable_and_terminal_decision_unique PASSED [ 11%]\ntests/test_workflow_schema.py::test_transition_table[args0-INVESTIGATING] PASSED [ 17%]\ntests/test_workflow_schema.py::test_transition_table[args1-INVESTIGATING] PASSED [ 23%]\ntests/test_workflow_schema.py::test_transition_table[args2-NEEDS_EVIDENCE] PASSED [ 29%]\ntests/test_workflow_schema.py::test_transition_table[args3-OPEN] PASSED  [ 35%]\ntests/test_workflow_schema.py::test_transition_table[args4-AWAITING_REVIEW] PASSED [ 41%]\ntests/test_workflow_schema.py::test_transition_table[args5-APPROVED] PASSED [ 47%]\ntests/test_workflow_schema.py::test_transition_table[args6-OPEN] PASSED  [ 52%]\ntests/test_workflow_schema.py::test_transition_table[args7-RESOLVED_BY_ACTION] PASSED [ 58%]\ntests/test_workflow_schema.py::test_illegal_transition[args0] PASSED     [ 64%]\ntests/test_workflow_schema.py::test_illegal_transition[args1] PASSED     [ 70%]\ntests/test_workflow_schema.py::test_illegal_transition[args2] PASSED     [ 76%]\ntests/test_workflow_schema.py::test_illegal_transition[args3] PASSED     [ 82%]\ntests/test_workflow_schema.py::test_deferred_pair_allows_consistent_schema_control PASSED [ 88%]\ntests/test_workflow_schema.py::test_applied_state_without_action_rejected_at_commit PASSED [ 94%]\ntests/test_upgrade_workflow.py::test_upgrade_populated_0005_to_0006 PASSED [100%]\n\n============================== 17 passed in 4.67s ==============================\n"
+    }
+  ],
+  "control_scope": "Actual disposable PostgreSQL or pure parsing as indicated; no live inference.",
+  "passed_node_ids": [
+    "backend/tests/test_workflow_schema.py::test_orphan_approved_link_fails_at_commit",
+    "backend/tests/test_workflow_schema.py::test_proposal_immutable_and_terminal_decision_unique",
+    "backend/tests/test_workflow_schema.py::test_transition_table[args0-INVESTIGATING]",
+    "backend/tests/test_workflow_schema.py::test_transition_table[args1-INVESTIGATING]",
+    "backend/tests/test_workflow_schema.py::test_transition_table[args2-NEEDS_EVIDENCE]",
+    "backend/tests/test_workflow_schema.py::test_transition_table[args3-OPEN]",
+    "backend/tests/test_workflow_schema.py::test_transition_table[args4-AWAITING_REVIEW]",
+    "backend/tests/test_workflow_schema.py::test_transition_table[args5-APPROVED]",
+    "backend/tests/test_workflow_schema.py::test_transition_table[args6-OPEN]",
+    "backend/tests/test_workflow_schema.py::test_transition_table[args7-RESOLVED_BY_ACTION]",
+    "backend/tests/test_workflow_schema.py::test_illegal_transition[args0]",
+    "backend/tests/test_workflow_schema.py::test_illegal_transition[args1]",
+    "backend/tests/test_workflow_schema.py::test_illegal_transition[args2]",
+    "backend/tests/test_workflow_schema.py::test_illegal_transition[args3]",
+    "backend/tests/test_workflow_schema.py::test_deferred_pair_allows_consistent_schema_control",
+    "backend/tests/test_workflow_schema.py::test_applied_state_without_action_rejected_at_commit",
+    "backend/tests/test_upgrade_workflow.py::test_upgrade_populated_0005_to_0006"
+  ],
+  "run_id": "46121971217",
+  "task": "T18",
+  "tested_sha": "99850ac6298431abb662cffad0dc684a4c318a37",
+  "tree": "c4ddc445e8c436208df32ac82ff4bba526fac839"
+}

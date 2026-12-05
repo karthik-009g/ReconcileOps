@@ -1,0 +1,49 @@
+{
+  "commands": [
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python -m pytest --collect-only -q tests/ml/test_features.py",
+      "expected_exit": 0,
+      "output": "tests/ml/test_features.py::test_hand_calculated_feature_vector\ntests/ml/test_features.py::test_future_and_missing_time\ntests/ml/test_features.py::test_schema_and_amount_boundaries\ntests/ml/test_features.py::test_metadata_cannot_change_features\ntests/ml/test_features.py::test_frozen_dataset_loader[TRAIN-60]\ntests/ml/test_features.py::test_frozen_dataset_loader[VALIDATION-20]\ntests/ml/test_features.py::test_frozen_dataset_loader[TEST-40]\n\n7 tests collected in 0.02s\n"
+    },
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python -m pytest -vv --color=no tests/ml/test_features.py",
+      "expected_exit": 0,
+      "output": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python\ncachedir: .pytest_cache\nrootdir: /home/runner/work/ReconcileOps/ReconcileOps/backend\nconfigfile: pyproject.toml\nplugins: anyio-4.16.0, cov-7.1.0\ncollecting ... collected 7 items\n\ntests/ml/test_features.py::test_hand_calculated_feature_vector PASSED    [ 14%]\ntests/ml/test_features.py::test_future_and_missing_time PASSED           [ 28%]\ntests/ml/test_features.py::test_schema_and_amount_boundaries PASSED      [ 42%]\ntests/ml/test_features.py::test_metadata_cannot_change_features PASSED   [ 57%]\ntests/ml/test_features.py::test_frozen_dataset_loader[TRAIN-60] PASSED   [ 71%]\ntests/ml/test_features.py::test_frozen_dataset_loader[VALIDATION-20] PASSED [ 85%]\ntests/ml/test_features.py::test_frozen_dataset_loader[TEST-40] PASSED    [100%]\n\n============================== 7 passed in 0.13s ===============================\n"
+    },
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python -m pytest --collect-only -q tests/ranking",
+      "expected_exit": 0,
+      "output": "tests/ranking/test_corpus.py::test_generate_reproduce_and_validate\ntests/ranking/test_corpus.py::test_frozen_corpus_if_present\n\n2 tests collected in 0.02s\n"
+    },
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python -m pytest -vv --color=no tests/ranking",
+      "expected_exit": 0,
+      "output": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python\ncachedir: .pytest_cache\nrootdir: /home/runner/work/ReconcileOps/ReconcileOps\nplugins: anyio-4.16.0, cov-7.1.0\ncollecting ... collected 2 items\n\ntests/ranking/test_corpus.py::test_generate_reproduce_and_validate PASSED [ 50%]\ntests/ranking/test_corpus.py::test_frozen_corpus_if_present PASSED       [100%]\n\n============================== 2 passed in 0.11s ===============================\n"
+    },
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python -m scripts.ranking_eda --data ../datasets/ranking --out /tmp/ml-evaluation-revalidation/T47-eda.json",
+      "expected_exit": 0,
+      "output": "/tmp/ml-evaluation-revalidation/T47-eda.json\n"
+    }
+  ],
+  "passed_node_ids": [
+    "backend/tests/ml/test_features.py::test_hand_calculated_feature_vector",
+    "backend/tests/ml/test_features.py::test_future_and_missing_time",
+    "backend/tests/ml/test_features.py::test_schema_and_amount_boundaries",
+    "backend/tests/ml/test_features.py::test_metadata_cannot_change_features",
+    "backend/tests/ml/test_features.py::test_frozen_dataset_loader[TRAIN-60]",
+    "backend/tests/ml/test_features.py::test_frozen_dataset_loader[VALIDATION-20]",
+    "backend/tests/ml/test_features.py::test_frozen_dataset_loader[TEST-40]",
+    "tests/ranking/test_corpus.py::test_generate_reproduce_and_validate",
+    "tests/ranking/test_corpus.py::test_frozen_corpus_if_present"
+  ],
+  "run_id": "46123532129",
+  "task": "T47",
+  "tested_sha": "bfa8ad40e06f8d5569cd76a9ffa39a9b7a585622",
+  "tree": "1025cb2585a044050e4cb8d29606734985d567de"
+}

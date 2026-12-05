@@ -1,0 +1,18 @@
+FROM python:3.12.16-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
+ENV UV_NO_PROGRESS=1 UV_COMPILE_BYTECODE=1 PYTHONUNBUFFERED=1
+RUN pip install --no-cache-dir uv==0.13.10
+WORKDIR /app/backend
+COPY backend/pyproject.toml backend/uv.lock ./
+RUN uv sync --locked
+COPY backend/app ./app
+COPY backend/alembic ./alembic
+COPY backend/alembic.ini ./
+COPY backend/scripts ./scripts
+COPY backend/tests ./tests
+COPY scripts /app/scripts
+COPY datasets /app/datasets
+COPY artifacts /app/artifacts
+COPY evaluation /app/evaluation
+COPY tests /app/tests
+COPY TASK_LEDGER.csv RECONCILEOPS_FROM_ZERO_TO_RELEASE.md /app/
+CMD ["bash","/app/scripts/local_backend_ci.sh"]

@@ -1,0 +1,287 @@
+{
+  "checkpoint": 103,
+  "scope": "Phase 3 remote security and integrity closure evidence",
+  "runtime_candidate": "2318e5d3c309a6604445f71cc07576fe3298095a",
+  "runtime_workflows": {
+    "success": 29,
+    "failure": 0,
+    "pending": 0
+  },
+  "runtime_tree": "4c192013c667c86169bd7d883910f8318b25d1b6",
+  "runtime_merge_checkout": "67761638b465b0105956a03894d15e29cb0eeb57",
+  "strict_candidate": "146084ebc0359e896c4770cedfadfd68c9c6ba5f",
+  "strict_merge_checkout": "54d7268006326596f9bc4dca42693470a11f8b29",
+  "strict_tree": "64f1dca56ca6173346f03014813389c181ec5473",
+  "strict_merge_tree_identical": true,
+  "strict": {
+    "run": 46616554474,
+    "job": 142535045064,
+    "verified": 36,
+    "recorded": 36,
+    "locked_contract": "PASS",
+    "artifact": 15470316680,
+    "zip_sha256": "857ac6793a1c2c3bd105831af4c275d5213c5ac2cb94f121f43f9607c29b3594",
+    "member_sha256": "c60bee617dc016c125347c96fb42e33a8984ebfd54d1f598a7215d94b7b1c898",
+    "independent_sha256_match": true,
+    "crc": "PASS",
+    "gate_blockers": {
+      "G1": [
+        15,
+        0
+      ],
+      "G2": [
+        27,
+        2
+      ],
+      "G3": [
+        41,
+        4
+      ]
+    }
+  },
+  "clean_drill": {
+    "run": 46615730904,
+    "job": 142532191424,
+    "artifact": 15470467156,
+    "zip_sha256": "9cff539de919f3f66ad387b3e1511cf9fb3e55b78864d8affdff5b055d77cd35",
+    "independent_sha256_match": true,
+    "crc": "PASS",
+    "candidate": "67761638b465b0105956a03894d15e29cb0eeb57",
+    "verdict": "PASS",
+    "migration": "0008_reset_scope",
+    "healthy_services": [
+      "api",
+      "db",
+      "frontend",
+      "worker"
+    ],
+    "members": {
+      "candidate-sha.txt": "d1bd1341e4d5090f6bdd95410181f0bb378183c26885ab8be83842867354543d",
+      "drill-verdict.txt": "c26de83abdc9496cd1301470918ec39ecca1cf389ef0ae1c6504da1800d1c431",
+      "migration.txt": "413cb8fc0b5f3c36697d47e251e5d5cc5e8225f8075765e97716aa6788e44dfb",
+      "sql-verification.log": "833d7b46681c214eeb8ff63642fd8c6743ff594a3c922c195a231870d8854dfe",
+      "compose-services.json": "e9ec23dd5c738d2e35d2c7f26da96a5780b60af05c38c256efa33f3b2f9c2300",
+      "backend/trained/reproduction.json": "96d78383958aad829bd11535752992b00b5fddfa92964bf8430609f134e72c19"
+    },
+    "sql": "5 imports, 4 links, 1 approval, 1 applied action, 1565000 paise; rejected and stale proposal controls PASS",
+    "ranker_byte_identical": true,
+    "score_delta": 0
+  },
+  "security": {
+    "random_masked_ci_csrf": true,
+    "cross_spawn": "7.1.0",
+    "npm_vulnerabilities": 0,
+    "frontend_scan_files": 841,
+    "findings": 0,
+    "historical_recovery": "PASS",
+    "historical_test_secret_disposition": "Retained; never reuse; no production credential demonstrated in bounded audit."
+  },
+  "post_receipt_workflow_snapshot": {
+    "in_progress": 9,
+    "success": 20
+  },
+  "post_receipt_runs": [
+    {
+      "id": 46616554693,
+      "name": "Compose integration",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 46616554579,
+      "name": "T33 case and investigation acceptance",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 46616554697,
+      "name": "T41 timed synthetic demo capture",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 46616554678,
+      "name": "T52 adversarial ranker acceptance",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 46616554668,
+      "name": "Browser integration",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 46616554521,
+      "name": "Containerized local runner parity",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 46616554632,
+      "name": "Financial gate revalidation",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 46616554545,
+      "name": "Clean candidate drill parity",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 46616554886,
+      "name": "Backend bootstrap",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 46616554834,
+      "name": "Transfer pinned browser evidence bytes",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46616554405,
+      "name": "Diagnostic pilot",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46616554691,
+      "name": "Checkpoint integrity",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46616555497,
+      "name": "Foundation revalidation",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46616554359,
+      "name": "Recover financial gate artifact",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46616554460,
+      "name": "ML and offline evaluation revalidation",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46616554638,
+      "name": "T46 corpus acceptance",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46616554718,
+      "name": "Repository secret scan",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46616554618,
+      "name": "Recover ML evaluation artifact",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46616554487,
+      "name": "Restore current bootstrap receipt",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46616554781,
+      "name": "Recover frontend acceptance artifact",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46616554700,
+      "name": "Frontend workbench",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46616554474,
+      "name": "Direct receipt diagnostics",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46616554412,
+      "name": "PostgreSQL bootstrap smoke",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46616554336,
+      "name": "Engineering readiness",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46616554773,
+      "name": "Release receipt checker",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46616554583,
+      "name": "Financial API revalidation",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46616554640,
+      "name": "Reconciliation and auth revalidation",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46616554436,
+      "name": "Financial foundation revalidation",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46616554777,
+      "name": "Investigation acceptance revalidation",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "remaining": {
+    "owner_local_and_dependent": [
+      "T01",
+      "T29",
+      "T37",
+      "T39",
+      "T40",
+      "T41",
+      "T42",
+      "T43",
+      "T44"
+    ],
+    "optional_full_provider": [
+      "T25",
+      "T27",
+      "T36"
+    ],
+    "final_decision": "T45",
+    "recorded_passes": 36,
+    "completed_decisions": 3,
+    "open_packages_including_decision": 13,
+    "original_planned_hours": 21.5
+  },
+  "release": "NOT_RELEASED",
+  "limitations": [
+    "Remote runtime code verified 29/29 and subsequent receipt-only tree strict 36/36. Redundant post-receipt CI snapshot may have pending jobs; closure is bounded remote security scope and conditional on no subsequent failures, not final release.",
+    "No local Windows execution, human independent review, actual live inference or release approval. No history rewrite or deletion of evidence. Actual current dependency scan does not guarantee future vulnerability absence."
+  ]
+}

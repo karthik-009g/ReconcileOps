@@ -1,0 +1,50 @@
+{
+  "commands": [
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python -m pytest --collect-only -q tests/test_approval_service.py tests/test_workflow_schema.py",
+      "expected_exit": 0,
+      "output": "tests/test_approval_service.py::test_review_and_apply_real_api\ntests/test_approval_service.py::test_same_revision_later_time_preserves_approval\ntests/test_approval_service.py::test_new_revision_stales_and_revoked_identity\ntests/test_approval_service.py::test_apply_failure_rolls_back_everything[publish_revision]\ntests/test_approval_service.py::test_apply_failure_rolls_back_everything[persist_observations]\ntests/test_approval_service.py::test_apply_failure_rolls_back_everything[update_cases]\ntests/test_approval_service.py::test_apply_failure_rolls_back_everything[audit]\ntests/test_approval_service.py::test_concurrent_decision_and_apply_effectively_once\ntests/test_approval_service.py::test_reject_is_terminal_and_no_financial_write\ntests/test_approval_service.py::test_self_review_after_role_change\ntests/test_approval_service.py::test_same_revision_later_bank_visibility_stales_approval\ntests/test_workflow_schema.py::test_orphan_approved_link_fails_at_commit\ntests/test_workflow_schema.py::test_proposal_immutable_and_terminal_decision_unique\ntests/test_workflow_schema.py::test_transition_table[args0-INVESTIGATING]\ntests/test_workflow_schema.py::test_transition_table[args1-INVESTIGATING]\ntests/test_workflow_schema.py::test_transition_table[args2-NEEDS_EVIDENCE]\ntests/test_workflow_schema.py::test_transition_table[args3-OPEN]\ntests/test_workflow_schema.py::test_transition_table[args4-AWAITING_REVIEW]\ntests/test_workflow_schema.py::test_transition_table[args5-APPROVED]\ntests/test_workflow_schema.py::test_transition_table[args6-OPEN]\ntests/test_workflow_schema.py::test_transition_table[args7-RESOLVED_BY_ACTION]\ntests/test_workflow_schema.py::test_illegal_transition[args0]\ntests/test_workflow_schema.py::test_illegal_transition[args1]\ntests/test_workflow_schema.py::test_illegal_transition[args2]\ntests/test_workflow_schema.py::test_illegal_transition[args3]\ntests/test_workflow_schema.py::test_deferred_pair_allows_consistent_schema_control\ntests/test_workflow_schema.py::test_applied_state_without_action_rejected_at_commit\n\n=============================== warnings summary ===============================\n.venv/lib/python3.12/site-packages/fastapi/testclient.py:1\n  /home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n27 tests collected in 0.70s\n"
+    },
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python -m pytest -vv --color=no tests/test_approval_service.py tests/test_workflow_schema.py",
+      "expected_exit": 0,
+      "output": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python\ncachedir: .pytest_cache\nrootdir: /home/runner/work/ReconcileOps/ReconcileOps/backend\nconfigfile: pyproject.toml\nplugins: anyio-4.16.0, cov-7.1.0\ncollecting ... collected 27 items\n\ntests/test_approval_service.py::test_review_and_apply_real_api PASSED    [  3%]\ntests/test_approval_service.py::test_same_revision_later_time_preserves_approval PASSED [  7%]\ntests/test_approval_service.py::test_new_revision_stales_and_revoked_identity PASSED [ 11%]\ntests/test_approval_service.py::test_apply_failure_rolls_back_everything[publish_revision] PASSED [ 14%]\ntests/test_approval_service.py::test_apply_failure_rolls_back_everything[persist_observations] PASSED [ 18%]\ntests/test_approval_service.py::test_apply_failure_rolls_back_everything[update_cases] PASSED [ 22%]\ntests/test_approval_service.py::test_apply_failure_rolls_back_everything[audit] PASSED [ 25%]\ntests/test_approval_service.py::test_concurrent_decision_and_apply_effectively_once PASSED [ 29%]\ntests/test_approval_service.py::test_reject_is_terminal_and_no_financial_write PASSED [ 33%]\ntests/test_approval_service.py::test_self_review_after_role_change PASSED [ 37%]\ntests/test_approval_service.py::test_same_revision_later_bank_visibility_stales_approval PASSED [ 40%]\ntests/test_workflow_schema.py::test_orphan_approved_link_fails_at_commit PASSED [ 44%]\ntests/test_workflow_schema.py::test_proposal_immutable_and_terminal_decision_unique PASSED [ 48%]\ntests/test_workflow_schema.py::test_transition_table[args0-INVESTIGATING] PASSED [ 51%]\ntests/test_workflow_schema.py::test_transition_table[args1-INVESTIGATING] PASSED [ 55%]\ntests/test_workflow_schema.py::test_transition_table[args2-NEEDS_EVIDENCE] PASSED [ 59%]\ntests/test_workflow_schema.py::test_transition_table[args3-OPEN] PASSED  [ 62%]\ntests/test_workflow_schema.py::test_transition_table[args4-AWAITING_REVIEW] PASSED [ 66%]\ntests/test_workflow_schema.py::test_transition_table[args5-APPROVED] PASSED [ 70%]\ntests/test_workflow_schema.py::test_transition_table[args6-OPEN] PASSED  [ 74%]\ntests/test_workflow_schema.py::test_transition_table[args7-RESOLVED_BY_ACTION] PASSED [ 77%]\ntests/test_workflow_schema.py::test_illegal_transition[args0] PASSED     [ 81%]\ntests/test_workflow_schema.py::test_illegal_transition[args1] PASSED     [ 85%]\ntests/test_workflow_schema.py::test_illegal_transition[args2] PASSED     [ 88%]\ntests/test_workflow_schema.py::test_illegal_transition[args3] PASSED     [ 92%]\ntests/test_workflow_schema.py::test_deferred_pair_allows_consistent_schema_control PASSED [ 96%]\ntests/test_workflow_schema.py::test_applied_state_without_action_rejected_at_commit PASSED [100%]\n\n=============================== warnings summary ===============================\n.venv/lib/python3.12/site-packages/fastapi/testclient.py:1\n  /home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================== 27 passed, 1 warning in 10.47s ========================\n"
+    }
+  ],
+  "control_scope": "Actual disposable PostgreSQL or pure parsing as indicated; no live inference.",
+  "passed_node_ids": [
+    "backend/tests/test_approval_service.py::test_review_and_apply_real_api",
+    "backend/tests/test_approval_service.py::test_same_revision_later_time_preserves_approval",
+    "backend/tests/test_approval_service.py::test_new_revision_stales_and_revoked_identity",
+    "backend/tests/test_approval_service.py::test_apply_failure_rolls_back_everything[publish_revision]",
+    "backend/tests/test_approval_service.py::test_apply_failure_rolls_back_everything[persist_observations]",
+    "backend/tests/test_approval_service.py::test_apply_failure_rolls_back_everything[update_cases]",
+    "backend/tests/test_approval_service.py::test_apply_failure_rolls_back_everything[audit]",
+    "backend/tests/test_approval_service.py::test_concurrent_decision_and_apply_effectively_once",
+    "backend/tests/test_approval_service.py::test_reject_is_terminal_and_no_financial_write",
+    "backend/tests/test_approval_service.py::test_self_review_after_role_change",
+    "backend/tests/test_approval_service.py::test_same_revision_later_bank_visibility_stales_approval",
+    "backend/tests/test_workflow_schema.py::test_orphan_approved_link_fails_at_commit",
+    "backend/tests/test_workflow_schema.py::test_proposal_immutable_and_terminal_decision_unique",
+    "backend/tests/test_workflow_schema.py::test_transition_table[args0-INVESTIGATING]",
+    "backend/tests/test_workflow_schema.py::test_transition_table[args1-INVESTIGATING]",
+    "backend/tests/test_workflow_schema.py::test_transition_table[args2-NEEDS_EVIDENCE]",
+    "backend/tests/test_workflow_schema.py::test_transition_table[args3-OPEN]",
+    "backend/tests/test_workflow_schema.py::test_transition_table[args4-AWAITING_REVIEW]",
+    "backend/tests/test_workflow_schema.py::test_transition_table[args5-APPROVED]",
+    "backend/tests/test_workflow_schema.py::test_transition_table[args6-OPEN]",
+    "backend/tests/test_workflow_schema.py::test_transition_table[args7-RESOLVED_BY_ACTION]",
+    "backend/tests/test_workflow_schema.py::test_illegal_transition[args0]",
+    "backend/tests/test_workflow_schema.py::test_illegal_transition[args1]",
+    "backend/tests/test_workflow_schema.py::test_illegal_transition[args2]",
+    "backend/tests/test_workflow_schema.py::test_illegal_transition[args3]",
+    "backend/tests/test_workflow_schema.py::test_deferred_pair_allows_consistent_schema_control",
+    "backend/tests/test_workflow_schema.py::test_applied_state_without_action_rejected_at_commit"
+  ],
+  "run_id": "46121971217",
+  "task": "T22",
+  "tested_sha": "99850ac6298431abb662cffad0dc684a4c318a37",
+  "tree": "c4ddc445e8c436208df32ac82ff4bba526fac839"
+}

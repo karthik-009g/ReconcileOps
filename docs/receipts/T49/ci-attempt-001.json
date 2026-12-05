@@ -1,0 +1,14 @@
+{
+  "task_id": "T49",
+  "verdict": "FAIL",
+  "tested_sha": "8949e1b477d00e0cff2059fde679cf49fbb9d82b",
+  "run_id": 46041573126,
+  "job_id": 140650320101,
+  "commands": [
+    {
+      "command": "uv run --locked ruff check .",
+      "actual_exit": 1,
+      "output": "E741 ambiguous test variable l; no tests reached."
+    }
+  ]
+}

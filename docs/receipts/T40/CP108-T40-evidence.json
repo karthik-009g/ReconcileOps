@@ -1,0 +1,46 @@
+{
+  "audit_receipts_pre_t40": "Historical passes: 39 direct strict verified: 39 (G1 0/0, G2 1 BASE / 2 FULL, G3 5 BASE / 4 FULL)",
+  "blocked_full_remaining": [
+    "T25",
+    "T27",
+    "T36",
+    "T43"
+  ],
+  "blueprint_contract": "Locked v2.2-A1 contract unchanged PASS (52 tasks)",
+  "candidate_sha": "309f05a528cf2de7664f3a44f425106128a18875",
+  "check_release_g3_pre_t40": "NOT_RELEASED (base_blockers: [T29, T40, T41, T42, T44], full_blockers: [T25, T27, T36, T43], release_authorized: false)",
+  "code_or_config_changed": false,
+  "cp107_receipt_baseline_sha": "53316b6f6a41bfc3d6894ced5f33aad9e3cfba0b",
+  "doc_reproducibility": "crlf=0 across 12 audited docs; checked_links=30 missing_links=[]; checked_paths=42 missing_paths=[]; T50-metrics.json and manifest.json verified",
+  "frontend_unit": "3 passed, 0 failed (int64 exact money, allowlist, origin/csrf)",
+  "issue_register_sha256": "f0d4ee1e152b6129f61555ed75575f1885326376ae4a2fd277a64a47ebc0df65",
+  "lf_verification_clone": "C:\\Users\\gubba\\AppData\\Local\\Temp\\reconcileops-audit-cp108",
+  "open_base_blockers_remaining": [
+    "T29",
+    "T41",
+    "T42",
+    "T44"
+  ],
+  "open_checkpoint_remaining": [
+    "T45"
+  ],
+  "r1_workstream_sha": "cff60d8f7b0158b7c1e90671d82ce801b3766233",
+  "r2_workstream_sha": "468f688af3ae577cbf0307a4daa75a76324fd9ce",
+  "r3_workstream_sha": "204aa8b4188dc27220f5cf8f3477e05090cceb6c",
+  "resolved_issues_mapped": [
+    "RES-01 LF checkout",
+    "RES-02 PS5.1 quote stripping",
+    "RES-03 PS5.1 NativeCommandError",
+    "RES-04 Port 3000 conflict",
+    "RES-05 Stale T01/T52 archival",
+    "RES-06 cross-spawn 7.1.0",
+    "RES-07 ffprobe & Ruff I001",
+    "RES-08 F23 & rank-row regex"
+  ],
+  "runtime_candidate_sha": "32516b8e31103ca93acb7056f3f109a4f09be829",
+  "secret_scan": "Secret scan files: 843 findings: 0",
+  "utc_timestamp": "2026-12-01T13:35:00Z",
+  "verify_benchmark": "FIXTURE and RULES raw row metrics independently reproduced 6/6 valid proposals, 6/6 appropriate abstentions, 0 errors/blocked/forbidden",
+  "verify_deterministic": "DEV raw classifications and SQL sums independently verified {'tp': 6, 'fn': 0, 'fp': 0, 'tn': 8}",
+  "verify_ranking": "FOREST, HEURISTIC, LOGISTIC, RANDOM raw ranking metrics independently verified 40 contexts"
+}

@@ -108,16 +108,65 @@ def test_pagination_records_only_delivered_and_fixture_dispatch(scoped):
     expanded=replace(scope,records=MappingProxyType(dict(scope.records)|extra),
                      scope_digest=canonical_digest(sorted(extra)))
     registry=Registry(expanded,"fixture-page")
-    first=execute_fixture(registry,[FixtureCall("search_operational_evidence",{"query":"pager","kind":"NOTE"})])[0]
+    first=execute_fixture(registry,[FixtureCall("search_operational_evidence",{"query":"pager","kind":"NOTE","limit":20})])[0]
     assert first["truncated"] and len(first["records"])==20 and first["remaining_count"]==25
     assert len(registry.manifest.seal().entries)==20
-    second=registry.call("search_operational_evidence",{"query":"pager","kind":"NOTE","cursor":first["next_cursor"]})
+    second=registry.call("search_operational_evidence",{"query":"pager","kind":"NOTE","limit":20,"cursor":first["next_cursor"]})
     assert len(second["records"])==20 and second["truncated"]
-    third=registry.call("search_operational_evidence",{"query":"pager","kind":"NOTE","cursor":second["next_cursor"]})
+    third=registry.call("search_operational_evidence",{"query":"pager","kind":"NOTE","limit":20,"cursor":second["next_cursor"]})
     assert len(third["records"])==5 and not third["truncated"]
     assert len(registry.manifest.seal().entries)==45
     with pytest.raises(ToolError,match="INVALID_CURSOR"):
-        registry.call("search_operational_evidence",{"query":"other","kind":"NOTE","cursor":first["next_cursor"]})
+        registry.call("search_operational_evidence",{"query":"other","kind":"NOTE","limit":20,"cursor":first["next_cursor"]})
     with pytest.raises(ToolError,match="INVALID_CURSOR"):
         Registry(expanded,"new-attempt").call("search_operational_evidence",
-            {"query":"pager","kind":"NOTE","cursor":first["next_cursor"]})
+            {"query":"pager","kind":"NOTE","limit":20,"cursor":first["next_cursor"]})
+
+
+@pytest.mark.parametrize("name",[None,42,[],{},["get_case_summary"]])
+def test_malformed_tool_name_is_safe_traced_failure(scoped,name):
+    _,_,scope=scoped
+    registry=Registry(scope,"malformed-tool")
+    with pytest.raises(ToolError,match="UNKNOWN_TOOL"):
+        registry.call(name,{})
+    assert registry.manifest.budget_consumed==1
+    assert registry.manifest.seal().entries==()
+    assert len(registry.trace)==1
+    assert registry.trace[0]["tool"]=="UNKNOWN" and registry.trace[0]["status"]=="UNKNOWN_TOOL"
+    assert registry.trace[0]["evidence_keys"]==[]
+
+
+@pytest.mark.parametrize("value",[float("nan"),float("inf"),-float("inf")])
+def test_non_json_tool_arguments_rejected_without_delivery(scoped,value):
+    _,_,scope=scoped
+    registry=Registry(scope,"non-json-tool")
+    with pytest.raises(ToolError,match="INVALID_ARGUMENTS_OR_SCOPE"):
+        registry.call("get_case_summary",{"invalid":value})
+    assert registry.manifest.seal().entries==()
+    assert registry.trace[0]["status"]=="INVALID_ARGUMENTS_OR_SCOPE"
+
+
+def test_fixed_context_prioritizes_case_and_tracks_exclusions(scoped):
+    _,_,scope=scoped
+    original=scope.records["EVIDENCE:NOTE-1"]
+    extra={}
+    for i in range(45):
+        key=f"EVIDENCE:NOTE-AA-{i:02d}"
+        payload=dict(original.payload)|{"record_id":f"NOTE-AA-{i:02d}","lookup_key":f"UNRELATED-{i:02d}",
+                                       "text":"unrelated background memo"}
+        extra[key]=replace(original,stable_key=key,payload=MappingProxyType(payload),
+                           payload_digest=canonical_digest(payload))
+    expanded=replace(scope,records=MappingProxyType(dict(scope.records)|extra),
+                     scope_digest=canonical_digest(sorted(extra)))
+    fixed=Registry(expanded,"fixed-priority",arm="FIXED_LIVE")
+    bundle=fixed.fixed_context(max_records=20)
+    keys=[r["stable_key"] for r in bundle["records"]]
+    assert len(keys)==20
+    assert bundle["truncated"] is True
+    assert bundle["excluded_count"]==len(expanded.records)-20
+    assert set(bundle["excluded_keys"])==set(expanded.records)-set(keys)
+    assert "PAYOUT:PO-1001" in keys
+    assert "BANK:BK-1" in keys
+    assert "EVIDENCE:MAP-1" in keys
+    manifest=fixed.manifest.seal()
+    assert {e.stable_key for e in manifest.entries}==set(keys)

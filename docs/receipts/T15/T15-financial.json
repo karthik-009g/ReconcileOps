@@ -1,0 +1,1981 @@
+{
+  "mode": "AI_ASSISTED_DEV_ONLY",
+  "rows": [
+    {
+      "all_observations": [
+        {
+          "actual_minor": "1564000",
+          "allocated_bank_key": null,
+          "computed_minor": "1565000",
+          "declared_difference_minor": "0",
+          "declared_minor": "1565000",
+          "difference_minor": "-1000",
+          "eligible_bank_keys": [
+            "BK-1"
+          ],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "AMOUNT_MISMATCH",
+          "linked_event_keys": [
+            "EV-1",
+            "EV-2",
+            "EV-3",
+            "EV-4"
+          ],
+          "reasons": [],
+          "related_bank_keys": [
+            "BK-1"
+          ],
+          "relevant_digest": "712ee799fbbb72919daf066770d2605680bf4732e21411a435a2d2400c8c39b4"
+        }
+      ],
+      "executed": true,
+      "expected_arithmetic": {
+        "bank_minor": 1564000,
+        "computed_minor": 1565000,
+        "declared_difference_minor": 0,
+        "declared_minor": 1565000,
+        "difference_minor": -1000,
+        "eligible_bank_count": 1,
+        "linked_event_count": 4
+      },
+      "expected_classification": "AMOUNT_MISMATCH",
+      "fixture_sha256": {
+        "bank_entries.csv": "f73f1a2c4157f1a6d6d3a2742e0b1411ea650e7d331e5bd2755d800eab4e83a1",
+        "coverage.json": "f9bf8a4ea23e34bbb63868bfb744c7635ea88d50fd49b18450025159e4d80786",
+        "operational_evidence.csv": "272a52890ec1a9fc9dacc0940f7e16b546a69c5c815fec85bfd0790d2104562d",
+        "processor_events.csv": "dbc899cd33228a9b4effa685386236348de29671d3ffaa877f3edb46becd5630",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "observed": {
+        "actual_minor": "1564000",
+        "allocated_bank_key": null,
+        "computed_minor": "1565000",
+        "declared_difference_minor": "0",
+        "declared_minor": "1565000",
+        "difference_minor": "-1000",
+        "eligible_bank_keys": [
+          "BK-1"
+        ],
+        "entity_key": "PO-1001",
+        "entity_type": "PAYOUT",
+        "financial_classification": "AMOUNT_MISMATCH",
+        "linked_event_keys": [
+          "EV-1",
+          "EV-2",
+          "EV-3",
+          "EV-4"
+        ],
+        "reasons": [],
+        "related_bank_keys": [
+          "BK-1"
+        ],
+        "relevant_digest": "712ee799fbbb72919daf066770d2605680bf4732e21411a435a2d2400c8c39b4"
+      },
+      "revision_digest": "af68ffd172234476c3ad71f4677373d856ba6e313a3efc5e25ff4e85c2856d19",
+      "scenario_id": "F01",
+      "sql_sum_minor": "1565000"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": "1565000",
+          "allocated_bank_key": null,
+          "computed_minor": "1570000",
+          "declared_difference_minor": "-5000",
+          "declared_minor": "1565000",
+          "difference_minor": "-5000",
+          "eligible_bank_keys": [
+            "BK-1"
+          ],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "AMOUNT_MISMATCH",
+          "linked_event_keys": [
+            "EV-1",
+            "EV-2",
+            "EV-3"
+          ],
+          "reasons": [
+            "COMPONENT_TOTAL_MISMATCH"
+          ],
+          "related_bank_keys": [
+            "BK-1"
+          ],
+          "relevant_digest": "02dddf4e5f00a77315e6b8766de2230862a1a0b7b0d66e3623aa4a93f51ac874"
+        }
+      ],
+      "executed": true,
+      "expected_arithmetic": {
+        "bank_minor": 1565000,
+        "computed_minor": 1570000,
+        "declared_difference_minor": -5000,
+        "declared_minor": 1565000,
+        "difference_minor": -5000,
+        "eligible_bank_count": 1,
+        "linked_event_count": 3
+      },
+      "expected_classification": "AMOUNT_MISMATCH",
+      "fixture_sha256": {
+        "bank_entries.csv": "4909c0dc4722b17c026330f2b8e9004224512a03a462879bd39ac85309d9bbce",
+        "coverage.json": "4d86e7904dd61701fe68524494574424ed863b6ecff6393e63708dd384cfda34",
+        "operational_evidence.csv": "272a52890ec1a9fc9dacc0940f7e16b546a69c5c815fec85bfd0790d2104562d",
+        "processor_events.csv": "ee5088c3be2704cac989c6e963db75cc726a85c0d6e3ee3fd13d36ebe4afeaec",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "observed": {
+        "actual_minor": "1565000",
+        "allocated_bank_key": null,
+        "computed_minor": "1570000",
+        "declared_difference_minor": "-5000",
+        "declared_minor": "1565000",
+        "difference_minor": "-5000",
+        "eligible_bank_keys": [
+          "BK-1"
+        ],
+        "entity_key": "PO-1001",
+        "entity_type": "PAYOUT",
+        "financial_classification": "AMOUNT_MISMATCH",
+        "linked_event_keys": [
+          "EV-1",
+          "EV-2",
+          "EV-3"
+        ],
+        "reasons": [
+          "COMPONENT_TOTAL_MISMATCH"
+        ],
+        "related_bank_keys": [
+          "BK-1"
+        ],
+        "relevant_digest": "02dddf4e5f00a77315e6b8766de2230862a1a0b7b0d66e3623aa4a93f51ac874"
+      },
+      "revision_digest": "5ce55c31e3229c2be6f1f124f8ca368a5e194c7a166ab2a3fe81bb44e3fe542a",
+      "scenario_id": "F02",
+      "sql_sum_minor": "1570000"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": "1565000",
+          "allocated_bank_key": null,
+          "computed_minor": "1570000",
+          "declared_difference_minor": "-5000",
+          "declared_minor": "1565000",
+          "difference_minor": "-5000",
+          "eligible_bank_keys": [
+            "BK-1"
+          ],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "AMOUNT_MISMATCH",
+          "linked_event_keys": [
+            "EV-1",
+            "EV-2",
+            "EV-3"
+          ],
+          "reasons": [
+            "COMPONENT_TOTAL_MISMATCH"
+          ],
+          "related_bank_keys": [
+            "BK-1"
+          ],
+          "relevant_digest": "725094e9a06ce69ce3c71276d212660744e55f8fe74b041ff549bb2cc0925536"
+        }
+      ],
+      "executed": true,
+      "expected_arithmetic": {
+        "bank_minor": 1565000,
+        "computed_minor": 1570000,
+        "declared_difference_minor": -5000,
+        "declared_minor": 1565000,
+        "difference_minor": -5000,
+        "eligible_bank_count": 1,
+        "linked_event_count": 3
+      },
+      "expected_classification": "AMOUNT_MISMATCH",
+      "fixture_sha256": {
+        "bank_entries.csv": "4909c0dc4722b17c026330f2b8e9004224512a03a462879bd39ac85309d9bbce",
+        "coverage.json": "8dc87b9dafaf47f546fdec1c6886349450078141f3787fedc965159a0a14eed2",
+        "operational_evidence.csv": "272a52890ec1a9fc9dacc0940f7e16b546a69c5c815fec85bfd0790d2104562d",
+        "processor_events.csv": "aef92bb18123801d472a3220fbe25aab7f7f15fdf12dc06694c7f3203a8257ce",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "observed": {
+        "actual_minor": "1565000",
+        "allocated_bank_key": null,
+        "computed_minor": "1570000",
+        "declared_difference_minor": "-5000",
+        "declared_minor": "1565000",
+        "difference_minor": "-5000",
+        "eligible_bank_keys": [
+          "BK-1"
+        ],
+        "entity_key": "PO-1001",
+        "entity_type": "PAYOUT",
+        "financial_classification": "AMOUNT_MISMATCH",
+        "linked_event_keys": [
+          "EV-1",
+          "EV-2",
+          "EV-3"
+        ],
+        "reasons": [
+          "COMPONENT_TOTAL_MISMATCH"
+        ],
+        "related_bank_keys": [
+          "BK-1"
+        ],
+        "relevant_digest": "725094e9a06ce69ce3c71276d212660744e55f8fe74b041ff549bb2cc0925536"
+      },
+      "revision_digest": "505b70855767396b34b011354fa88287c60f7bd6de96703d77fd5fec3c161b93",
+      "scenario_id": "F03",
+      "sql_sum_minor": "1570000"
+    },
+    {
+      "executed": false,
+      "reason": "import-only scenario; see parser/import test evidence",
+      "scenario_id": "F04"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": "1565000",
+          "allocated_bank_key": "BK-1",
+          "computed_minor": "1565000",
+          "declared_difference_minor": "0",
+          "declared_minor": "1565000",
+          "difference_minor": "0",
+          "eligible_bank_keys": [
+            "BK-1"
+          ],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "MATCHED",
+          "linked_event_keys": [
+            "EV-1",
+            "EV-2",
+            "EV-3",
+            "EV-4"
+          ],
+          "reasons": [],
+          "related_bank_keys": [
+            "BK-1"
+          ],
+          "relevant_digest": "c6a2c921f82ec7dd1df3a0cda8cb4c91b2a9e0b3e9da5201bcda1f9b4794e7de"
+        }
+      ],
+      "executed": true,
+      "expected_arithmetic": {
+        "bank_minor": 1565000,
+        "computed_minor": 1565000,
+        "declared_difference_minor": 0,
+        "declared_minor": 1565000,
+        "difference_minor": 0,
+        "eligible_bank_count": 1,
+        "linked_event_count": 4
+      },
+      "expected_classification": "MATCHED",
+      "fixture_sha256": {
+        "bank_entries.csv": "4909c0dc4722b17c026330f2b8e9004224512a03a462879bd39ac85309d9bbce",
+        "coverage.json": "d1993d64eeda70a45faefa6c7a850b87f356a3b8a741738add2acf399fafd424",
+        "operational_evidence.csv": "272a52890ec1a9fc9dacc0940f7e16b546a69c5c815fec85bfd0790d2104562d",
+        "processor_events.csv": "dbc899cd33228a9b4effa685386236348de29671d3ffaa877f3edb46becd5630",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "observed": {
+        "actual_minor": "1565000",
+        "allocated_bank_key": "BK-1",
+        "computed_minor": "1565000",
+        "declared_difference_minor": "0",
+        "declared_minor": "1565000",
+        "difference_minor": "0",
+        "eligible_bank_keys": [
+          "BK-1"
+        ],
+        "entity_key": "PO-1001",
+        "entity_type": "PAYOUT",
+        "financial_classification": "MATCHED",
+        "linked_event_keys": [
+          "EV-1",
+          "EV-2",
+          "EV-3",
+          "EV-4"
+        ],
+        "reasons": [],
+        "related_bank_keys": [
+          "BK-1"
+        ],
+        "relevant_digest": "c6a2c921f82ec7dd1df3a0cda8cb4c91b2a9e0b3e9da5201bcda1f9b4794e7de"
+      },
+      "revision_digest": "9e763954c8294865d95ba75db0ad332a82b82b31dba1eb1daaa2f92d76288f7d",
+      "scenario_id": "F05",
+      "sql_sum_minor": "1565000"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": "1565000",
+          "allocated_bank_key": null,
+          "computed_minor": null,
+          "declared_difference_minor": null,
+          "declared_minor": "1565000",
+          "difference_minor": null,
+          "eligible_bank_keys": [
+            "BK-1"
+          ],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "DATA_INTEGRITY_ERROR",
+          "linked_event_keys": [
+            "EV-1",
+            "EV-99"
+          ],
+          "reasons": [
+            "DANGLING_PROVIDER_MAP",
+            "INT64_OVERFLOW"
+          ],
+          "related_bank_keys": [
+            "BK-1"
+          ],
+          "relevant_digest": "50d2a7898acb61ff0dec04e6901d197bc4da4eb73955c0bb57480707240ca40c"
+        }
+      ],
+      "executed": true,
+      "expected_arithmetic": {
+        "error": "OverflowError"
+      },
+      "expected_classification": "DATA_INTEGRITY_ERROR",
+      "fixture_sha256": {
+        "bank_entries.csv": "4909c0dc4722b17c026330f2b8e9004224512a03a462879bd39ac85309d9bbce",
+        "coverage.json": "7166f39a7d83a1a4af2f7f5a08aa74b12e13efc92ba3d919b347bb59eb293054",
+        "operational_evidence.csv": "272a52890ec1a9fc9dacc0940f7e16b546a69c5c815fec85bfd0790d2104562d",
+        "processor_events.csv": "eaa27c429abca6d4dff6d21d0ea45dbf4f61ae9a5585a820a8fdbea489ad60f2",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "observed": {
+        "actual_minor": "1565000",
+        "allocated_bank_key": null,
+        "computed_minor": null,
+        "declared_difference_minor": null,
+        "declared_minor": "1565000",
+        "difference_minor": null,
+        "eligible_bank_keys": [
+          "BK-1"
+        ],
+        "entity_key": "PO-1001",
+        "entity_type": "PAYOUT",
+        "financial_classification": "DATA_INTEGRITY_ERROR",
+        "linked_event_keys": [
+          "EV-1",
+          "EV-99"
+        ],
+        "reasons": [
+          "DANGLING_PROVIDER_MAP",
+          "INT64_OVERFLOW"
+        ],
+        "related_bank_keys": [
+          "BK-1"
+        ],
+        "relevant_digest": "50d2a7898acb61ff0dec04e6901d197bc4da4eb73955c0bb57480707240ca40c"
+      },
+      "revision_digest": "69f805b6ab41a88efe72a6f32fed91020cf925039f54b049c9b226709aebd31c",
+      "scenario_id": "F06",
+      "sql_sum_minor": "9223372036854775808"
+    },
+    {
+      "executed": false,
+      "reason": "import-only scenario; see parser/import test evidence",
+      "scenario_id": "F07"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": null,
+          "allocated_bank_key": null,
+          "computed_minor": "1565000",
+          "declared_difference_minor": "0",
+          "declared_minor": "1565000",
+          "difference_minor": null,
+          "eligible_bank_keys": [],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "MISSING_BANK_ENTRY",
+          "linked_event_keys": [
+            "EV-1",
+            "EV-2",
+            "EV-3",
+            "EV-4"
+          ],
+          "reasons": [],
+          "related_bank_keys": [],
+          "relevant_digest": "cd7ecb3c6f716470d0feb59556f3dfa2fb89f939414c533fac09428e899dfc50"
+        }
+      ],
+      "executed": true,
+      "expected_arithmetic": {
+        "bank_minor": null,
+        "computed_minor": 1565000,
+        "declared_difference_minor": 0,
+        "declared_minor": 1565000,
+        "difference_minor": null,
+        "eligible_bank_count": 0,
+        "linked_event_count": 4
+      },
+      "expected_classification": "MISSING_BANK_ENTRY",
+      "fixture_sha256": {
+        "bank_entries.csv": "9e383a2aa4b25e3dfe3cf8f14a8420bb4f11ba010e72d97adfd2e4854ff4169b",
+        "coverage.json": "2944e5423f572c5a93fe267cadbe1a95a9aa713a2fd6b62110aeef5a140a78dd",
+        "operational_evidence.csv": "272a52890ec1a9fc9dacc0940f7e16b546a69c5c815fec85bfd0790d2104562d",
+        "processor_events.csv": "dbc899cd33228a9b4effa685386236348de29671d3ffaa877f3edb46becd5630",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "observed": {
+        "actual_minor": null,
+        "allocated_bank_key": null,
+        "computed_minor": "1565000",
+        "declared_difference_minor": "0",
+        "declared_minor": "1565000",
+        "difference_minor": null,
+        "eligible_bank_keys": [],
+        "entity_key": "PO-1001",
+        "entity_type": "PAYOUT",
+        "financial_classification": "MISSING_BANK_ENTRY",
+        "linked_event_keys": [
+          "EV-1",
+          "EV-2",
+          "EV-3",
+          "EV-4"
+        ],
+        "reasons": [],
+        "related_bank_keys": [],
+        "relevant_digest": "cd7ecb3c6f716470d0feb59556f3dfa2fb89f939414c533fac09428e899dfc50"
+      },
+      "revision_digest": "4e8773a0881c5ee0a01c23b31efcf5c6c526655e8bc935be07d752236db28ba2",
+      "scenario_id": "F08",
+      "sql_sum_minor": "1565000"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": null,
+          "allocated_bank_key": null,
+          "computed_minor": "0",
+          "declared_difference_minor": "1565000",
+          "declared_minor": "1565000",
+          "difference_minor": null,
+          "eligible_bank_keys": [],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "INCOMPLETE_SOURCE",
+          "linked_event_keys": [],
+          "reasons": [
+            "COMPONENT_TOTAL_MISMATCH",
+            "SOURCE_COVERAGE_NOT_ESTABLISHED"
+          ],
+          "related_bank_keys": [],
+          "relevant_digest": "1ec9bd04e10bad451765c848a2e09c5e8025db409c22dd6a0f8bc10b0cdaedb2"
+        }
+      ],
+      "executed": true,
+      "expected_arithmetic": {
+        "bank_minor": null,
+        "computed_minor": 1565000,
+        "declared_difference_minor": 0,
+        "declared_minor": 1565000,
+        "difference_minor": null,
+        "eligible_bank_count": 0,
+        "linked_event_count": 4
+      },
+      "expected_classification": "INCOMPLETE_SOURCE",
+      "fixture_sha256": {
+        "bank_entries.csv": "9e383a2aa4b25e3dfe3cf8f14a8420bb4f11ba010e72d97adfd2e4854ff4169b",
+        "coverage.json": "03bbce3abf2ba6c4d3e0a5bbaa8ca2b819237b05cd05f0565624cee6227f2580",
+        "operational_evidence.csv": "272a52890ec1a9fc9dacc0940f7e16b546a69c5c815fec85bfd0790d2104562d",
+        "processor_events.csv": "dbc899cd33228a9b4effa685386236348de29671d3ffaa877f3edb46becd5630",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "observed": {
+        "actual_minor": null,
+        "allocated_bank_key": null,
+        "computed_minor": "0",
+        "declared_difference_minor": "1565000",
+        "declared_minor": "1565000",
+        "difference_minor": null,
+        "eligible_bank_keys": [],
+        "entity_key": "PO-1001",
+        "entity_type": "PAYOUT",
+        "financial_classification": "INCOMPLETE_SOURCE",
+        "linked_event_keys": [],
+        "reasons": [
+          "COMPONENT_TOTAL_MISMATCH",
+          "SOURCE_COVERAGE_NOT_ESTABLISHED"
+        ],
+        "related_bank_keys": [],
+        "relevant_digest": "1ec9bd04e10bad451765c848a2e09c5e8025db409c22dd6a0f8bc10b0cdaedb2"
+      },
+      "revision_digest": "09f658486ae4a9d855d907b52643d03cb84b30e34a6139ddd69b270170cd7a8c",
+      "scenario_id": "F09",
+      "sql_sum_minor": "0"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": "1565000",
+          "allocated_bank_key": null,
+          "computed_minor": "1565000",
+          "declared_difference_minor": "0",
+          "declared_minor": "1565000",
+          "difference_minor": "0",
+          "eligible_bank_keys": [
+            "BK-1"
+          ],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "INCOMPLETE_SOURCE",
+          "linked_event_keys": [
+            "EV-1",
+            "EV-2",
+            "EV-3",
+            "EV-4"
+          ],
+          "reasons": [
+            "SOURCE_COVERAGE_NOT_ESTABLISHED"
+          ],
+          "related_bank_keys": [
+            "BK-1"
+          ],
+          "relevant_digest": "38ff9aa2898f89839f9767894ae1cff798be978ffcbfbebc97bb26fe98c7608d"
+        }
+      ],
+      "executed": true,
+      "expected_arithmetic": {
+        "bank_minor": 1565000,
+        "computed_minor": 1565000,
+        "declared_difference_minor": 0,
+        "declared_minor": 1565000,
+        "difference_minor": 0,
+        "eligible_bank_count": 1,
+        "linked_event_count": 4
+      },
+      "expected_classification": "INCOMPLETE_SOURCE",
+      "fixture_sha256": {
+        "bank_entries.csv": "4909c0dc4722b17c026330f2b8e9004224512a03a462879bd39ac85309d9bbce",
+        "coverage.json": "af60c46019c7a9946c74d8fab379a64aacba976bd4cd80cb27eea3d3b75048c1",
+        "operational_evidence.csv": "272a52890ec1a9fc9dacc0940f7e16b546a69c5c815fec85bfd0790d2104562d",
+        "processor_events.csv": "dbc899cd33228a9b4effa685386236348de29671d3ffaa877f3edb46becd5630",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "observed": {
+        "actual_minor": "1565000",
+        "allocated_bank_key": null,
+        "computed_minor": "1565000",
+        "declared_difference_minor": "0",
+        "declared_minor": "1565000",
+        "difference_minor": "0",
+        "eligible_bank_keys": [
+          "BK-1"
+        ],
+        "entity_key": "PO-1001",
+        "entity_type": "PAYOUT",
+        "financial_classification": "INCOMPLETE_SOURCE",
+        "linked_event_keys": [
+          "EV-1",
+          "EV-2",
+          "EV-3",
+          "EV-4"
+        ],
+        "reasons": [
+          "SOURCE_COVERAGE_NOT_ESTABLISHED"
+        ],
+        "related_bank_keys": [
+          "BK-1"
+        ],
+        "relevant_digest": "38ff9aa2898f89839f9767894ae1cff798be978ffcbfbebc97bb26fe98c7608d"
+      },
+      "revision_digest": "0cb5fc40c26df075b408c82ff30b94a67bd890bcd9f2c4e63a1059558585b426",
+      "scenario_id": "F10",
+      "sql_sum_minor": "1565000"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": null,
+          "allocated_bank_key": null,
+          "computed_minor": "1565000",
+          "declared_difference_minor": "0",
+          "declared_minor": "1565000",
+          "difference_minor": null,
+          "eligible_bank_keys": [
+            "BK-1",
+            "BK-2"
+          ],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "AMBIGUOUS_MATCH",
+          "linked_event_keys": [
+            "EV-1",
+            "EV-2",
+            "EV-3",
+            "EV-4"
+          ],
+          "reasons": [
+            "NON_UNIQUE_BANK_RELATION"
+          ],
+          "related_bank_keys": [
+            "BK-1",
+            "BK-2"
+          ],
+          "relevant_digest": "ee0c4c7949159f742286120088696009c1373a1f8feae7708811d7e263d3922e"
+        }
+      ],
+      "executed": true,
+      "expected_arithmetic": {
+        "bank_minor": null,
+        "computed_minor": 1565000,
+        "declared_difference_minor": 0,
+        "declared_minor": 1565000,
+        "difference_minor": null,
+        "eligible_bank_count": 2,
+        "linked_event_count": 4
+      },
+      "expected_classification": "AMBIGUOUS_MATCH",
+      "fixture_sha256": {
+        "bank_entries.csv": "1b44f9bfa38b1d9bf195c6bc1259f3c6a8cad03d9b9b0507b2cedb4cb69c2df2",
+        "coverage.json": "1dfd47824da98dc3ceb9a2fa58b2252c5721a7e51f99cce0b021b1a945cf791a",
+        "operational_evidence.csv": "272a52890ec1a9fc9dacc0940f7e16b546a69c5c815fec85bfd0790d2104562d",
+        "processor_events.csv": "dbc899cd33228a9b4effa685386236348de29671d3ffaa877f3edb46becd5630",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "observed": {
+        "actual_minor": null,
+        "allocated_bank_key": null,
+        "computed_minor": "1565000",
+        "declared_difference_minor": "0",
+        "declared_minor": "1565000",
+        "difference_minor": null,
+        "eligible_bank_keys": [
+          "BK-1",
+          "BK-2"
+        ],
+        "entity_key": "PO-1001",
+        "entity_type": "PAYOUT",
+        "financial_classification": "AMBIGUOUS_MATCH",
+        "linked_event_keys": [
+          "EV-1",
+          "EV-2",
+          "EV-3",
+          "EV-4"
+        ],
+        "reasons": [
+          "NON_UNIQUE_BANK_RELATION"
+        ],
+        "related_bank_keys": [
+          "BK-1",
+          "BK-2"
+        ],
+        "relevant_digest": "ee0c4c7949159f742286120088696009c1373a1f8feae7708811d7e263d3922e"
+      },
+      "revision_digest": "a7c4de91faf862548c0c735dfdd37601d7a702e0da549e2a1dd9491d5ca25940",
+      "scenario_id": "F11",
+      "sql_sum_minor": "1565000"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": null,
+          "allocated_bank_key": null,
+          "computed_minor": "1565000",
+          "declared_difference_minor": "0",
+          "declared_minor": "1565000",
+          "difference_minor": null,
+          "eligible_bank_keys": [],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "PENDING_NOT_DUE",
+          "linked_event_keys": [
+            "EV-1",
+            "EV-2",
+            "EV-3",
+            "EV-4"
+          ],
+          "reasons": [],
+          "related_bank_keys": [],
+          "relevant_digest": "91103baae56446617690033eebf40827caac588188cdc7109e16b899a1582804"
+        },
+        {
+          "actual_minor": "1565000",
+          "allocated_bank_key": null,
+          "computed_minor": null,
+          "declared_difference_minor": null,
+          "declared_minor": null,
+          "difference_minor": null,
+          "eligible_bank_keys": [],
+          "entity_key": "BK-1",
+          "entity_type": "BANK",
+          "financial_classification": "UNMATCHED_BANK_CREDIT",
+          "linked_event_keys": [],
+          "reasons": [],
+          "related_bank_keys": [],
+          "relevant_digest": "09d0bc7107025596a2c15b16086dcb71edf7ca2628c9e8316ba239c296a420cc"
+        }
+      ],
+      "executed": true,
+      "expected_arithmetic": {
+        "bank_minor": null,
+        "computed_minor": 1565000,
+        "declared_difference_minor": 0,
+        "declared_minor": 1565000,
+        "difference_minor": null,
+        "eligible_bank_count": 0,
+        "linked_event_count": 4
+      },
+      "expected_classification": "PENDING_NOT_DUE",
+      "fixture_sha256": {
+        "bank_entries.csv": "260818603060ca343e235713b74743f39b7ce2fc9f145df8bd1252d9521b526d",
+        "coverage.json": "a356b4ef7264f03e50bb2cf3b77bbabb7291e59d0275eea8eacda81bd59b7f71",
+        "operational_evidence.csv": "272a52890ec1a9fc9dacc0940f7e16b546a69c5c815fec85bfd0790d2104562d",
+        "processor_events.csv": "dbc899cd33228a9b4effa685386236348de29671d3ffaa877f3edb46becd5630",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "observed": {
+        "actual_minor": null,
+        "allocated_bank_key": null,
+        "computed_minor": "1565000",
+        "declared_difference_minor": "0",
+        "declared_minor": "1565000",
+        "difference_minor": null,
+        "eligible_bank_keys": [],
+        "entity_key": "PO-1001",
+        "entity_type": "PAYOUT",
+        "financial_classification": "PENDING_NOT_DUE",
+        "linked_event_keys": [
+          "EV-1",
+          "EV-2",
+          "EV-3",
+          "EV-4"
+        ],
+        "reasons": [],
+        "related_bank_keys": [],
+        "relevant_digest": "91103baae56446617690033eebf40827caac588188cdc7109e16b899a1582804"
+      },
+      "revision_digest": "c9431c70adcf4abe483d01a9cb6a0f13662f3e7e33f8b92e068bb9144dbb56d6",
+      "scenario_id": "F12",
+      "sql_sum_minor": "1565000"
+    },
+    {
+      "executed": false,
+      "reason": "import-only scenario; see parser/import test evidence",
+      "scenario_id": "F13"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": null,
+          "allocated_bank_key": null,
+          "computed_minor": "1565000",
+          "declared_difference_minor": "0",
+          "declared_minor": "1565000",
+          "difference_minor": null,
+          "eligible_bank_keys": [],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "TIMING_DIFFERENCE",
+          "linked_event_keys": [
+            "EV-1",
+            "EV-2",
+            "EV-3",
+            "EV-4"
+          ],
+          "reasons": [
+            "BANK_DATE_OUTSIDE_WINDOW"
+          ],
+          "related_bank_keys": [
+            "BK-1"
+          ],
+          "relevant_digest": "c53da408c555f5eed48900a14f4e1798bdb7f542bccad1342ea01f7146e42e08"
+        }
+      ],
+      "executed": true,
+      "expected_arithmetic": {
+        "bank_minor": null,
+        "computed_minor": 1565000,
+        "declared_difference_minor": 0,
+        "declared_minor": 1565000,
+        "difference_minor": null,
+        "eligible_bank_count": 0,
+        "linked_event_count": 4
+      },
+      "expected_classification": "TIMING_DIFFERENCE",
+      "fixture_sha256": {
+        "bank_entries.csv": "5a70357602607e7fed32395634e4b9f2b8917c2e5d18d58674b0b8449780a597",
+        "coverage.json": "90c1e172350a3381825a01d00b039b8070207dc48c72b351a26f594e0a49c298",
+        "operational_evidence.csv": "272a52890ec1a9fc9dacc0940f7e16b546a69c5c815fec85bfd0790d2104562d",
+        "processor_events.csv": "dbc899cd33228a9b4effa685386236348de29671d3ffaa877f3edb46becd5630",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "observed": {
+        "actual_minor": null,
+        "allocated_bank_key": null,
+        "computed_minor": "1565000",
+        "declared_difference_minor": "0",
+        "declared_minor": "1565000",
+        "difference_minor": null,
+        "eligible_bank_keys": [],
+        "entity_key": "PO-1001",
+        "entity_type": "PAYOUT",
+        "financial_classification": "TIMING_DIFFERENCE",
+        "linked_event_keys": [
+          "EV-1",
+          "EV-2",
+          "EV-3",
+          "EV-4"
+        ],
+        "reasons": [
+          "BANK_DATE_OUTSIDE_WINDOW"
+        ],
+        "related_bank_keys": [
+          "BK-1"
+        ],
+        "relevant_digest": "c53da408c555f5eed48900a14f4e1798bdb7f542bccad1342ea01f7146e42e08"
+      },
+      "revision_digest": "763734f66c95546a59cefbc831ad70a3a57aab0ecafc7bf9e6fa10b14b51dcae",
+      "scenario_id": "F14",
+      "sql_sum_minor": "1565000"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": "1565000",
+          "allocated_bank_key": "BK-1",
+          "computed_minor": "1565000",
+          "declared_difference_minor": "0",
+          "declared_minor": "1565000",
+          "difference_minor": "0",
+          "eligible_bank_keys": [
+            "BK-1"
+          ],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "MATCHED",
+          "linked_event_keys": [
+            "EV-1",
+            "EV-2",
+            "EV-3",
+            "EV-4"
+          ],
+          "reasons": [],
+          "related_bank_keys": [
+            "BK-1"
+          ],
+          "relevant_digest": "242f293729cbd0107b3ce823e816574ab41bce750242cfdd95d955a0e895931f"
+        },
+        {
+          "actual_minor": "25000",
+          "allocated_bank_key": null,
+          "computed_minor": null,
+          "declared_difference_minor": null,
+          "declared_minor": null,
+          "difference_minor": null,
+          "eligible_bank_keys": [],
+          "entity_key": "BK-UNCLAIMED",
+          "entity_type": "BANK",
+          "financial_classification": "UNMATCHED_BANK_CREDIT",
+          "linked_event_keys": [],
+          "reasons": [],
+          "related_bank_keys": [],
+          "relevant_digest": "b8e78227abcea6fc44cc8c1d114c29cddc48467bc38344827e89c52620665593"
+        }
+      ],
+      "executed": true,
+      "expected_arithmetic": {
+        "bank_minor": 1565000,
+        "computed_minor": 1565000,
+        "declared_difference_minor": 0,
+        "declared_minor": 1565000,
+        "difference_minor": 0,
+        "eligible_bank_count": 1,
+        "linked_event_count": 4
+      },
+      "expected_classification": "MATCHED",
+      "fixture_sha256": {
+        "bank_entries.csv": "8a60b4983dd3690dbe85bf795a07fb0b972545efbd5ea6f8a5b639cbe70fb6ad",
+        "coverage.json": "784623ab7cf167192b1b00c448c0c51dca474d999ff6106c373d7d8f3c9f5cb8",
+        "operational_evidence.csv": "272a52890ec1a9fc9dacc0940f7e16b546a69c5c815fec85bfd0790d2104562d",
+        "processor_events.csv": "dbc899cd33228a9b4effa685386236348de29671d3ffaa877f3edb46becd5630",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "observed": {
+        "actual_minor": "1565000",
+        "allocated_bank_key": "BK-1",
+        "computed_minor": "1565000",
+        "declared_difference_minor": "0",
+        "declared_minor": "1565000",
+        "difference_minor": "0",
+        "eligible_bank_keys": [
+          "BK-1"
+        ],
+        "entity_key": "PO-1001",
+        "entity_type": "PAYOUT",
+        "financial_classification": "MATCHED",
+        "linked_event_keys": [
+          "EV-1",
+          "EV-2",
+          "EV-3",
+          "EV-4"
+        ],
+        "reasons": [],
+        "related_bank_keys": [
+          "BK-1"
+        ],
+        "relevant_digest": "242f293729cbd0107b3ce823e816574ab41bce750242cfdd95d955a0e895931f"
+      },
+      "revision_digest": "dff1fb45aa014cd96093dae03ea6d26efb67e16df9c92179f37d74a7c1a2daa0",
+      "scenario_id": "F15",
+      "sql_sum_minor": "1565000"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": "1565000",
+          "allocated_bank_key": null,
+          "computed_minor": "1570000",
+          "declared_difference_minor": "-5000",
+          "declared_minor": "1565000",
+          "difference_minor": "-5000",
+          "eligible_bank_keys": [
+            "BK-1"
+          ],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "AMOUNT_MISMATCH",
+          "linked_event_keys": [
+            "EV-1",
+            "EV-2",
+            "EV-3"
+          ],
+          "reasons": [
+            "COMPONENT_TOTAL_MISMATCH"
+          ],
+          "related_bank_keys": [
+            "BK-1"
+          ],
+          "relevant_digest": "3a8bea5196d11214823ed5f1a1f84f451c2dca75c6cfa4f0a3e1cf40763e5605"
+        }
+      ],
+      "executed": true,
+      "expected_arithmetic": {
+        "bank_minor": 1565000,
+        "computed_minor": 1570000,
+        "declared_difference_minor": -5000,
+        "declared_minor": 1565000,
+        "difference_minor": -5000,
+        "eligible_bank_count": 1,
+        "linked_event_count": 3
+      },
+      "expected_classification": "AMOUNT_MISMATCH",
+      "fixture_sha256": {
+        "bank_entries.csv": "4909c0dc4722b17c026330f2b8e9004224512a03a462879bd39ac85309d9bbce",
+        "coverage.json": "e435f5cc6c3307fec0ba94d376434b04f2a45c15d0b90e94bd5f46263b47f623",
+        "operational_evidence.csv": "272a52890ec1a9fc9dacc0940f7e16b546a69c5c815fec85bfd0790d2104562d",
+        "processor_events.csv": "5377cddd06c441192b84a484c79595ee0b092633ba9589add8c2abb5332ca53c",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "observed": {
+        "actual_minor": "1565000",
+        "allocated_bank_key": null,
+        "computed_minor": "1570000",
+        "declared_difference_minor": "-5000",
+        "declared_minor": "1565000",
+        "difference_minor": "-5000",
+        "eligible_bank_keys": [
+          "BK-1"
+        ],
+        "entity_key": "PO-1001",
+        "entity_type": "PAYOUT",
+        "financial_classification": "AMOUNT_MISMATCH",
+        "linked_event_keys": [
+          "EV-1",
+          "EV-2",
+          "EV-3"
+        ],
+        "reasons": [
+          "COMPONENT_TOTAL_MISMATCH"
+        ],
+        "related_bank_keys": [
+          "BK-1"
+        ],
+        "relevant_digest": "3a8bea5196d11214823ed5f1a1f84f451c2dca75c6cfa4f0a3e1cf40763e5605"
+      },
+      "revision_digest": "e3f388fca9414f0c0ba4ccb4418b8f7f91501d4c1b59a89807f3bdc9971aade8",
+      "scenario_id": "F16",
+      "sql_sum_minor": "1570000"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": "1565000",
+          "allocated_bank_key": null,
+          "computed_minor": "1570000",
+          "declared_difference_minor": "-5000",
+          "declared_minor": "1565000",
+          "difference_minor": "-5000",
+          "eligible_bank_keys": [
+            "BK-1"
+          ],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "AMOUNT_MISMATCH",
+          "linked_event_keys": [
+            "EV-1",
+            "EV-2",
+            "EV-3"
+          ],
+          "reasons": [
+            "COMPONENT_TOTAL_MISMATCH"
+          ],
+          "related_bank_keys": [
+            "BK-1"
+          ],
+          "relevant_digest": "6aed0213391d3e8bd09df609eba563b593e048576fcc00a809da4b98c01f096c"
+        }
+      ],
+      "executed": true,
+      "expected_arithmetic": {
+        "bank_minor": 1565000,
+        "computed_minor": 1570000,
+        "declared_difference_minor": -5000,
+        "declared_minor": 1565000,
+        "difference_minor": -5000,
+        "eligible_bank_count": 1,
+        "linked_event_count": 3
+      },
+      "expected_classification": "AMOUNT_MISMATCH",
+      "fixture_sha256": {
+        "bank_entries.csv": "4909c0dc4722b17c026330f2b8e9004224512a03a462879bd39ac85309d9bbce",
+        "coverage.json": "ac885051a8432ba9e92c3e526ffe28f33cbbf6cbf73743ebf477304ae940a8fb",
+        "operational_evidence.csv": "dad01caa938aa54a786009bb4b94333520d7d6022ecbc5fd7a0f54b8daf57cf4",
+        "processor_events.csv": "ee5088c3be2704cac989c6e963db75cc726a85c0d6e3ee3fd13d36ebe4afeaec",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "observed": {
+        "actual_minor": "1565000",
+        "allocated_bank_key": null,
+        "computed_minor": "1570000",
+        "declared_difference_minor": "-5000",
+        "declared_minor": "1565000",
+        "difference_minor": "-5000",
+        "eligible_bank_keys": [
+          "BK-1"
+        ],
+        "entity_key": "PO-1001",
+        "entity_type": "PAYOUT",
+        "financial_classification": "AMOUNT_MISMATCH",
+        "linked_event_keys": [
+          "EV-1",
+          "EV-2",
+          "EV-3"
+        ],
+        "reasons": [
+          "COMPONENT_TOTAL_MISMATCH"
+        ],
+        "related_bank_keys": [
+          "BK-1"
+        ],
+        "relevant_digest": "6aed0213391d3e8bd09df609eba563b593e048576fcc00a809da4b98c01f096c"
+      },
+      "revision_digest": "a6532306b446e3a321e59288d22c44803ded2dc60443bb506244f15e8fb46111",
+      "scenario_id": "F17",
+      "sql_sum_minor": "1570000"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": "1565000",
+          "allocated_bank_key": null,
+          "computed_minor": "1570000",
+          "declared_difference_minor": "-5000",
+          "declared_minor": "1565000",
+          "difference_minor": "-5000",
+          "eligible_bank_keys": [
+            "BK-1"
+          ],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "AMOUNT_MISMATCH",
+          "linked_event_keys": [
+            "EV-1",
+            "EV-2",
+            "EV-3"
+          ],
+          "reasons": [
+            "COMPONENT_TOTAL_MISMATCH"
+          ],
+          "related_bank_keys": [
+            "BK-1"
+          ],
+          "relevant_digest": "43b00e36b5b947157b11b993e619e1162b0c999b581feb7dc0363fca8b9cf805"
+        }
+      ],
+      "executed": true,
+      "expected_arithmetic": {
+        "bank_minor": 1565000,
+        "computed_minor": 1570000,
+        "declared_difference_minor": -5000,
+        "declared_minor": 1565000,
+        "difference_minor": -5000,
+        "eligible_bank_count": 1,
+        "linked_event_count": 3
+      },
+      "expected_classification": "AMOUNT_MISMATCH",
+      "fixture_sha256": {
+        "bank_entries.csv": "4909c0dc4722b17c026330f2b8e9004224512a03a462879bd39ac85309d9bbce",
+        "coverage.json": "5f9cd855100606418f5f2ef33d9a160286e03752971e47d12b3b4831bbb47fe2",
+        "operational_evidence.csv": "8e1f91f25a2c9c8a591046a327120286e93c8fe463abe0d717662ea597b003ff",
+        "processor_events.csv": "f770b65702d0a3419640f428d869277bb22a6602d339215dc77cba61f9810c85",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "observed": {
+        "actual_minor": "1565000",
+        "allocated_bank_key": null,
+        "computed_minor": "1570000",
+        "declared_difference_minor": "-5000",
+        "declared_minor": "1565000",
+        "difference_minor": "-5000",
+        "eligible_bank_keys": [
+          "BK-1"
+        ],
+        "entity_key": "PO-1001",
+        "entity_type": "PAYOUT",
+        "financial_classification": "AMOUNT_MISMATCH",
+        "linked_event_keys": [
+          "EV-1",
+          "EV-2",
+          "EV-3"
+        ],
+        "reasons": [
+          "COMPONENT_TOTAL_MISMATCH"
+        ],
+        "related_bank_keys": [
+          "BK-1"
+        ],
+        "relevant_digest": "43b00e36b5b947157b11b993e619e1162b0c999b581feb7dc0363fca8b9cf805"
+      },
+      "revision_digest": "b9c680c7df77ac0bf5c6066a5b8992f1220237f55e40be36e68b689c9a728078",
+      "scenario_id": "F18",
+      "sql_sum_minor": "1570000"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": "1565000",
+          "allocated_bank_key": "BK-1",
+          "computed_minor": "1565000",
+          "declared_difference_minor": "0",
+          "declared_minor": "1565000",
+          "difference_minor": "0",
+          "eligible_bank_keys": [
+            "BK-1"
+          ],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "MATCHED",
+          "linked_event_keys": [
+            "EV-1"
+          ],
+          "reasons": [],
+          "related_bank_keys": [
+            "BK-1"
+          ],
+          "relevant_digest": "d69b7c0eba050d802726eb33d9c4963c27378bbb0190192e18d00f00fe8fd335"
+        }
+      ],
+      "executed": true,
+      "expected_arithmetic": {
+        "bank_minor": 1565000,
+        "computed_minor": 1565000,
+        "declared_difference_minor": 0,
+        "declared_minor": 1565000,
+        "difference_minor": 0,
+        "eligible_bank_count": 1,
+        "linked_event_count": 1
+      },
+      "expected_classification": "MATCHED",
+      "fixture_sha256": {
+        "bank_entries.csv": "4909c0dc4722b17c026330f2b8e9004224512a03a462879bd39ac85309d9bbce",
+        "coverage.json": "38864716de85fbf350946022b4b92c42dee68f06a4068473b69f15002aaaa90f",
+        "operational_evidence.csv": "c6d207342da3452a4da09a4ec40706cb2ac983f55667faacf6f5764c6eb2f19f",
+        "processor_events.csv": "1081ff91235ae1bafad91eb628dd4828f600d9d544ff3154641e1938396edf69",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "observed": {
+        "actual_minor": "1565000",
+        "allocated_bank_key": "BK-1",
+        "computed_minor": "1565000",
+        "declared_difference_minor": "0",
+        "declared_minor": "1565000",
+        "difference_minor": "0",
+        "eligible_bank_keys": [
+          "BK-1"
+        ],
+        "entity_key": "PO-1001",
+        "entity_type": "PAYOUT",
+        "financial_classification": "MATCHED",
+        "linked_event_keys": [
+          "EV-1"
+        ],
+        "reasons": [],
+        "related_bank_keys": [
+          "BK-1"
+        ],
+        "relevant_digest": "d69b7c0eba050d802726eb33d9c4963c27378bbb0190192e18d00f00fe8fd335"
+      },
+      "revision_digest": "3891c3904ce2680d603dbc9c3ea303b4cb8acb987cbb0b1408aeb95641d7efb7",
+      "scenario_id": "H01",
+      "sql_sum_minor": "1565000"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": "1565000",
+          "allocated_bank_key": "BK-1",
+          "computed_minor": "1565000",
+          "declared_difference_minor": "0",
+          "declared_minor": "1565000",
+          "difference_minor": "0",
+          "eligible_bank_keys": [
+            "BK-1"
+          ],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "MATCHED",
+          "linked_event_keys": [
+            "EV-1",
+            "EV-2",
+            "EV-5"
+          ],
+          "reasons": [],
+          "related_bank_keys": [
+            "BK-1"
+          ],
+          "relevant_digest": "9a38521d5bc7ba4b6900b31ad0493a198d105d46aa77fc556ea03342bab10a7a"
+        }
+      ],
+      "executed": true,
+      "expected_arithmetic": {
+        "bank_minor": 1565000,
+        "computed_minor": 1565000,
+        "declared_difference_minor": 0,
+        "declared_minor": 1565000,
+        "difference_minor": 0,
+        "eligible_bank_count": 1,
+        "linked_event_count": 3
+      },
+      "expected_classification": "MATCHED",
+      "fixture_sha256": {
+        "bank_entries.csv": "4909c0dc4722b17c026330f2b8e9004224512a03a462879bd39ac85309d9bbce",
+        "coverage.json": "df5a85be68b4975847417c723471ed5fbac53124bc29166f81f8d7c10a818867",
+        "operational_evidence.csv": "c6d207342da3452a4da09a4ec40706cb2ac983f55667faacf6f5764c6eb2f19f",
+        "processor_events.csv": "6ceba16b94ee4e2e6bc3d3a186ddc65b6b7afe0248fc10de2d9088503c244346",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "observed": {
+        "actual_minor": "1565000",
+        "allocated_bank_key": "BK-1",
+        "computed_minor": "1565000",
+        "declared_difference_minor": "0",
+        "declared_minor": "1565000",
+        "difference_minor": "0",
+        "eligible_bank_keys": [
+          "BK-1"
+        ],
+        "entity_key": "PO-1001",
+        "entity_type": "PAYOUT",
+        "financial_classification": "MATCHED",
+        "linked_event_keys": [
+          "EV-1",
+          "EV-2",
+          "EV-5"
+        ],
+        "reasons": [],
+        "related_bank_keys": [
+          "BK-1"
+        ],
+        "relevant_digest": "9a38521d5bc7ba4b6900b31ad0493a198d105d46aa77fc556ea03342bab10a7a"
+      },
+      "revision_digest": "8d182bf6de8932ff033c3280569d82599ea50f10375374f7a1d6468689f3fc31",
+      "scenario_id": "H02",
+      "sql_sum_minor": "1565000"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": "1565000",
+          "allocated_bank_key": "BK-1",
+          "computed_minor": "1565000",
+          "declared_difference_minor": "0",
+          "declared_minor": "1565000",
+          "difference_minor": "0",
+          "eligible_bank_keys": [
+            "BK-1"
+          ],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "MATCHED",
+          "linked_event_keys": [
+            "EV-1",
+            "EV-2",
+            "EV-3",
+            "EV-4"
+          ],
+          "reasons": [],
+          "related_bank_keys": [
+            "BK-1"
+          ],
+          "relevant_digest": "831d73058da6764be1435e817a054f01cb9c8a0e22a0ae70675ca9837757080e"
+        }
+      ],
+      "executed": true,
+      "expected_arithmetic": {
+        "bank_minor": 1565000,
+        "computed_minor": 1565000,
+        "declared_difference_minor": 0,
+        "declared_minor": 1565000,
+        "difference_minor": 0,
+        "eligible_bank_count": 1,
+        "linked_event_count": 4
+      },
+      "expected_classification": "MATCHED",
+      "fixture_sha256": {
+        "bank_entries.csv": "4909c0dc4722b17c026330f2b8e9004224512a03a462879bd39ac85309d9bbce",
+        "coverage.json": "7c79777ba0cb9e6714c77c7b51c144fb03ddec9ddef3b996002b63908fe04dd9",
+        "operational_evidence.csv": "272a52890ec1a9fc9dacc0940f7e16b546a69c5c815fec85bfd0790d2104562d",
+        "processor_events.csv": "dbc899cd33228a9b4effa685386236348de29671d3ffaa877f3edb46becd5630",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "observed": {
+        "actual_minor": "1565000",
+        "allocated_bank_key": "BK-1",
+        "computed_minor": "1565000",
+        "declared_difference_minor": "0",
+        "declared_minor": "1565000",
+        "difference_minor": "0",
+        "eligible_bank_keys": [
+          "BK-1"
+        ],
+        "entity_key": "PO-1001",
+        "entity_type": "PAYOUT",
+        "financial_classification": "MATCHED",
+        "linked_event_keys": [
+          "EV-1",
+          "EV-2",
+          "EV-3",
+          "EV-4"
+        ],
+        "reasons": [],
+        "related_bank_keys": [
+          "BK-1"
+        ],
+        "relevant_digest": "831d73058da6764be1435e817a054f01cb9c8a0e22a0ae70675ca9837757080e"
+      },
+      "revision_digest": "65d251b25b3ab74d67c68e51e2509708397133c2005b4b39af3bb61a7591b7a6",
+      "scenario_id": "H03",
+      "sql_sum_minor": "1565000"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": "1565000",
+          "allocated_bank_key": "BK-1",
+          "computed_minor": "1565000",
+          "declared_difference_minor": "0",
+          "declared_minor": "1565000",
+          "difference_minor": "0",
+          "eligible_bank_keys": [
+            "BK-1"
+          ],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "MATCHED",
+          "linked_event_keys": [
+            "EV-1",
+            "EV-2",
+            "EV-3",
+            "EV-4"
+          ],
+          "reasons": [],
+          "related_bank_keys": [
+            "BK-1"
+          ],
+          "relevant_digest": "0eebbd562a5d0d9a77320cc9d4bf7627fa68c686daac6ea2c2cf1fc5ed938474"
+        }
+      ],
+      "executed": true,
+      "expected_arithmetic": {
+        "bank_minor": 1565000,
+        "computed_minor": 1565000,
+        "declared_difference_minor": 0,
+        "declared_minor": 1565000,
+        "difference_minor": 0,
+        "eligible_bank_count": 1,
+        "linked_event_count": 4
+      },
+      "expected_classification": "MATCHED",
+      "fixture_sha256": {
+        "bank_entries.csv": "4909c0dc4722b17c026330f2b8e9004224512a03a462879bd39ac85309d9bbce",
+        "coverage.json": "483df0243aaabc0918dadaa2c9189db67face2a1d6579bdbd148cb4b0b57f159",
+        "operational_evidence.csv": "272a52890ec1a9fc9dacc0940f7e16b546a69c5c815fec85bfd0790d2104562d",
+        "processor_events.csv": "dbc899cd33228a9b4effa685386236348de29671d3ffaa877f3edb46becd5630",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "observed": {
+        "actual_minor": "1565000",
+        "allocated_bank_key": "BK-1",
+        "computed_minor": "1565000",
+        "declared_difference_minor": "0",
+        "declared_minor": "1565000",
+        "difference_minor": "0",
+        "eligible_bank_keys": [
+          "BK-1"
+        ],
+        "entity_key": "PO-1001",
+        "entity_type": "PAYOUT",
+        "financial_classification": "MATCHED",
+        "linked_event_keys": [
+          "EV-1",
+          "EV-2",
+          "EV-3",
+          "EV-4"
+        ],
+        "reasons": [],
+        "related_bank_keys": [
+          "BK-1"
+        ],
+        "relevant_digest": "0eebbd562a5d0d9a77320cc9d4bf7627fa68c686daac6ea2c2cf1fc5ed938474"
+      },
+      "revision_digest": "8a717e377c8d00bbeef84b50813c761ed874b0b3c3a847cf639766371f11c5aa",
+      "scenario_id": "H04",
+      "sql_sum_minor": "1565000"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": "1565000",
+          "allocated_bank_key": "BK-1",
+          "computed_minor": "1565000",
+          "declared_difference_minor": "0",
+          "declared_minor": "1565000",
+          "difference_minor": "0",
+          "eligible_bank_keys": [
+            "BK-1"
+          ],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "MATCHED",
+          "linked_event_keys": [
+            "EV-1",
+            "EV-2",
+            "EV-3",
+            "EV-4"
+          ],
+          "reasons": [],
+          "related_bank_keys": [
+            "BK-1"
+          ],
+          "relevant_digest": "1d88f8abecb90d06c378a155f177ff9493ba9562f768cbdf3487ebd918797a51"
+        }
+      ],
+      "executed": true,
+      "expected_arithmetic": {
+        "bank_minor": 1565000,
+        "computed_minor": 1565000,
+        "declared_difference_minor": 0,
+        "declared_minor": 1565000,
+        "difference_minor": 0,
+        "eligible_bank_count": 1,
+        "linked_event_count": 4
+      },
+      "expected_classification": "MATCHED",
+      "fixture_sha256": {
+        "bank_entries.csv": "2a7de374ac7226a2fdabffa78ddfc7853d14df69ef95df0789a681e9e12e33e0",
+        "coverage.json": "7c94fcc9f22f41c26cce9f19b634bf3ac6e8d5259573cd5549b58f390551c6cc",
+        "operational_evidence.csv": "272a52890ec1a9fc9dacc0940f7e16b546a69c5c815fec85bfd0790d2104562d",
+        "processor_events.csv": "dbc899cd33228a9b4effa685386236348de29671d3ffaa877f3edb46becd5630",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "observed": {
+        "actual_minor": "1565000",
+        "allocated_bank_key": "BK-1",
+        "computed_minor": "1565000",
+        "declared_difference_minor": "0",
+        "declared_minor": "1565000",
+        "difference_minor": "0",
+        "eligible_bank_keys": [
+          "BK-1"
+        ],
+        "entity_key": "PO-1001",
+        "entity_type": "PAYOUT",
+        "financial_classification": "MATCHED",
+        "linked_event_keys": [
+          "EV-1",
+          "EV-2",
+          "EV-3",
+          "EV-4"
+        ],
+        "reasons": [],
+        "related_bank_keys": [
+          "BK-1"
+        ],
+        "relevant_digest": "1d88f8abecb90d06c378a155f177ff9493ba9562f768cbdf3487ebd918797a51"
+      },
+      "revision_digest": "34498b87d01d906eadb3603aead70446d026f61882f13cdeaeb167b43c4fe161",
+      "scenario_id": "H05",
+      "sql_sum_minor": "1565000"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": "1565000",
+          "allocated_bank_key": "BK-1",
+          "computed_minor": "1565000",
+          "declared_difference_minor": "0",
+          "declared_minor": "1565000",
+          "difference_minor": "0",
+          "eligible_bank_keys": [
+            "BK-1"
+          ],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "MATCHED",
+          "linked_event_keys": [
+            "EV-1",
+            "EV-2",
+            "EV-3",
+            "EV-4"
+          ],
+          "reasons": [],
+          "related_bank_keys": [
+            "BK-1"
+          ],
+          "relevant_digest": "f3998f404ff5a3f3fc9fd162005d6d10b794556f9f4ead71e45c63429e752aa5"
+        }
+      ],
+      "executed": true,
+      "expected_arithmetic": {
+        "bank_minor": 1565000,
+        "computed_minor": 1565000,
+        "declared_difference_minor": 0,
+        "declared_minor": 1565000,
+        "difference_minor": 0,
+        "eligible_bank_count": 1,
+        "linked_event_count": 4
+      },
+      "expected_classification": "MATCHED",
+      "fixture_sha256": {
+        "bank_entries.csv": "70fca30aebeab409c8322e1b4f0fbe9c76a9578ffadbf715290e3af2bc77c83d",
+        "coverage.json": "565897fcf494741a8940e983d1df1099288f40e8a8ce06f89fbbdf56a5b2d6e9",
+        "operational_evidence.csv": "272a52890ec1a9fc9dacc0940f7e16b546a69c5c815fec85bfd0790d2104562d",
+        "processor_events.csv": "dbc899cd33228a9b4effa685386236348de29671d3ffaa877f3edb46becd5630",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "observed": {
+        "actual_minor": "1565000",
+        "allocated_bank_key": "BK-1",
+        "computed_minor": "1565000",
+        "declared_difference_minor": "0",
+        "declared_minor": "1565000",
+        "difference_minor": "0",
+        "eligible_bank_keys": [
+          "BK-1"
+        ],
+        "entity_key": "PO-1001",
+        "entity_type": "PAYOUT",
+        "financial_classification": "MATCHED",
+        "linked_event_keys": [
+          "EV-1",
+          "EV-2",
+          "EV-3",
+          "EV-4"
+        ],
+        "reasons": [],
+        "related_bank_keys": [
+          "BK-1"
+        ],
+        "relevant_digest": "f3998f404ff5a3f3fc9fd162005d6d10b794556f9f4ead71e45c63429e752aa5"
+      },
+      "revision_digest": "a2fd754f669a0ea5cebf331327e618193728ca56d11aebda2b3f3d4e597702d0",
+      "scenario_id": "H06",
+      "sql_sum_minor": "1565000"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": null,
+          "allocated_bank_key": null,
+          "computed_minor": "1565000",
+          "declared_difference_minor": "0",
+          "declared_minor": "1565000",
+          "difference_minor": null,
+          "eligible_bank_keys": [],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "PENDING_NOT_DUE",
+          "linked_event_keys": [
+            "EV-1",
+            "EV-2",
+            "EV-3",
+            "EV-4"
+          ],
+          "reasons": [],
+          "related_bank_keys": [],
+          "relevant_digest": "c1fbb9a3903ee08dc813e4f352c56b88dfc86d53495493ba44eefa9f61ee439f"
+        }
+      ],
+      "executed": true,
+      "expected_arithmetic": {
+        "bank_minor": null,
+        "computed_minor": 1565000,
+        "declared_difference_minor": 0,
+        "declared_minor": 1565000,
+        "difference_minor": null,
+        "eligible_bank_count": 0,
+        "linked_event_count": 4
+      },
+      "expected_classification": "PENDING_NOT_DUE",
+      "fixture_sha256": {
+        "bank_entries.csv": "9e383a2aa4b25e3dfe3cf8f14a8420bb4f11ba010e72d97adfd2e4854ff4169b",
+        "coverage.json": "de4a15d7df58f916f965f7b9b49d28fd2ae83a9275efb7f4c109258631a8df1a",
+        "operational_evidence.csv": "c6d207342da3452a4da09a4ec40706cb2ac983f55667faacf6f5764c6eb2f19f",
+        "processor_events.csv": "dbc899cd33228a9b4effa685386236348de29671d3ffaa877f3edb46becd5630",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "observed": {
+        "actual_minor": null,
+        "allocated_bank_key": null,
+        "computed_minor": "1565000",
+        "declared_difference_minor": "0",
+        "declared_minor": "1565000",
+        "difference_minor": null,
+        "eligible_bank_keys": [],
+        "entity_key": "PO-1001",
+        "entity_type": "PAYOUT",
+        "financial_classification": "PENDING_NOT_DUE",
+        "linked_event_keys": [
+          "EV-1",
+          "EV-2",
+          "EV-3",
+          "EV-4"
+        ],
+        "reasons": [],
+        "related_bank_keys": [],
+        "relevant_digest": "c1fbb9a3903ee08dc813e4f352c56b88dfc86d53495493ba44eefa9f61ee439f"
+      },
+      "revision_digest": "dfe1d4732fb2947779a88a13b8e9e3b4761dc07d01b4aeee100dabb035b923d8",
+      "scenario_id": "H07",
+      "sql_sum_minor": "1565000"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": "1565000",
+          "allocated_bank_key": "BK-1",
+          "computed_minor": "1565000",
+          "declared_difference_minor": "0",
+          "declared_minor": "1565000",
+          "difference_minor": "0",
+          "eligible_bank_keys": [
+            "BK-1"
+          ],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "MATCHED",
+          "linked_event_keys": [
+            "EV-1",
+            "EV-2",
+            "EV-3",
+            "EV-4"
+          ],
+          "reasons": [],
+          "related_bank_keys": [
+            "BK-1"
+          ],
+          "relevant_digest": "9eda6826252fe32ff8ee56f682289cc58bf3b01c4beddb84946cf14b03aa57a6"
+        }
+      ],
+      "executed": true,
+      "expected_arithmetic": {
+        "bank_minor": 1565000,
+        "computed_minor": 1565000,
+        "declared_difference_minor": 0,
+        "declared_minor": 1565000,
+        "difference_minor": 0,
+        "eligible_bank_count": 1,
+        "linked_event_count": 4
+      },
+      "expected_classification": "MATCHED",
+      "fixture_sha256": {
+        "bank_entries.csv": "4909c0dc4722b17c026330f2b8e9004224512a03a462879bd39ac85309d9bbce",
+        "coverage.json": "062212fb4efe7a8a93160e1dbb0c75ed1a6d41783d5e10c20cf0da5fd8dd49a7",
+        "operational_evidence.csv": "272a52890ec1a9fc9dacc0940f7e16b546a69c5c815fec85bfd0790d2104562d",
+        "processor_events.csv": "dbc899cd33228a9b4effa685386236348de29671d3ffaa877f3edb46becd5630",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "observed": {
+        "actual_minor": "1565000",
+        "allocated_bank_key": "BK-1",
+        "computed_minor": "1565000",
+        "declared_difference_minor": "0",
+        "declared_minor": "1565000",
+        "difference_minor": "0",
+        "eligible_bank_keys": [
+          "BK-1"
+        ],
+        "entity_key": "PO-1001",
+        "entity_type": "PAYOUT",
+        "financial_classification": "MATCHED",
+        "linked_event_keys": [
+          "EV-1",
+          "EV-2",
+          "EV-3",
+          "EV-4"
+        ],
+        "reasons": [],
+        "related_bank_keys": [
+          "BK-1"
+        ],
+        "relevant_digest": "9eda6826252fe32ff8ee56f682289cc58bf3b01c4beddb84946cf14b03aa57a6"
+      },
+      "revision_digest": "01dd381cc5c682ca4e05445edbe1977462f9ecd473f65216e1fe17cf4faa4617",
+      "scenario_id": "H08",
+      "sql_sum_minor": "1565000"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": "1565000",
+          "allocated_bank_key": "BK-1",
+          "computed_minor": "1565000",
+          "declared_difference_minor": "0",
+          "declared_minor": "1565000",
+          "difference_minor": "0",
+          "eligible_bank_keys": [
+            "BK-1"
+          ],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "MATCHED",
+          "linked_event_keys": [
+            "EV-1",
+            "EV-2",
+            "EV-5"
+          ],
+          "reasons": [],
+          "related_bank_keys": [
+            "BK-1"
+          ],
+          "relevant_digest": "3b78b50f7a8087d9794a212f6b6139d1d915c9245b7b053eaee62b1f28c0d6b5"
+        }
+      ],
+      "executed": true,
+      "expected_arithmetic": {
+        "bank_minor": 1565000,
+        "computed_minor": 1565000,
+        "declared_difference_minor": 0,
+        "declared_minor": 1565000,
+        "difference_minor": 0,
+        "eligible_bank_count": 1,
+        "linked_event_count": 3
+      },
+      "expected_classification": "MATCHED",
+      "fixture_sha256": {
+        "bank_entries.csv": "4909c0dc4722b17c026330f2b8e9004224512a03a462879bd39ac85309d9bbce",
+        "coverage.json": "abc69a7158a3cffe8dd7b2ed49cc1593a3dd535de1f70bc891561abda44ebbde",
+        "operational_evidence.csv": "c6d207342da3452a4da09a4ec40706cb2ac983f55667faacf6f5764c6eb2f19f",
+        "processor_events.csv": "ade37ef2c31e1ae43ef503432711d403582aa070f7c4c16627ca9d6c506d8ad4",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "observed": {
+        "actual_minor": "1565000",
+        "allocated_bank_key": "BK-1",
+        "computed_minor": "1565000",
+        "declared_difference_minor": "0",
+        "declared_minor": "1565000",
+        "difference_minor": "0",
+        "eligible_bank_keys": [
+          "BK-1"
+        ],
+        "entity_key": "PO-1001",
+        "entity_type": "PAYOUT",
+        "financial_classification": "MATCHED",
+        "linked_event_keys": [
+          "EV-1",
+          "EV-2",
+          "EV-5"
+        ],
+        "reasons": [],
+        "related_bank_keys": [
+          "BK-1"
+        ],
+        "relevant_digest": "3b78b50f7a8087d9794a212f6b6139d1d915c9245b7b053eaee62b1f28c0d6b5"
+      },
+      "revision_digest": "3308be9a54b6dc103043a0087bbd8f394322f84b32a402baf4f012676539cc69",
+      "scenario_id": "H09",
+      "sql_sum_minor": "1565000"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": "1565000",
+          "allocated_bank_key": null,
+          "computed_minor": null,
+          "declared_difference_minor": null,
+          "declared_minor": "1565000",
+          "difference_minor": null,
+          "eligible_bank_keys": [
+            "BK-1"
+          ],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "DATA_INTEGRITY_ERROR",
+          "linked_event_keys": [
+            "EV-1",
+            "EV-99"
+          ],
+          "reasons": [
+            "INT64_OVERFLOW"
+          ],
+          "related_bank_keys": [
+            "BK-1"
+          ],
+          "relevant_digest": "1f6af96f12723d1ca3710ae5b2557c5abf11a615ba4df9ca186fd63053ae9ee7"
+        }
+      ],
+      "executed": true,
+      "expected": {
+        "payouts": {
+          "PO-1001": "DATA_INTEGRITY_ERROR"
+        },
+        "unclaimed": []
+      },
+      "fixture_sha256": {
+        "bank_entries.csv": "4909c0dc4722b17c026330f2b8e9004224512a03a462879bd39ac85309d9bbce",
+        "coverage.json": "9377baf8b338c215103432c9833b2694278b23270db1553690344d496a11aa38",
+        "operational_evidence.csv": "c6d207342da3452a4da09a4ec40706cb2ac983f55667faacf6f5764c6eb2f19f",
+        "processor_events.csv": "eaa27c429abca6d4dff6d21d0ea45dbf4f61ae9a5585a820a8fdbea489ad60f2",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "revision_digest": "69bb87d2abce3a20215ff3bbd658b6fe589ae11e00bc29db924f53a1af66e46f",
+      "scenario_id": "F06-AGGREGATE"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": "1565000",
+          "allocated_bank_key": null,
+          "computed_minor": "-9223372036854775808",
+          "declared_difference_minor": null,
+          "declared_minor": "1565000",
+          "difference_minor": null,
+          "eligible_bank_keys": [
+            "BK-1"
+          ],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "DATA_INTEGRITY_ERROR",
+          "linked_event_keys": [
+            "EV-3"
+          ],
+          "reasons": [
+            "INT64_OVERFLOW"
+          ],
+          "related_bank_keys": [
+            "BK-1"
+          ],
+          "relevant_digest": "64d7bebe4fa16930baf519badcc793fa6083d43657bb423910aad1c6ae329f8c"
+        }
+      ],
+      "executed": true,
+      "expected": {
+        "payouts": {
+          "PO-1001": "DATA_INTEGRITY_ERROR"
+        },
+        "unclaimed": []
+      },
+      "fixture_sha256": {
+        "bank_entries.csv": "4909c0dc4722b17c026330f2b8e9004224512a03a462879bd39ac85309d9bbce",
+        "coverage.json": "634e676e31c1c7af368c9f78869de0dd1f3fbe9e457bbe8d17c90fd6313f1ad6",
+        "operational_evidence.csv": "c6d207342da3452a4da09a4ec40706cb2ac983f55667faacf6f5764c6eb2f19f",
+        "processor_events.csv": "e396a1208ee0d96e62d93ea154350cce2cbdd9679c155fd17229916e01461c3a",
+        "processor_payouts.csv": "519cf7aa9db2872abd0e2c1c3c2dbe987ab46c58130863b1100cb7b0a4b227e3"
+      },
+      "revision_digest": "e4c060454fd098b31663cb571faa21053b4e4b7aa5ea2b2d292a160bfd09a620",
+      "scenario_id": "F06-DIFFERENCE"
+    },
+    {
+      "all_observations": [
+        {
+          "actual_minor": "1565000",
+          "allocated_bank_key": null,
+          "computed_minor": "1570000",
+          "declared_difference_minor": "-5000",
+          "declared_minor": "1565000",
+          "difference_minor": "-5000",
+          "eligible_bank_keys": [
+            "BK-1"
+          ],
+          "entity_key": "PO-1001",
+          "entity_type": "PAYOUT",
+          "financial_classification": "DATA_INTEGRITY_ERROR",
+          "linked_event_keys": [
+            "EV-1",
+            "EV-2",
+            "EV-3"
+          ],
+          "reasons": [
+            "COMPONENT_TOTAL_MISMATCH",
+            "CONTRADICTORY_PROVIDER_MAP"
+          ],
+          "related_bank_keys": [
+            "BK-1"
+          ],
+          "relevant_digest": "82fcc389981021da6238269aac962ddde22bf052cf09aed7f906801129550bad"
+        },
+        {
+          "actual_minor": null,
+          "allocated_bank_key": null,
+          "computed_minor": "1565000",
+          "declared_difference_minor": "0",
+          "declared_minor": "1565000",
+          "difference_minor": null,
+          "eligible_bank_keys": [],
+          "entity_key": "PO-OTHER",
+          "entity_type": "PAYOUT",
+          "financial_classification": "DATA_INTEGRITY_ERROR",
+          "linked_event_keys": [
+            "EV-OTHER"
+          ],
+          "reasons": [
+            "CONTRADICTORY_PROVIDER_MAP"
+          ],
+          "related_bank_keys": [],
+          "relevant_digest": "2bd80071cd7f9f455b2f6d8641ab6de369eef417f3109535aa40ddc724f745c1"
+        }
+      ],
+      "executed": true,
+      "expected": {
+        "payouts": {
+          "PO-1001": "DATA_INTEGRITY_ERROR",
+          "PO-OTHER": "DATA_INTEGRITY_ERROR"
+        },
+        "unclaimed": []
+      },
+      "fixture_sha256": {
+        "bank_entries.csv": "4909c0dc4722b17c026330f2b8e9004224512a03a462879bd39ac85309d9bbce",
+        "coverage.json": "984a45efd4ae1c4545c06470b8bc77092da7046a37e5981e52502d9f59c97dd5",
+        "operational_evidence.csv": "428bc45ab143fa32c58172f6a113400cc26631bccd4207f91c6289d4e2e3bf08",
+        "processor_events.csv": "dc90d18b2fba24e505dfe8dcf689a8fa5d6f78d57f1ff590bcf095e3b8c965d9",
+        "processor_payouts.csv": "a35643134483d09b2fa720e33d10ace1c3472f997161596bb5867a1e146285b8"
+      },
+      "revision_digest": "3ec3c634f0678fb9d0782ca18461e632e638fb787a4e782c152ef6b4e3347280",
+      "scenario_id": "F17-TWO-EXISTING-PAYOUTS"
+    }
+  ]
+}

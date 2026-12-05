@@ -1,0 +1,43 @@
+{
+  "blockers": [],
+  "commands": [
+    {
+      "actual_exit": 0,
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\local_full_ci.ps1",
+      "expected_exit": 0
+    },
+    {
+      "actual_exit": 0,
+      "command": "python scripts/scan_secrets.py --build frontend/.next",
+      "expected_exit": 0
+    }
+  ],
+  "evidence_files": {
+    "docs/receipts/T37/CP107-T37-evidence.json": "1e9017a7fc269f9e28f0a9c7a3859dd72a5f0a624b1573b9127307323dad6928"
+  },
+  "independent_db_state_check": "5 successful imports, 4 event links, 1 approval, 1 applied action, sum 1565000 PASS.",
+  "limitations": [
+    "Remote CI on this local commit has not been pushed/dispatched (T43 FULL)."
+  ],
+  "mode": "LOCAL_FULL_CI_AND_SECRET_SCAN",
+  "negative_control": "Deliberate F02 reversed-sign mutation failed as expected then restored PASS; E2E rejection, stale, and auth refusal controls passed.",
+  "plan_version": "2.2-A1",
+  "positive_control": "All backend, ML, frontend, E2E, SQL, and 1081-file secret scan checks exited 0 with clean final git status.",
+  "relevant_files": {
+    "backend/Dockerfile.ci": "245b72993bcd84db08baa0fb806a3f9138615fb1ae8331c7a65149d21d71ccdd",
+    "docker-compose.local-ci.yml": "0d4d5487243a05cad2f62919efee0c6fb17b91b82a07939e3c9212ca43473307",
+    "docker-compose.yml": "7ef2949b08e41985b72e0fabe9af994b34185012cc5733f681bab025dbd5b727",
+    "scripts/local_backend_ci.ps1": "4865a3907bdcfc36049e5020e73752a84c8238f3ecb877fd22ade5f21a75d129",
+    "scripts/local_full_ci.ps1": "afa4466ed3c634ab69dbbda8ab71d74b1d02c0595e5ec6231f6606fd44009d53",
+    "scripts/scan_secrets.py": "3d7703e20c116e730ae3c366498a66481f09245a5f7f4cf54df0750e8a3b3198"
+  },
+  "task_id": "T37",
+  "test_node_ids": [
+    "backend/tests (306 passed)",
+    "frontend/tests/*.test.ts (3 passed)",
+    "frontend/e2e/journey.spec.ts (4 passed)"
+  ],
+  "tested_sha": "32516b8e31103ca93acb7056f3f109a4f09be829",
+  "utc_timestamp": "2026-12-01T12:45:00Z",
+  "verdict": "PASS"
+}

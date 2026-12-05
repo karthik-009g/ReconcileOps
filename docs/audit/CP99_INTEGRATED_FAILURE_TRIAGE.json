@@ -1,0 +1,63 @@
+{
+  "checkpoint": 99,
+  "candidate": "14f10ecdcafd528e3cb906ccb8294f7c9ea0c5de",
+  "ci": {
+    "success": 26,
+    "failure": 4,
+    "pending": 0
+  },
+  "strict_direct": {
+    "run": 46609087551,
+    "job": 142509356092,
+    "verified": 36,
+    "recorded": 36,
+    "gate_blockers": {
+      "G1": [
+        15,
+        0
+      ],
+      "G2": [
+        27,
+        2
+      ],
+      "G3": [
+        41,
+        4
+      ]
+    }
+  },
+  "failures": [
+    {
+      "run": 46609087332,
+      "job": 142509355767,
+      "cause": "cross-spawn 7.0.6 GHSA-ghv9-86vm-4v8m npm audit critical"
+    },
+    {
+      "run": 46609079504,
+      "job": 142509329250,
+      "cause": "same npm audit finding"
+    },
+    {
+      "run": 46609087287,
+      "job": 142509355488,
+      "cause": "same frontend dependency audit in clean drill"
+    },
+    {
+      "run": 46609087419,
+      "job": 142509357349,
+      "cause": "historical recovery compared changed current frontend.yml with original tested checkout"
+    }
+  ],
+  "secret_scan": {
+    "run": 46609087188,
+    "job": 142509355377,
+    "files": 823,
+    "findings": 0
+  },
+  "advisory": "https://github.com/advisories/GHSA-ghv9-86vm-4v8m",
+  "disposition": "Do not release, suppress audit or alter historic receipts. Registry-generated patched lock pending; historical recovery uses detached original checkout.",
+  "limitations": [
+    "Strict receipt metadata does not establish current dependency safety.",
+    "No local or independent review or LIVE authorization."
+  ]
+}

@@ -13,13 +13,13 @@ from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile
 from pydantic import BaseModel, ConfigDict, field_validator
 from sqlalchemy import select
 
+from app.agent.tools import build_scope
 from app.core.errors import ApiError
 from app.core.security import Identity, current_identity, require_role, scoped_one, signing_key
 from app.db import models as m
-from app.domain.canonical import canonical_value
+from app.domain.canonical import canonical_digest, canonical_value
 from app.domain.money import minor_string
 from app.domain.parser import MAX_UPLOAD, parse_timestamp
-from app.domain.reconciler import visible
 from app.services.import_service import ActorContext, ImportRejected, import_source
 from app.services.reconcile_service import run_reconciliation
 from app.services.revision_service import TABLES, SnapshotIntegrityError, load_snapshot
@@ -146,6 +146,7 @@ class CaseResponse(Schema):
     current_visible: bool
     observation: ObservationResponse
     evidence_keys: list[str]
+    coverage_readiness: dict[Literal["PAYOUTS","EVENTS","BANK","EVIDENCE"],bool]
 
 
 class CasePage(Schema):
@@ -356,50 +357,63 @@ def case_context(conn,user,case):
     run=scoped_one(conn,m.reconciliation_runs,row["run_id"],user)
     snap=snapshot_for(conn,user.merchant_id,run["revision_id"])
     obs=observation(row)
+    try:
+        scope=build_scope(snap,obs.entity_type+":"+obs.entity_key,run["as_of"])
+        if scope.observation.relevant_digest!=obs.relevant_digest:
+            raise ValueError("pinned observation mismatch")
+    except ValueError:
+        raise ApiError(409,"SNAPSHOT_INTEGRITY","Pinned case scope could not be verified.") from None
+    # Factual witnesses use the same pinned scope as investigation tools.
+    # Browser NOTE disclosure remains narrower: unrelated merchant notes
+    # are never exposed just because an investigator can search them.
+    refs={r.payload["source_reference"] for r in scope.records.values()
+          if r.source_type=="EVENTS"}|{obs.entity_key}
     facts={}
-    if obs.entity_type=="BANK":
-        facts={("BANK",r["bank_entry_id"]):r for r in visible(snap,"BANK",run["as_of"])
-               if r["bank_entry_id"]==obs.entity_key}
-    else:
-        payout=next((r for r in visible(snap,"PAYOUTS",run["as_of"]) if r["payout_id"]==obs.entity_key),None)
-        if payout is None:
-            raise ApiError(409,"SNAPSHOT_INTEGRITY","Pinned payout missing.")
-        facts["PAYOUTS",obs.entity_key]=payout
-        events=[r for r in visible(snap,"EVENTS",run["as_of"])
-                if r["settlement_batch_id"]==payout["settlement_batch_id"] or r["event_id"] in obs.linked_event_keys]
-        event_keys={r["event_id"] for r in events}
-        facts.update({("EVENTS",r["event_id"]):r for r in events})
-        facts.update({("BANK",r["bank_entry_id"]):r for r in visible(snap,"BANK",run["as_of"])
-                      if r["bank_entry_id"] in obs.related_bank_keys})
-        # Notes are navigation leads only. Exact source references in text or
-        # lookup fields scope the click-through; unrelated notes are not exposed.
-        refs={r["source_reference"] for r in events}|{obs.entity_key}
-        for r in visible(snap,"EVIDENCE",run["as_of"]):
-            if ((r["kind"]=="PROVIDER_MAP" and (r["event_ref"] in event_keys or r["payout_ref"]==obs.entity_key))
-                    or (r["kind"]=="NOTE" and (r["lookup_key"] in refs or r["source_reference"] in refs
-                        or any(ref in r["text"] for ref in refs)))):
-                facts["EVIDENCE",r["record_id"]]=r
-    return run,obs,facts
+    for record in scope.records.values():
+        payload=record.payload
+        if record.source_type=="EVIDENCE" and payload["kind"]=="NOTE":
+            if not (payload["lookup_key"] in refs or payload["source_reference"] in refs
+                    or any(ref in payload["text"] for ref in refs)):
+                continue
+        facts[record.source_type,record.stable_key.split(":",1)[1]]=payload
+    return run,obs,facts,dict(snap.manifest["coverage_readiness"])
 
 
 PREFIX={"PAYOUTS":"PAYOUT","EVENTS":"EVENT","BANK":"BANK","EVIDENCE":"EVIDENCE"}
 
 
 def public_case(conn,user,case):
-    run,obs,facts=case_context(conn,user,case)
+    run,obs,facts,coverage=case_context(conn,user,case)
     return CaseResponse(case_id=case["id"],entity_type=case["entity_type"],entity_key=case["stable_entity_key"],
         revision_id=run["revision_id"],as_of=run["as_of"],workflow_state=case["workflow_state"],
         episode=case["episode"],evidence_version=case["evidence_version"],workflow_version=case["workflow_version"],
         current_visible=case["current_visible"],observation=obs,
-        evidence_keys=sorted(PREFIX[k]+":"+v for k,v in facts))
+        evidence_keys=sorted(PREFIX[k]+":"+v for k,v in facts),coverage_readiness=coverage)
 
 
 @router.get("/cases",response_model=CasePage)
-def cases(request: Request,user: User,limit: Limit=25,cursor: Cursor=None):
+def cases(request: Request,user: User,limit: Limit=25,cursor: Cursor=None,
+          financial: Annotated[str | None,Query(max_length=40)]=None,
+          workflow: Annotated[str | None,Query(max_length=40)]=None):
     with reader(request,user) as (conn,merchant):
-        rows=conn.execute(select(m.exception_cases).where(m.exception_cases.c.merchant_id==user.merchant_id,
-                    m.exception_cases.c.current_visible.is_(True))).mappings().all()
-        selected,nxt=page(request,user,["cases",str(merchant["current_run_id"])],rows,
+        query=select(m.exception_cases).where(m.exception_cases.c.merchant_id==user.merchant_id,
+                    m.exception_cases.c.current_visible.is_(True))
+        if workflow is not None:
+            query=query.where(m.exception_cases.c.workflow_state==workflow)
+        if financial is not None:
+            query=query.join(m.reconciliation_observations,
+                m.reconciliation_observations.c.id==m.exception_cases.c.latest_observation_id).where(
+                m.reconciliation_observations.c.merchant_id==user.merchant_id,
+                m.reconciliation_observations.c.classification==financial)
+        rows=conn.execute(query).mappings().all()
+        # Workflow can change without a new reconciliation run. Bind a
+        # continuation to the actual visible collection and its versions.
+        version=canonical_digest(sorted((str(r["id"]),r["workflow_version"],r["evidence_version"])
+                                        for r in rows))
+        scope=["cases",str(merchant["current_run_id"]),version]
+        if financial is not None or workflow is not None:
+            scope.extend([financial,workflow])
+        selected,nxt=page(request,user,scope,rows,
                           lambda r:r["entity_type"]+":"+r["stable_entity_key"],limit,cursor)
         return CasePage(items=[public_case(conn,user,row) for row in selected],next_cursor=nxt)
 
@@ -414,7 +428,7 @@ def case_detail(case_id: UUID,request: Request,user: User):
 def evidence(case_id: UUID,key: str,request: Request,user: User):
     with reader(request,user) as (conn,_):
         case=scoped_one(conn,m.exception_cases,case_id,user)
-        run,_,facts=case_context(conn,user,case)
+        run,_,facts,_=case_context(conn,user,case)
         selected=next(((kind,stable,payload) for (kind,stable),payload in facts.items()
                        if PREFIX[kind]+":"+stable==key),None)
         if selected is None:

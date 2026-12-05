@@ -1,0 +1,44 @@
+{
+  "task_id": "T43",
+  "plan_version": "2.2-A1",
+  "tested_sha": "00535b1bebeb4ffad04020aae1f9d698f494bfb9",
+  "utc_timestamp": "2026-12-02T10:07:21Z",
+  "mode": "AUTHORIZED_REMOTE_CI_EXACT_TREE",
+  "verdict": "PASS",
+  "commands": [
+    {
+      "command": "GitHub Actions exact-head workflow inventory: 31/31 completed successfully, including push and PR runs; identical PR merge tree",
+      "expected_exit": 0,
+      "actual_exit": 0
+    },
+    {
+      "command": "Inspect exact-head backend, financial, Compose and full-drill job logs; verify downloaded financial and parity archive SHA-256 and CRC",
+      "expected_exit": 0,
+      "actual_exit": 0
+    }
+  ],
+  "test_node_ids": [
+    "GitHub Actions 46856816800",
+    "GitHub Actions 46856816594",
+    "GitHub Actions 46856816664",
+    "GitHub Actions 46856816585",
+    "GitHub Actions 46856806309"
+  ],
+  "relevant_files": {
+    ".github/workflows/compose-integration.yml": "6f7d3547f147956bc8c383fca8814e1b51a4101ad0feeb28f6ec7dc09cf5feae",
+    ".github/workflows/offline-ci.yml": "4b10ccc41e07cb7cb8d3dffadb79708eeb1646e404db5a2a59f60097f9926ec3",
+    ".github/workflows/full-drill-parity.yml": "12c1d55b60f66cf369abfe28efdbe763db993b7023d0ee026dcba1101de0dafa",
+    ".github/workflows/gate-revalidation.yml": "833abb360ebc6c721fc360500fbdd74abff3cb8e88b3b8888c1846acabdd9fc6"
+  },
+  "evidence_files": {
+    "docs/audit/CP110_REMOTE_CI_EVIDENCE.json": "3f45843841b423c489544d83425bd972467816dc774212ee31d8df3f0b9975db"
+  },
+  "positive_control": "31/31 GitHub Actions workflow runs successful for authorized branch SHA; exact PR merge tree matches head tree.",
+  "negative_control": "Financial reversed-sign mutation fails and original restored; reset guard five tests pass; no release granted by CI alone.",
+  "independent_db_state_check": "Compose and clean drill independent SQL: 5 imports, 4 links, 1 approval, 1 applied action, sum 1565000; rejected and stale proposals no action.",
+  "limitations": [
+    "T43 remote CI only; exact tested code tree, not final human release approval or live provider proof.",
+    "Subsequent receipt/ledger/status-only changes require post-commit strict audit; runtime and CI configuration unchanged."
+  ],
+  "blockers": []
+}

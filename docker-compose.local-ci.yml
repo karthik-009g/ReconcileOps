@@ -1,0 +1,20 @@
+# Isolated verification only, no host DB port and no existing demo volume.
+services:
+  db:
+    ports: !reset []
+  checks:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.ci
+    environment:
+      APP_ENV: test
+      DATABASE_URL: ${LOCAL_CI_DATABASE_URL:?local CI database URL required}
+      LIVE_ENABLED: 'false'
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - type: bind
+        source: ${LOCAL_CI_OUTPUT:?local CI output directory required}
+        target: /verification
+    security_opt: ["no-new-privileges:true"]

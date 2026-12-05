@@ -1,0 +1,43 @@
+name: Recover frontend acceptance artifact
+on:
+  pull_request:
+    branches: [main]
+    paths: ['scripts/recover_frontend_artifact.py','.github/workflows/frontend-artifact-recovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recover:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Download exact historical job metadata and safe evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir /tmp/frontend-source
+          base="https://api.github.com/repos/${{ github.repository }}"
+          fetch() { curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$base/$1" -o "/tmp/frontend-source/$2"; }
+          fetch actions/runs/46166576065 frontend-run.json
+          fetch actions/jobs/141045321556 frontend-job.json
+          fetch actions/jobs/141045321556/logs frontend.log
+          fetch actions/runs/46166576340 browser-run.json
+          fetch actions/jobs/141045322593 browser-job.json
+          fetch actions/jobs/141045322593/logs browser.log
+          fetch git/commits/69783a24c153724ec0db234777fec77d1e632f0a merge.json
+          fetch actions/artifacts/15271303449/zip browser.zip
+          # Reconstruct historical receipts from their actual tested checkout, not current source.
+          git worktree add --detach /tmp/frontend-historical a8f24e1738d8262981149ae30bf18a38fc5a866e
+          cd /tmp/frontend-historical
+          python "$GITHUB_WORKSPACE/scripts/recover_frontend_artifact.py" /tmp/frontend-source /tmp/frontend-receipts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-prospective-receipts
+          path: /tmp/frontend-receipts
+          if-no-files-found: error

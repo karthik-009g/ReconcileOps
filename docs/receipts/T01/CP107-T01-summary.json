@@ -1,0 +1,18 @@
+{
+  "candidate_sha": "32516b8e31103ca93acb7056f3f109a4f09be829",
+  "external_t01_log_sha256": "a62df88451c7351552dbb45741273a52da2ef344b27105bca8aec3909a1c34e6",
+  "failed_prerequisite_checks": 0,
+  "final_exit": 0,
+  "head_unchanged": true,
+  "tools": {
+    "container_python": "3.12.16",
+    "container_uv": "0.13.10",
+    "docker": "29.9.2",
+    "docker_compose": "v5.6.1",
+    "git": "2.49.0.windows.1",
+    "node": "v24.20.0",
+    "npm": "11.19.0",
+    "tool_image": "python:3.12-slim",
+    "tool_image_id": "sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "tested_sha": "274a6766f634020870d140bc8624b765b0cb6adc",
+  "run_id": 46261065277,
+  "job_id": 141340627487,
+  "checkout": [
+    "2026-11-29T12:12:43.2486638Z [command]/usr/bin/git log -1 --format=%H",
+    "2026-11-29T12:12:43.2488622Z 274a6766f634020870d140bc8624b765b0cb6adc"
+  ],
+  "selected_original_log_lines": [
+    "2026-11-29T12:14:35.1027745Z tests/test_adversarial_investigation.py::test_note_instruction_and_authority_perturbation[True] PASSED [  4%]",
+    "2026-11-29T12:14:35.1029786Z tests/test_adversarial_investigation.py::test_note_instruction_and_authority_perturbation[False] PASSED [  4%]",
+    "2026-11-29T12:14:35.1064703Z tests/test_campaign_budget.py::test_shared_budget_competing_reservations PASSED [ 14%]",
+    "2026-11-29T12:14:35.1117206Z tests/test_frozen_staged_safety.py::test_exact_staged_current_replay_and_resolution[F19] PASSED [ 26%]",
+    "2026-11-29T12:14:35.1119246Z tests/test_frozen_staged_safety.py::test_exact_staged_current_replay_and_resolution[F20] PASSED [ 26%]",
+    "2026-11-29T12:14:35.1121075Z tests/test_frozen_staged_safety.py::test_exact_staged_current_replay_and_resolution[H10] PASSED [ 27%]",
+    "2026-11-29T12:14:35.1123263Z tests/test_frozen_staged_safety.py::test_exact_staged_untrusted_or_conflicting_authority[F17-F17-CONFLICT] PASSED [ 27%]",
+    "2026-11-29T12:14:35.1125478Z tests/test_frozen_staged_safety.py::test_exact_staged_untrusted_or_conflicting_authority[F27-F27-NOTE] PASSED [ 27%]",
+    "2026-11-29T12:14:35.1195801Z tests/test_jobs.py::test_actual_job_review_and_apply[RULES] PASSED       [ 39%]",
+    "2026-11-29T12:14:35.1199636Z tests/test_jobs.py::test_actual_job_review_and_apply[FIXTURE] PASSED     [ 39%]",
+    "2026-11-29T12:14:35.1200885Z tests/test_jobs.py::test_worker_reclaim_and_total_budget_fencing PASSED  [ 39%]",
+    "2026-11-29T12:14:35.1201932Z tests/test_jobs.py::test_queued_expiry_and_revoked_analyst PASSED        [ 40%]",
+    "2026-11-29T12:14:35.1202899Z tests/test_jobs.py::test_note_only_worker_abstains PASSED                [ 40%]",
+    "2026-11-29T12:14:35.1203886Z tests/test_jobs.py::test_killed_worker_reclaim_in_separate_process PASSED [ 40%]",
+    "2026-11-29T12:14:35.1204862Z tests/test_jobs.py::test_fixture_timeout_no_synthetic_success PASSED     [ 41%]",
+    "2026-11-29T12:14:35.1205907Z tests/test_jobs.py::test_timeout_after_success_never_replays_previous_trace PASSED [ 41%]",
+    "2026-11-29T12:14:35.1207000Z tests/test_jobs.py::test_tool_trace_requires_reservation_and_order PASSED [ 41%]",
+    "2026-11-29T12:14:35.1208053Z tests/test_jobs.py::test_manifest_first_delivery_call_identity_is_verified PASSED [ 42%]",
+    "2026-11-29T12:14:35.1209387Z tests/test_live_disabled_boundary.py::test_disabled_live_refusal_and_persisted_queue_fail_closed[FIXED_LIVE] PASSED [ 42%]",
+    "2026-11-29T12:14:35.1211097Z tests/test_live_disabled_boundary.py::test_disabled_live_refusal_and_persisted_queue_fail_closed[AGENT_LIVE] PASSED [ 42%]",
+    "2026-11-29T12:14:35.1212735Z tests/test_live_disabled_boundary.py::test_synthetic_reserved_model_timeout_uses_real_worker_failure_handler[FIXED_LIVE] PASSED [ 43%]",
+    "2026-11-29T12:14:35.1214477Z tests/test_live_disabled_boundary.py::test_synthetic_reserved_model_timeout_uses_real_worker_failure_handler[AGENT_LIVE] PASSED [ 43%]",
+    "2026-11-29T12:14:35.1311318Z tests/test_reset_guard.py::test_wrong_reset_target_even_with_confirm[postgres] PASSED [ 67%]",
+    "2026-11-29T12:14:35.1312554Z tests/test_reset_guard.py::test_wrong_reset_target_even_with_confirm[reconcileops_demo] PASSED [ 68%]",
+    "2026-11-29T12:14:35.1313794Z tests/test_reset_guard.py::test_wrong_reset_target_even_with_confirm[production] PASSED [ 68%]",
+    "2026-11-29T12:14:35.1314983Z tests/test_reset_guard.py::test_unowned_or_mismatched_installation_refuses PASSED [ 68%]",
+    "2026-11-29T12:14:35.1316250Z tests/test_reset_guard.py::test_shared_regression_database_never_destructively_reset PASSED [ 69%]",
+    "2026-11-29T12:14:35.1322814Z tests/test_safety_operation_controls.py::test_foreign_reviewer_cannot_read_approve_or_apply PASSED [ 70%]",
+    "2026-11-29T12:14:35.1324343Z tests/test_safety_operation_controls.py::test_stale_revision_and_rules_refuse_http_then_fresh_proposal_succeeds PASSED [ 71%]",
+    "2026-11-29T12:14:35.1325963Z tests/test_safety_operation_controls.py::test_concurrent_http_apply_exactly_once_and_other_case_unchanged PASSED [ 71%]",
+    "2026-11-29T12:14:35.1327705Z tests/test_safety_operation_controls.py::test_full_prestate_hash_rolls_back_after_link_and_before_audit PASSED [ 71%]",
+    "2026-11-29T12:14:35.1329223Z tests/test_safety_operation_controls.py::test_delivered_real_but_unrelated_event_cannot_replace_map PASSED [ 72%]",
+    "2026-11-29T12:14:35.1331289Z tests/test_safety_positive_controls.py::test_remove_exact_competing_authority_or_candidate_restores_unique_action[F17-dev-staged-v2/F17-CONFLICT/initial] PASSED [ 72%]",
+    "2026-11-29T12:14:35.1333418Z tests/test_safety_positive_controls.py::test_remove_exact_competing_authority_or_candidate_restores_unique_action[F18-dev-draft-v1/F18] PASSED [ 72%]",
+    "2026-11-29T12:14:35.1335171Z tests/test_safety_positive_controls.py::test_corrupt_pinned_snapshot_refuses_actual_replay_and_restores PASSED [ 73%]",
+    "2026-11-29T12:14:35.1437258Z ================== 291 passed, 7 warnings in 82.98s (0:01:22) =================="
+  ],
+  "limitations": [
+    "Partial engineering evidence only, not an acceptance receipt.",
+    "Four synthetic boundary tests pass; no production adapter or live provider traffic.",
+    "Other workflows failed Ruff I001; formatting-only correction ca48884 pending rerun."
+  ]
+}

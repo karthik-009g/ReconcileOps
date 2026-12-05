@@ -56,7 +56,8 @@ def build_scope(snapshot,case_key,as_of,provenance=None):
     entity,sep,key=case_key.partition(":")
     if not sep or entity not in {"PAYOUT","BANK"}:
         raise ValueError("invalid case key")
-    obs=next((o for o in classify(snapshot,as_of) if o.entity_type==entity and o.entity_key==key),None)
+    observations=classify(snapshot,as_of)
+    obs=next((o for o in observations if o.entity_type==entity and o.entity_key==key),None)
     if obs is None:
         raise ValueError("case absent in pinned snapshot")
     rows={}
@@ -65,11 +66,21 @@ def build_scope(snapshot,case_key,as_of,provenance=None):
     else:
         payout=next(r for r in visible(snapshot,"PAYOUTS",as_of) if r["payout_id"]==key)
         rows["PAYOUTS"]=[payout]
+        # A single eligible bank credit can be contested by multiple payouts.
+        # Deliver only the directly competing payout facts, not their events.
+        if obs.financial_classification=="AMBIGUOUS_MATCH" and len(obs.eligible_bank_keys)==1:
+            bank_key=obs.eligible_bank_keys[0]
+            peers={other.entity_key for other in observations if other.entity_type=="PAYOUT"
+                   and other.entity_key!=key and bank_key in other.eligible_bank_keys}
+            rows["PAYOUTS"].extend(r for r in visible(snapshot,"PAYOUTS",as_of)
+                                   if r["payout_id"] in peers)
         # Include same batch and explicit linked facts; typed conflicting maps
         # to other payouts remain visible as conflicting evidence, not a link.
+        referenced={r["event_ref"] for r in visible(snapshot,"EVIDENCE",as_of)
+                    if r["kind"]=="PROVIDER_MAP" and r["payout_ref"]==key}
         rows["EVENTS"]=[r for r in visible(snapshot,"EVENTS",as_of)
                         if r["settlement_batch_id"]==payout["settlement_batch_id"]
-                        or r["event_id"] in obs.linked_event_keys or r["payout_id"]==key]
+                        or r["event_id"] in obs.linked_event_keys or r["payout_id"]==key or r["event_id"] in referenced]
         event_keys={r["event_id"] for r in rows["EVENTS"]}
         rows["BANK"]=[r for r in visible(snapshot,"BANK",as_of)
                       if r["bank_entry_id"] in obs.related_bank_keys]

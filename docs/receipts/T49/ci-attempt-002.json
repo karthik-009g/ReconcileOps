@@ -1,0 +1,18 @@
+{
+  "task_id": "T49",
+  "verdict": "FAIL",
+  "tested_sha": "c54a8ccfab347a5ab726beef70f3c941d9e88f3f",
+  "run_id": 46042153433,
+  "job_id": 140652321194,
+  "commands": [
+    {
+      "command": "uv run --locked ruff check .; alembic upgrade head; alembic check",
+      "actual_exit": 0
+    },
+    {
+      "command": "uv run --locked pytest -q",
+      "actual_exit": 2,
+      "output": "Collection failed: nested ML test could not import shared root test fixtures. Explicit test-only pythonpath corrected; no assertion removed."
+    }
+  ]
+}

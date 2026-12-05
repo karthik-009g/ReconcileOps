@@ -1,0 +1,51 @@
+{
+  "plan_version": "2.2-A1",
+  "verdict": "PASS",
+  "tested_sha": "a6b5803f0c41e9ae9ddea5aa4affb29b17c27d20",
+  "utc_timestamp": "2026-11-27T19:46:52Z",
+  "blockers": [],
+  "limitations": [
+    "Historical task acceptance; not final local release evidence. Strict relevant/evidence file hash reconciliation remains pending."
+  ],
+  "task_id": "T38",
+  "mode": "REMOTE_PR_COMPOSE_CHROMIUM_POSTGRESQL",
+  "run_id": 46058767411,
+  "job_id": 140707637847,
+  "commands": [
+    {
+      "command": "docker compose config --quiet; docker compose build; docker compose up -d --wait; docker compose run --rm --no-deps migrate",
+      "expected_exit": 0,
+      "actual_exit": 0
+    },
+    {
+      "command": "docker compose run --rm --no-deps -e RESET_ISOLATED_CI=true api python -m scripts.reset_integration",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output": "wrong UUID and unexpected schema refused; exact owned data reset; marker and schema retained"
+    },
+    {
+      "command": "docker compose exec -T worker python -m app.worker --healthcheck",
+      "expected_exit": 0,
+      "actual_exit": 0
+    },
+    {
+      "command": "npm test; uv run --locked python -m scripts.browser_fixture verify",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "output": "2 passed (14.9s), exact SQL 1565000, stale no action"
+    }
+  ],
+  "test_node_ids": [
+    "backend/scripts/reset_integration.py",
+    "backend/tests/test_reset_guard.py",
+    "frontend/e2e/journey.spec.ts"
+  ],
+  "positive_control": "Four healthy services, current migration 0008_reset_scope, worker actual consumption, frozen heuristic model available, guarded isolated reset.",
+  "negative_control": "Wrong UUID, extra schema, shared test DB and unowned/invalid target refused. Stale reviewer no write. No provider secrets in frontend container.",
+  "independent_db_state_check": "Actual PostgreSQL sum 1565000, one applied action; isolated reset verifies all data tables empty with marker and migration preserved.",
+  "container_digests": {
+    "python": "sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64",
+    "node": "sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e",
+    "postgres": "sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
+  }
+}

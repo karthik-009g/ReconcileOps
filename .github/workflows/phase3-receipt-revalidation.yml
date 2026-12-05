@@ -1,0 +1,384 @@
+name: Phase 3 impacted receipt revalidation
+# CP96: exact existing acceptance jobs on the isolated security branch.
+# Historical receipts remain unchanged until actual logs and hashes are reviewed.
+on:
+  push:
+    branches: ['audit/phase3-security','engineering/controlled-resolution']
+    paths: ['.github/workflows/phase3-receipt-revalidation.yml']
+permissions:
+  contents: read
+jobs:
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.20.0'
+      - name: Install exact audited lock
+        run: npm ci
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-package-lock
+          path: |
+            frontend/package.json
+            frontend/package-lock.json
+          if-no-files-found: error
+      - name: Capture npm security audit
+        run: npm audit --json > /tmp/frontend-npm-audit.json
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontend-npm-audit
+          path: /tmp/frontend-npm-audit.json
+          if-no-files-found: error
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Scan tracked files and browser build for credential signatures
+        run: python ../scripts/scan_secrets.py --build .next/static
+      - run: npm audit --audit-level=high
+      - name: Verify running Next proxy controls and page render
+        env:
+          FRONTEND_ORIGIN: http://127.0.0.1:3000
+          BACKEND_INTERNAL_URL: http://127.0.0.1:1
+        run: |
+          export CSRF_SECRET="$(openssl rand -hex 32)"
+          echo "::add-mask::$CSRF_SECRET"
+          npm start > /tmp/next-smoke.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/login >/tmp/login.html && break; sleep 1; done
+          grep -q 'ReconcileOps' /tmp/login.html
+          node scripts/proxy-smoke.mjs
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      POSTGRES_USER: reconcileops
+      POSTGRES_DB: reconcileops_test
+      COMPOSE_PROJECT_NAME: reconcileops_browser_ci
+      APP_ENV: test
+      LIVE_ENABLED: 'false'
+      FRONTEND_ORIGIN: http://127.0.0.1:3000
+      BACKEND_INTERNAL_URL: http://127.0.0.1:8000
+      NEXT_TELEMETRY_DISABLED: '1'
+      E2E_FALLBACK_CONTROL: 'true'
+      E2E_MULTI_RANK_CONTROL: 'true'
+      E2E_FIXTURE: /tmp/reconcileops-browser-fixture/fixture.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.10'
+          enable-cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.20.0'
+      - name: Disposable secrets
+        run: |
+          secret=$(openssl rand -hex 24)
+          jwt=$(openssl rand -hex 32)
+          csrf=$(openssl rand -hex 32)
+          echo "::add-mask::$secret"
+          echo "::add-mask::$jwt"
+          echo "::add-mask::$csrf"
+          url="postgresql+psycopg://reconcileops:$secret@127.0.0.1:5432/reconcileops_test"
+          echo "::add-mask::$url"
+          printf 'POSTGRES_PASSWORD=%s\nDATABASE_URL=%s\nJWT_SECRET=%s\nCSRF_SECRET=%s\n' "$secret" "$url" "$jwt" "$csrf" >> "$GITHUB_ENV"
+      - run: docker compose up -d --wait --wait-timeout 120 db
+      - working-directory: backend
+        run: |
+          uv sync --locked
+          uv run --locked alembic upgrade head
+          mkdir -m 700 /tmp/reconcileops-browser-fixture
+          uv run --locked python -m scripts.browser_fixture create "$E2E_FIXTURE"
+          PYTHONPATH="$PWD" uv run --locked python ../frontend/e2e/augment_rank_fixture.py "$E2E_FIXTURE"
+      - working-directory: frontend
+        run: npm ci && npm run build
+      - working-directory: frontend/e2e
+        run: |
+          npm ci
+          npm audit --audit-level=high
+          npx playwright install --with-deps chromium
+      - uses: actions/upload-artifact@v4
+        with:
+          name: browser-package-lock
+          path: frontend/e2e/package-lock.json
+      - name: Actual separate API, worker, Next and Chromium
+        run: |
+          (cd backend && exec uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8000) >/tmp/browser-api.log 2>&1 &
+          api=$!
+          (cd backend && exec uv run --locked python -m app.worker) >/tmp/browser-worker.log 2>&1 &
+          worker=$!
+          (cd frontend && exec npm start) >/tmp/browser-next.log 2>&1 &
+          next=$!
+          trap 'kill "$api" "$worker" "$next" 2>/dev/null || true' EXIT
+          for i in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:8000/health/ready >/dev/null && curl -fsS http://127.0.0.1:3000/login >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8000/health/ready
+          curl -fsS http://127.0.0.1:3000/login >/dev/null
+          (cd frontend/e2e && npm test)
+          git diff --exit-code -- artifacts/models/ranker-v1
+          (cd backend && uv run --locked python -m scripts.browser_fixture verify "$E2E_FIXTURE")
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: browser-resolution-screenshot
+          path: |
+            /tmp/reconcileops-browser-results/resolved.png
+            /tmp/reconcileops-browser-results/ranked-notes.png
+            /tmp/reconcileops-browser-results/ranker-fallback.png
+            /tmp/reconcileops-browser-results/ranking-api.json
+          if-no-files-found: error
+      - if: always()
+        run: docker compose down
+  t33:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      POSTGRES_USER: reconcileops
+      POSTGRES_DB: reconcileops_test
+      COMPOSE_PROJECT_NAME: reconcileops_t33_ci
+      APP_ENV: test
+      LIVE_ENABLED: 'false'
+      FRONTEND_ORIGIN: http://127.0.0.1:3000
+      BACKEND_INTERNAL_URL: http://127.0.0.1:8000
+      NEXT_TELEMETRY_DISABLED: '1'
+      E2E_FIXTURE: /tmp/reconcileops-t33-fixture/fixture.json
+      T33_WORKER_GATE: /tmp/reconcileops-t33-worker-gate
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.10'
+          enable-cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.20.0'
+      - name: Disposable secrets
+        run: |
+          secret=$(openssl rand -hex 24)
+          jwt=$(openssl rand -hex 32)
+          csrf=$(openssl rand -hex 32)
+          echo "::add-mask::$secret"
+          echo "::add-mask::$jwt"
+          echo "::add-mask::$csrf"
+          url="postgresql+psycopg://reconcileops:$secret@127.0.0.1:5432/reconcileops_test"
+          echo "::add-mask::$url"
+          printf 'POSTGRES_PASSWORD=%s\nDATABASE_URL=%s\nJWT_SECRET=%s\nCSRF_SECRET=%s\n' "$secret" "$url" "$jwt" "$csrf" >> "$GITHUB_ENV"
+      - run: docker compose up -d --wait --wait-timeout 120 db
+      - working-directory: backend
+        run: |
+          uv sync --locked
+          uv run --locked alembic upgrade head
+          mkdir -m 700 /tmp/reconcileops-t33-fixture
+          uv run --locked python -m scripts.browser_fixture create "$E2E_FIXTURE"
+          PYTHONPATH="$PWD" uv run --locked python ../frontend/e2e/t33_fixture.py augment "$E2E_FIXTURE"
+      - working-directory: frontend
+        run: npm ci && npm run build
+      - working-directory: frontend/e2e
+        run: |
+          npm ci
+          npm audit --audit-level=high
+          npx playwright install --with-deps chromium
+      - uses: actions/upload-artifact@v4
+        with:
+          name: t33-browser-package-lock
+          path: frontend/e2e/package-lock.json
+      - name: Actual separate API, worker, Next and Chromium
+        run: |
+          (cd backend && exec uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8000) >/tmp/browser-api.log 2>&1 &
+          api=$!
+          (for i in $(seq 1 180); do if test -f "$T33_WORKER_GATE"; then cd backend; exec uv run --locked python -m app.worker; fi; sleep 1; done; exit 1) >/tmp/browser-worker.log 2>&1 &
+          worker=$!
+          (cd frontend && exec npm start) >/tmp/browser-next.log 2>&1 &
+          next=$!
+          trap 'kill "$api" "$worker" "$next" 2>/dev/null || true' EXIT
+          for i in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:8000/health/ready >/dev/null && curl -fsS http://127.0.0.1:3000/login >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8000/health/ready
+          curl -fsS http://127.0.0.1:3000/login >/dev/null
+          (cd frontend/e2e && npx playwright test --config=t33.config.ts)
+          git diff --exit-code -- artifacts/models/ranker-v1
+          (cd backend && PYTHONPATH="$PWD" uv run --locked python ../frontend/e2e/t33_fixture.py verify "$E2E_FIXTURE")
+      - if: always()
+        run: docker compose down
+  compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      APP_ENV: test
+      POSTGRES_USER: reconcileops
+      POSTGRES_DB: reconcileops_test_composeci
+      COMPOSE_PROJECT_NAME: reconcileops_compose_ci
+      COMPOSE_FILE: docker-compose.yml:docker-compose.app.yml
+      LIVE_ENABLED: 'false'
+      FRONTEND_ORIGIN: http://127.0.0.1:3000
+      NEXT_TELEMETRY_DISABLED: '1'
+      E2E_FIXTURE: /tmp/reconcileops-compose-fixture/fixture.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.10'
+          enable-cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.20.0'
+      - name: Disposable secrets
+        run: |
+          secret=$(openssl rand -hex 24)
+          jwt=$(openssl rand -hex 32)
+          csrf=$(openssl rand -hex 32)
+          url="postgresql+psycopg://reconcileops:$secret@127.0.0.1:5432/reconcileops_test_composeci"
+          internal="postgresql+psycopg://reconcileops:$secret@db:5432/reconcileops_test_composeci"
+          for v in "$secret" "$jwt" "$csrf" "$url" "$internal"; do echo "::add-mask::$v"; done
+          printf 'POSTGRES_PASSWORD=%s\nDATABASE_URL=%s\nCOMPOSE_DATABASE_URL=%s\nJWT_SECRET=%s\nCSRF_SECRET=%s\n' "$secret" "$url" "$internal" "$jwt" "$csrf" >> "$GITHUB_ENV"
+      - name: Build actual images and start healthy services
+        run: |
+          docker compose config --quiet
+          docker compose build
+          docker compose up -d --wait --wait-timeout 120 db
+          docker compose run --rm --no-deps migrate
+          docker compose run --rm --no-deps -e RESET_ISOLATED_CI=true api python -m scripts.reset_integration
+          docker compose up -d --wait --wait-timeout 180
+          test "$(docker compose exec -T db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc 'SELECT version_num FROM alembic_version')" = 0008_reset_scope
+          docker compose exec -T db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc 'SHOW server_version;'
+          docker image inspect --format '{{json .RepoDigests}}' postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+          docker compose exec -T worker python -m app.worker --healthcheck
+          docker compose exec -T api python -c 'from app.ml.navigation import configured_policy; p=configured_policy(); assert p.model is not None and p.fallback_reason is None; print(p.selected,p.model_digest)'
+          docker compose exec -T api python - <<'PY'
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          import numpy
+          import sklearn
+          from app.ml.navigation import configured_policy
+
+          original = configured_policy()
+          assert original.model is not None and original.fallback_reason is None
+          with TemporaryDirectory() as folder:
+              path = Path(folder)
+              missing = configured_policy(path)
+              assert missing.model is None and missing.selected == "HEURISTIC"
+              assert missing.fallback_reason == "MODEL_UNAVAILABLE_OR_INVALID"
+              (path / "manifest.json").write_text('{"schema_version":1,"selected_policy":"LEARNED"}')
+              invalid = configured_policy(path)
+              assert invalid.model is None and invalid.selected == "HEURISTIC"
+              assert invalid.fallback_reason == "MODEL_UNAVAILABLE_OR_INVALID"
+          restored = configured_policy()
+          assert restored.model is not None and restored.model_digest == original.model_digest
+          assert restored.fallback_reason is None
+          print("T38 packaged model missing/corrupt fallback and unchanged frozen model PASS")
+          print("Packaged dependency versions:", numpy.__version__, sklearn.__version__)
+          PY
+          docker compose exec -T frontend node -e 'if(process.env.JWT_SECRET||process.env.DATABASE_URL||process.env.GROQ_API_KEY)process.exit(1)'
+          curl -fsS http://127.0.0.1:3000/login >/dev/null
+      - name: Prepare isolated browser fixture
+        working-directory: backend
+        run: |
+          uv sync --locked
+          mkdir -m 700 /tmp/reconcileops-compose-fixture
+          uv run --locked python -m scripts.browser_fixture create "$E2E_FIXTURE"
+      - name: Real Chromium on Compose
+        working-directory: frontend/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm test
+      - name: Independent persisted SQL verification
+        working-directory: backend
+        run: uv run --locked python -m scripts.browser_fixture verify "$E2E_FIXTURE"
+      - if: always()
+        run: docker compose down
+  financial:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      POSTGRES_USER: reconcileops
+      POSTGRES_DB: reconcileops_test
+      COMPOSE_PROJECT_NAME: reconcileops_gate_revalidation
+      APP_ENV: test
+      LIVE_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.10'
+          enable-cache: false
+      - name: Disposable database secret
+        run: |
+          secret=$(openssl rand -hex 24)
+          echo "::add-mask::$secret"
+          url="postgresql+psycopg://reconcileops:$secret@127.0.0.1:5432/reconcileops_test"
+          echo "::add-mask::$url"
+          printf 'POSTGRES_PASSWORD=%s\nDATABASE_URL=%s\n' "$secret" "$url" >> "$GITHUB_ENV"
+      - name: Start fresh disposable PostgreSQL
+        run: docker compose up -d --wait --wait-timeout 120 db
+      - name: Execute exact-head gate evidence batch
+        working-directory: backend
+        run: |
+          uv sync --locked
+          uv run --locked python ../scripts/revalidate_gate_batch.py --out /tmp/gate-revalidation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gate-prospective-receipts
+          path: /tmp/gate-revalidation/
+          if-no-files-found: warn
+      - if: always()
+        run: docker compose down
+  receipt_diagnostics:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+      - run: python scripts/check_blueprint_contract.py
+      - run: python scripts/audit_receipts.py --candidate "$(git rev-parse HEAD)" --out /tmp/receipt-diagnostics.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: receipt-diagnostics
+          path: /tmp/receipt-diagnostics.json
+          if-no-files-found: error

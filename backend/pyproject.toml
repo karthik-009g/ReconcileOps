@@ -29,7 +29,7 @@ package = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = [".", "tests"]
 addopts = "-ra --strict-markers"
 markers = ["integration: requires a real disposable PostgreSQL database"]
 

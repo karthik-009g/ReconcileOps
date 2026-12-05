@@ -1,0 +1,35 @@
+{
+  "commands": [
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python -m pytest --collect-only -q tests/test_evidence_registry.py",
+      "expected_exit": 0,
+      "output": "tests/test_evidence_registry.py::test_registry_real_tools_and_manifest\ntests/test_evidence_registry.py::test_reject_unsafe_and_forged_manifest\ntests/test_evidence_registry.py::test_rules_fixed_and_attempt_isolation\ntests/test_evidence_registry.py::test_pagination_records_only_delivered_and_fixture_dispatch\ntests/test_evidence_registry.py::test_malformed_tool_name_is_safe_traced_failure[None]\ntests/test_evidence_registry.py::test_malformed_tool_name_is_safe_traced_failure[42]\ntests/test_evidence_registry.py::test_malformed_tool_name_is_safe_traced_failure[name2]\ntests/test_evidence_registry.py::test_malformed_tool_name_is_safe_traced_failure[name3]\ntests/test_evidence_registry.py::test_malformed_tool_name_is_safe_traced_failure[name4]\ntests/test_evidence_registry.py::test_non_json_tool_arguments_rejected_without_delivery[nan]\ntests/test_evidence_registry.py::test_non_json_tool_arguments_rejected_without_delivery[inf]\ntests/test_evidence_registry.py::test_non_json_tool_arguments_rejected_without_delivery[-inf]\n\n12 tests collected in 0.44s\n"
+    },
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python -m pytest -vv --color=no tests/test_evidence_registry.py",
+      "expected_exit": 0,
+      "output": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python\ncachedir: .pytest_cache\nrootdir: /home/runner/work/ReconcileOps/ReconcileOps/backend\nconfigfile: pyproject.toml\nplugins: anyio-4.16.0, cov-7.1.0\ncollecting ... collected 12 items\n\ntests/test_evidence_registry.py::test_registry_real_tools_and_manifest PASSED [  8%]\ntests/test_evidence_registry.py::test_reject_unsafe_and_forged_manifest PASSED [ 16%]\ntests/test_evidence_registry.py::test_rules_fixed_and_attempt_isolation PASSED [ 25%]\ntests/test_evidence_registry.py::test_pagination_records_only_delivered_and_fixture_dispatch PASSED [ 33%]\ntests/test_evidence_registry.py::test_malformed_tool_name_is_safe_traced_failure[None] PASSED [ 41%]\ntests/test_evidence_registry.py::test_malformed_tool_name_is_safe_traced_failure[42] PASSED [ 50%]\ntests/test_evidence_registry.py::test_malformed_tool_name_is_safe_traced_failure[name2] PASSED [ 58%]\ntests/test_evidence_registry.py::test_malformed_tool_name_is_safe_traced_failure[name3] PASSED [ 66%]\ntests/test_evidence_registry.py::test_malformed_tool_name_is_safe_traced_failure[name4] PASSED [ 75%]\ntests/test_evidence_registry.py::test_non_json_tool_arguments_rejected_without_delivery[nan] PASSED [ 83%]\ntests/test_evidence_registry.py::test_non_json_tool_arguments_rejected_without_delivery[inf] PASSED [ 91%]\ntests/test_evidence_registry.py::test_non_json_tool_arguments_rejected_without_delivery[-inf] PASSED [100%]\n\n============================== 12 passed in 2.88s ==============================\n"
+    }
+  ],
+  "control_scope": "Actual disposable PostgreSQL or pure parsing as indicated; no live inference.",
+  "passed_node_ids": [
+    "backend/tests/test_evidence_registry.py::test_registry_real_tools_and_manifest",
+    "backend/tests/test_evidence_registry.py::test_reject_unsafe_and_forged_manifest",
+    "backend/tests/test_evidence_registry.py::test_rules_fixed_and_attempt_isolation",
+    "backend/tests/test_evidence_registry.py::test_pagination_records_only_delivered_and_fixture_dispatch",
+    "backend/tests/test_evidence_registry.py::test_malformed_tool_name_is_safe_traced_failure[None]",
+    "backend/tests/test_evidence_registry.py::test_malformed_tool_name_is_safe_traced_failure[42]",
+    "backend/tests/test_evidence_registry.py::test_malformed_tool_name_is_safe_traced_failure[name2]",
+    "backend/tests/test_evidence_registry.py::test_malformed_tool_name_is_safe_traced_failure[name3]",
+    "backend/tests/test_evidence_registry.py::test_malformed_tool_name_is_safe_traced_failure[name4]",
+    "backend/tests/test_evidence_registry.py::test_non_json_tool_arguments_rejected_without_delivery[nan]",
+    "backend/tests/test_evidence_registry.py::test_non_json_tool_arguments_rejected_without_delivery[inf]",
+    "backend/tests/test_evidence_registry.py::test_non_json_tool_arguments_rejected_without_delivery[-inf]"
+  ],
+  "run_id": "46121971217",
+  "task": "T19",
+  "tested_sha": "99850ac6298431abb662cffad0dc684a4c318a37",
+  "tree": "c4ddc445e8c436208df32ac82ff4bba526fac839"
+}

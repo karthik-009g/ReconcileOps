@@ -1,0 +1,35 @@
+{
+  "commands": [
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python -m pytest --collect-only -q tests/test_import_service.py",
+      "expected_exit": 0,
+      "output": "tests/test_import_service.py::test_import_all_idempotent_and_coverage\ntests/test_import_service.py::test_stable_id_conflict_retains_original[signed_amount_minor-1700001]\ntests/test_import_service.py::test_stable_id_conflict_retains_original[status-PENDING]\ntests/test_import_service.py::test_failure_atomicity[sign]\ntests/test_import_service.py::test_failure_atomicity[utf8]\ntests/test_import_service.py::test_failure_atomicity[duplicate]\ntests/test_import_service.py::test_invalid_delayed_link_retains_fact_not_link[order0]\ntests/test_import_service.py::test_invalid_delayed_link_retains_fact_not_link[order1]\ntests/test_import_service.py::test_coverage_chain_and_zero_row_presence\ntests/test_import_service.py::test_actor_scope_and_stale_auth\ntests/test_import_service.py::test_concurrent_identical_attempt\ntests/test_import_service.py::test_every_source_import_permutation\n\n12 tests collected in 0.25s\n"
+    },
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python -m pytest -vv --color=no tests/test_import_service.py",
+      "expected_exit": 0,
+      "output": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python\ncachedir: .pytest_cache\nrootdir: /home/runner/work/ReconcileOps/ReconcileOps/backend\nconfigfile: pyproject.toml\nplugins: anyio-4.16.0, cov-7.1.0\ncollecting ... collected 12 items\n\ntests/test_import_service.py::test_import_all_idempotent_and_coverage PASSED [  8%]\ntests/test_import_service.py::test_stable_id_conflict_retains_original[signed_amount_minor-1700001] PASSED [ 16%]\ntests/test_import_service.py::test_stable_id_conflict_retains_original[status-PENDING] PASSED [ 25%]\ntests/test_import_service.py::test_failure_atomicity[sign] PASSED        [ 33%]\ntests/test_import_service.py::test_failure_atomicity[utf8] PASSED        [ 41%]\ntests/test_import_service.py::test_failure_atomicity[duplicate] PASSED   [ 50%]\ntests/test_import_service.py::test_invalid_delayed_link_retains_fact_not_link[order0] PASSED [ 58%]\ntests/test_import_service.py::test_invalid_delayed_link_retains_fact_not_link[order1] PASSED [ 66%]\ntests/test_import_service.py::test_coverage_chain_and_zero_row_presence PASSED [ 75%]\ntests/test_import_service.py::test_actor_scope_and_stale_auth PASSED     [ 83%]\ntests/test_import_service.py::test_concurrent_identical_attempt PASSED   [ 91%]\ntests/test_import_service.py::test_every_source_import_permutation PASSED [100%]\n\n============================= 12 passed in 10.12s ==============================\n"
+    }
+  ],
+  "control_scope": "Actual disposable PostgreSQL or pure parsing as indicated; no live inference.",
+  "passed_node_ids": [
+    "backend/tests/test_import_service.py::test_import_all_idempotent_and_coverage",
+    "backend/tests/test_import_service.py::test_stable_id_conflict_retains_original[signed_amount_minor-1700001]",
+    "backend/tests/test_import_service.py::test_stable_id_conflict_retains_original[status-PENDING]",
+    "backend/tests/test_import_service.py::test_failure_atomicity[sign]",
+    "backend/tests/test_import_service.py::test_failure_atomicity[utf8]",
+    "backend/tests/test_import_service.py::test_failure_atomicity[duplicate]",
+    "backend/tests/test_import_service.py::test_invalid_delayed_link_retains_fact_not_link[order0]",
+    "backend/tests/test_import_service.py::test_invalid_delayed_link_retains_fact_not_link[order1]",
+    "backend/tests/test_import_service.py::test_coverage_chain_and_zero_row_presence",
+    "backend/tests/test_import_service.py::test_actor_scope_and_stale_auth",
+    "backend/tests/test_import_service.py::test_concurrent_identical_attempt",
+    "backend/tests/test_import_service.py::test_every_source_import_permutation"
+  ],
+  "run_id": "46117884201",
+  "task": "T09",
+  "tested_sha": "f4ea548964820b605084814cf1da8565c9a510f1",
+  "tree": "934fba3398ea8388c356843ac7f4280061b66282"
+}

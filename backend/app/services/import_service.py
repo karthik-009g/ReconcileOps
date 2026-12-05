@@ -22,6 +22,7 @@ from app.domain.parser import (
     validate_row,
 )
 from app.services.revision_service import TABLES, active_coverage, publish_revision
+from app.services.workflow_state import invalidate_revision
 
 
 @dataclass(frozen=True)
@@ -190,7 +191,9 @@ def import_source(engine: Engine, actor: ActorContext, kind: str, filename: str,
                 raise ImportRejected("IMPORT_NOT_PENDING")
             count=(publish_coverage(conn,merchant,bid,parsed) if kind=="COVERAGE"
                    else publish_csv(conn,merchant,bid,parsed))
-            rid,_=publish_revision(conn,merchant,kind,datetime.now(UTC))
+            rid,changed=publish_revision(conn,merchant,kind,datetime.now(UTC))
+            if changed:
+                invalidate_revision(conn,mid,datetime.now(UTC))
             conn.execute(m.import_batches.update().where(m.import_batches.c.id==bid,
                 m.import_batches.c.merchant_id==mid).values(status="SUCCEEDED",row_count=count,
                 published_revision_id=rid,published_at=datetime.now(UTC)))

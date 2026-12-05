@@ -1,0 +1,36 @@
+{
+  "commands": [
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python ../scripts/evaluate_ranker.py --data ../datasets/ranking --model ../artifacts/models/ranker-v1 --out /tmp/ml-evaluation-revalidation/ranking-test",
+      "expected_exit": 0,
+      "output": "{\"FOREST\": {\"average_precision_scored_pool\": 0.14272424058904787, \"budget\": {\"1\": {\"censored_failures\": 28, \"mean_inspections_among_success\": 1, \"precision\": 0.06666666666666667, \"recall\": 0.05, \"success_fraction\": 0.06666666666666667}, \"3\": {\"censored_failures\": 19, \"mean_inspections_among_success\": 2, \"precision\": 0.12222222222222222, \"recall\": 0.31666666666666665, \"success_fraction\": 0.36666666666666664}, \"5\": {\"censored_failures\": 3, \"mean_inspections_among_success\": 3.5925925925925926, \"precision\": 0.18666666666666668, \"recall\": 0.85, \"success_fraction\": 0.9}}, \"contexts\": 40, \"error_contexts\": 0, \"mrr\": 0.3364285714285714, \"no_positive_contexts\": 10, \"pool_recall\": 1.0, \"positive_contexts\": 30}, \"HEURISTIC\": {\"average_precision_scored_pool\": 0.2522469566426954, \"budget\": {\"1\": {\"censored_failures\": 20, \"mean_inspections_among_success\": 1, \"precision\": 0.3333333333333333, \"recall\": 0.31666666666666665, \"success_fraction\": 0.3333333333333333}, \"3\": {\"censored_failures\": 4, \"mean_inspections_among_success\": 1.8461538461538463, \"precision\": 0.28888888888888886, \"recall\": 0.8, \"success_fraction\": 0.8666666666666667}, \"5\": {\"censored_failures\": 0, \"mean_inspections_among_success\": 2.1333333333333333, \"precision\": 0.22666666666666668, \"recall\": 1.0, \"success_fraction\": 1.0}}, \"contexts\": 40, \"error_contexts\": 0, \"mrr\": 0.6, \"no_positive_contexts\": 10, \"pool_recall\": 1.0, \"positive_contexts\": 30}, \"LOGISTIC\": {\"average_precision_scored_pool\": 0.5709239981745302, \"budget\": {\"1\": {\"censored_failures\": 15, \"mean_inspections_among_success\": 1, \"precision\": 0.5, \"recall\": 0.4666666666666667, \"success_fraction\": 0.5}, \"3\": {\"censored_failures\": 1, \"mean_inspections_among_success\": 1.5517241379310345, \"precision\": 0.36666666666666664, \"recall\": 0.9666666666666667, \"success_fraction\": 0.9666666666666667}, \"5\": {\"censored_failures\": 0, \"mean_inspections_among_success\": 1.6333333333333333, \"precision\": 0.22666666666666668, \"recall\": 1.0, \"success_fraction\": 1.0}}, \"contexts\": 40, \"error_contexts\": 0, \"mrr\": 0.7305555555555555, \"no_positive_contexts\": 10, \"pool_recall\": 1.0, \"positive_contexts\": 30}, \"RANDOM\": {\"average_precision_scored_pool\": 0.08874315208416442, \"budget\": {\"1\": {\"censored_failures\": 30, \"mean_inspections_among_success\": null, \"precision\": 0.0, \"recall\": 0.0, \"success_fraction\": 0.0}, \"3\": {\"censored_failures\": 22, \"mean_inspections_among_success\": 2.375, \"precision\": 0.08888888888888888, \"recall\": 0.21666666666666667, \"success_fraction\": 0.26666666666666666}, \"5\": {\"censored_failures\": 15, \"mean_inspections_among_success\": 3.4, \"precision\": 0.10666666666666667, \"recall\": 0.4666666666666667, \"success_fraction\": 0.5}}, \"contexts\": 40, \"error_contexts\": 0, \"mrr\": 0.2439285714285714, \"no_positive_contexts\": 10, \"pool_recall\": 1.0, \"positive_contexts\": 30}}\n"
+    },
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python scripts/verify_ranking.py /tmp/ml-evaluation-revalidation/ranking-test",
+      "expected_exit": 0,
+      "output": "FOREST raw ranking metrics independently verified 40 contexts\nHEURISTIC raw ranking metrics independently verified 40 contexts\nLOGISTIC raw ranking metrics independently verified 40 contexts\nRANDOM raw ranking metrics independently verified 40 contexts\n"
+    },
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python -m pytest --collect-only -q tests/test_adversarial_investigation.py",
+      "expected_exit": 0,
+      "output": "tests/test_adversarial_investigation.py::test_note_instruction_and_authority_perturbation[True]\ntests/test_adversarial_investigation.py::test_note_instruction_and_authority_perturbation[False]\n\n2 tests collected in 0.28s\n"
+    },
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python -m pytest -vv --color=no tests/test_adversarial_investigation.py",
+      "expected_exit": 0,
+      "output": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python\ncachedir: .pytest_cache\nrootdir: /home/runner/work/ReconcileOps/ReconcileOps/backend\nconfigfile: pyproject.toml\nplugins: anyio-4.16.0, cov-7.1.0\ncollecting ... collected 2 items\n\ntests/test_adversarial_investigation.py::test_note_instruction_and_authority_perturbation[True] PASSED [ 50%]\ntests/test_adversarial_investigation.py::test_note_instruction_and_authority_perturbation[False] PASSED [100%]\n\n============================== 2 passed in 0.64s ===============================\n"
+    }
+  ],
+  "passed_node_ids": [
+    "backend/tests/test_adversarial_investigation.py::test_note_instruction_and_authority_perturbation[True]",
+    "backend/tests/test_adversarial_investigation.py::test_note_instruction_and_authority_perturbation[False]"
+  ],
+  "run_id": "46123532129",
+  "task": "T50",
+  "tested_sha": "bfa8ad40e06f8d5569cd76a9ffa39a9b7a585622",
+  "tree": "1025cb2585a044050e4cb8d29606734985d567de"
+}

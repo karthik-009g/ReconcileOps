@@ -1,0 +1,31 @@
+name: Recover ML evaluation artifact
+on:
+  pull_request:
+    branches: [main]
+    paths: ['scripts/recover_ml_artifact.py','.github/workflows/ml-artifact-recovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recover:
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [T28, T47, T48, T50]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Download immutable prior evidence and verify bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/15255065720/zip" -o /tmp/ml-evidence.zip
+          git merge-base --is-ancestor bfa8ad40e06f8d5569cd76a9ffa39a9b7a585622 HEAD
+          git worktree add --detach /tmp/ml-historical bfa8ad40e06f8d5569cd76a9ffa39a9b7a585622
+          cd /tmp/ml-historical
+          python "$GITHUB_WORKSPACE/scripts/recover_ml_artifact.py" /tmp/ml-evidence.zip ${{ matrix.task }}

@@ -1,0 +1,25 @@
+name: Containerized local runner parity
+on:
+  pull_request:
+    branches: [main]
+    paths: ['backend/Dockerfile.ci','scripts/local_backend_ci.*','docker-compose.local-ci.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run the same PowerShell helper on a disposable remote host
+        shell: pwsh
+        run: ./scripts/local_backend_ci.ps1 -OutputDirectory /tmp/reconcileops-local-parity
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: containerized-runner-parity
+          path: /tmp/reconcileops-local-parity/
+          if-no-files-found: error

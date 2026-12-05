@@ -1,0 +1,79 @@
+{
+  "code_sha256": {
+    "dataset.py": "e03934a69e0b88e5b0360e2bc4cf8a76854d3b72af0bc0a62d5a34cd79189839",
+    "features.py": "f16b327b468883432914b0a0b1bbf7147c8bcdb09c344e5167bbf0c0e32c8bf6",
+    "ranker.py": "066f3d7a1c5076114a016a88fd6ce93d80593934d29dfc97211af858916d1a62",
+    "train.py": "9da15cb27e6229ae5831d20c3d28c1cfd92e97eac9c15ec32a15fd903b046a56"
+  },
+  "created_at": "2026-11-28T20:25:50.561134+00:00",
+  "data_manifest_sha256": "677a21b1c041b0c65356b73785463a6edf52bc040fb4418d4aeefc69babe7e77",
+  "feature_schema_sha256": "1b1cfd8c4379600355ec0ee200438f6d43aaef2c58c4a45b1c337d71e2c13364",
+  "heuristic_config": {
+    "grid_index": 3,
+    "kind": "HEURISTIC",
+    "train": {
+      "average_precision": 0.23116061393656148,
+      "mrr": 0.48333333333333334,
+      "no_positive_contexts": 16,
+      "positive_contexts": 44,
+      "positive_rate": 0.09259259259259259,
+      "recall_at_3": 0.6477272727272727
+    },
+    "validation": {
+      "average_precision": 0.26731242059280713,
+      "mrr": 0.6452380952380953,
+      "no_positive_contexts": 6,
+      "positive_contexts": 14,
+      "positive_rate": 0.0898876404494382,
+      "recall_at_3": 0.75
+    },
+    "weights": [
+      0.15,
+      0.15,
+      0.35,
+      0.15,
+      0.05,
+      -0.05,
+      -0.05,
+      -0.05
+    ]
+  },
+  "logistic_config": {
+    "C": 10.0,
+    "class_weight": null,
+    "kind": "LOGISTIC",
+    "train": {
+      "average_precision": 0.26845084553936155,
+      "mrr": 0.625,
+      "no_positive_contexts": 16,
+      "positive_contexts": 44,
+      "positive_rate": 0.09259259259259259,
+      "recall_at_3": 0.8409090909090909
+    },
+    "validation": {
+      "average_precision": 0.27080542618362957,
+      "mrr": 0.6654761904761906,
+      "no_positive_contexts": 6,
+      "positive_contexts": 14,
+      "positive_rate": 0.0898876404494382,
+      "recall_at_3": 0.75
+    }
+  },
+  "model_version": "ranker-v1",
+  "numpy": "2.5.5",
+  "python": "3.12.16",
+  "ranker_sha256": "4d241687b30e2fe651d44302324b8206943e2067499bbb3d58157a210612a9b0",
+  "report_sha256": {
+    "validation-errors.json": "61463fd7eda0d05da9beafb4afe413bb9bc47b9a32165b696ab0a93b7917f393",
+    "validation-ranks.jsonl": "201a20011c1296d44f67c03b9ed69c44275af17a268d7c055d47fd3ce1249f0c",
+    "validation.json": "fa7ad3bc721326babf3f901d6fb0ee6386803392fca2df1c7189ac8c8f3f14c5"
+  },
+  "schema_version": 1,
+  "score_type": "navigation relevance ranking, not financial correctness",
+  "seed": 42,
+  "selected_policy": "HEURISTIC",
+  "selection_reason": "Validation Recall@3 gain >=0.03 and MRR nondecrease required; otherwise heuristic",
+  "sklearn": "1.9.1",
+  "split_sha256": "4e5208e55d94748419441048f12347f4fedb6994c6dbc6824132cd94f83aa71e",
+  "test_used_for_selection": false
+}

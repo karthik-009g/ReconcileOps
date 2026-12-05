@@ -1,0 +1,25 @@
+name: Direct receipt diagnostics
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+      - run: python scripts/check_blueprint_contract.py
+      - run: python scripts/audit_receipts.py --candidate "$(git rev-parse HEAD)" --out /tmp/receipt-diagnostics.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: receipt-diagnostics
+          path: /tmp/receipt-diagnostics.json
+          if-no-files-found: error

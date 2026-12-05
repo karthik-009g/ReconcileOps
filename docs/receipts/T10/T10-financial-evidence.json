@@ -1,0 +1,27 @@
+{
+  "commands": [
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python -m pytest --collect-only -q tests/test_revision_snapshot.py",
+      "expected_exit": 0,
+      "output": "tests/test_revision_snapshot.py::test_late_backdated_fact_absent_from_pinned_revision\ntests/test_revision_snapshot.py::test_late_explicit_link_not_visible_in_old_snapshot\ntests/test_revision_snapshot.py::test_corrupt_or_missing_fact_fails_closed\ntests/test_revision_snapshot.py::test_semantic_digest_clean_schema_permutation\n\n4 tests collected in 0.26s\n"
+    },
+    {
+      "actual_exit": 0,
+      "command": "/home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python -m pytest -vv --color=no tests/test_revision_snapshot.py",
+      "expected_exit": 0,
+      "output": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/runner/work/ReconcileOps/ReconcileOps/backend/.venv/bin/python\ncachedir: .pytest_cache\nrootdir: /home/runner/work/ReconcileOps/ReconcileOps/backend\nconfigfile: pyproject.toml\nplugins: anyio-4.16.0, cov-7.1.0\ncollecting ... collected 4 items\n\ntests/test_revision_snapshot.py::test_late_backdated_fact_absent_from_pinned_revision PASSED [ 25%]\ntests/test_revision_snapshot.py::test_late_explicit_link_not_visible_in_old_snapshot PASSED [ 50%]\ntests/test_revision_snapshot.py::test_corrupt_or_missing_fact_fails_closed PASSED [ 75%]\ntests/test_revision_snapshot.py::test_semantic_digest_clean_schema_permutation PASSED [100%]\n\n============================== 4 passed in 2.18s ===============================\n"
+    }
+  ],
+  "control_scope": "Actual disposable PostgreSQL or pure parsing as indicated; no live inference.",
+  "passed_node_ids": [
+    "backend/tests/test_revision_snapshot.py::test_late_backdated_fact_absent_from_pinned_revision",
+    "backend/tests/test_revision_snapshot.py::test_late_explicit_link_not_visible_in_old_snapshot",
+    "backend/tests/test_revision_snapshot.py::test_corrupt_or_missing_fact_fails_closed",
+    "backend/tests/test_revision_snapshot.py::test_semantic_digest_clean_schema_permutation"
+  ],
+  "run_id": "46117884201",
+  "task": "T10",
+  "tested_sha": "f4ea548964820b605084814cf1da8565c9a510f1",
+  "tree": "934fba3398ea8388c356843ac7f4280061b66282"
+}

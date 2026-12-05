@@ -12,6 +12,7 @@ from app.db import models as m
 from app.db.session import build_engine
 from app.domain.canonical import source_set_digest
 from app.domain.parser import parse_csv
+from app.services import reconcile_service
 from app.services.import_service import ActorContext, ImportRejected, import_source
 from app.services.reconcile_service import run_reconciliation
 
@@ -156,3 +157,29 @@ def test_unclaimed_credit_becomes_matched_without_double_counting(scope):
     assert len(rows(scope,m.match_allocations))==1
     replay=run_reconciliation(scope[0],scope[3],mode="REPLAY",prior_run_id=first.run_id)
     assert replay.output_digest==first.output_digest and rows(scope,m.exception_cases)[0]==new
+
+
+
+def test_missing_historical_rules_refuses_replay_without_writes(scope,monkeypatch):
+    all_imports(scope,fixture(scope[2]))
+    first=current(scope)
+    tables=(m.reconciliation_runs,m.reconciliation_observations,m.match_allocations,
+            m.exception_cases,m.dataset_revisions)
+    before=[rows(scope,table) for table in tables]
+
+    class IncompatibleRules:
+        def payload(self):
+            return {"version":"hypothetical-unavailable-historical-rules"}
+
+    # Explicit test-only mutation of the available rules registry, not the
+    # immutable stored run. Must fail before classifying or persisting replay.
+    with monkeypatch.context() as patch:
+        patch.setattr(reconcile_service,"RulesConfig",IncompatibleRules)
+        with pytest.raises(ImportRejected,match="RULES_VERSION_UNAVAILABLE"):
+            run_reconciliation(scope[0],scope[3],mode="REPLAY",prior_run_id=first.run_id)
+    assert before==[rows(scope,table) for table in tables]
+    recovered=run_reconciliation(scope[0],scope[3],mode="REPLAY",prior_run_id=first.run_id)
+    assert recovered.output_digest==first.output_digest
+    with scope[0].connect() as conn:
+        assert conn.execute(select(m.merchants.c.current_run_id).where(
+            m.merchants.c.id==scope[1])).scalar_one()==first.run_id

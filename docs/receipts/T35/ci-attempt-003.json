@@ -1,0 +1,14 @@
+{
+  "task_id": "T35",
+  "verdict": "FAIL",
+  "tested_sha": "085c2bbb47d6bb60f67a44d2b7da4975cee7b76a",
+  "run_id": 46049357600,
+  "job_id": 140676516912,
+  "commands": [
+    {
+      "command": "npm test (actual Chromium)",
+      "actual_exit": 1,
+      "output": "Reached ranked-note retrieval and explicit LIVE_DISABLED response. Locator getByRole(alert) matched application error and Next route announcer. Scoped selectors; downstream workflow not yet executed."
+    }
+  ]
+}

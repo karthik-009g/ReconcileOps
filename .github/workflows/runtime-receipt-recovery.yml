@@ -1,0 +1,38 @@
+name: Runtime receipt recovery
+on:
+  # Historical checksum-pinned recovery is one-shot; never replay it as current CI.
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+      - name: Recover previously executed, checksum-pinned artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for id in 15250323866 15251380269; do
+            curl --fail --silent --show-error --location --max-time 90 \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" \
+              -o "/tmp/$id.zip"
+          done
+          python scripts/recover_runtime_receipts.py --t04 /tmp/15250323866.zip --t05 /tmp/15251380269.zip --out /tmp/runtime-receipts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prospective-runtime-receipts
+          path: /tmp/runtime-receipts/
+          if-no-files-found: error
