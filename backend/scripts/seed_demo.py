@@ -1,6 +1,7 @@
 """Explicit demo bootstrap; never resets or prints credentials."""
 import argparse
 import os
+from pathlib import Path
 
 from sqlalchemy import select
 
@@ -9,7 +10,14 @@ from app.db import models as m
 from app.db.seed import seed
 from app.db.session import build_engine
 from app.services.import_service import ActorContext, import_source
-from scripts.smoke_financial_http import NAMES, ROOT
+ROOT = Path(__file__).resolve().parents[2] / "datasets/fixtures/dev-draft-v1/F02"
+NAMES = {
+    "PAYOUTS": "processor_payouts.csv",
+    "EVENTS": "processor_events.csv",
+    "BANK": "bank_entries.csv",
+    "EVIDENCE": "operational_evidence.csv",
+    "COVERAGE": "coverage.json",
+}
 
 
 def main():

@@ -1,3 +1,0 @@
-# ADR-012 — controlled resolution schema
-
-Scoped composite FKs, unique terminal decisions and actions, active job/proposal indexes, immutable proposal content and legal state transitions. Approved links require a matching action, matching approved decision, distinct initiator and reviewer, CURRENT verification run and matched observation at commit. STALE terminal job state explicitly records invalidated context. Campaign scope is merchant-specific in this synthetic MVP. No public action route or service for creating approved links until T20–T22 independent checks and atomic apply. DB constraints supplement rather than replace transaction authorization. Downgrade refuses approved-link history; no destructive production migration.

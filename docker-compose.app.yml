@@ -22,6 +22,16 @@ x-backend: &backend
     dockerfile: backend/Dockerfile
   environment:
     <<: *backend-env
+  # Optional owner-supplied data and frozen ranker; never committed or baked into images.
+  volumes:
+    - type: bind
+      source: ${RECONCILEOPS_DATA_DIR:-./datasets}
+      target: /app/datasets
+      read_only: true
+    - type: bind
+      source: ${RECONCILEOPS_ARTIFACT_DIR:-./artifacts}
+      target: /app/artifacts
+      read_only: true
   security_opt: ["no-new-privileges:true"]
 services:
   migrate:

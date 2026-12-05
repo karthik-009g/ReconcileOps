@@ -1,4 +1,0 @@
-# Local clean-clone drill overlay; no database port published on host.
-services:
-  db:
-    ports: !reset []

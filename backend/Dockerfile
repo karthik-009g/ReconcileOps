@@ -14,8 +14,6 @@ COPY backend/app ./app
 COPY backend/alembic ./alembic
 COPY backend/alembic.ini ./
 COPY backend/scripts ./scripts
-COPY artifacts/models/ranker-v1 /app/artifacts/models/ranker-v1
-COPY datasets/fixtures/dev-draft-v1/F02 /app/datasets/fixtures/dev-draft-v1/F02
 COPY scripts/reset_demo.py /app/scripts/reset_demo.py
 USER app
 EXPOSE 8000

@@ -16,3 +16,10 @@ artifacts/private/
 *.sqlite3
 *.pem
 *.key
+/datasets/
+/artifacts/
+/private/
+*.pfx
+*.p12
+*.db
+*.har

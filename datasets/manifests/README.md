@@ -1,5 +1,0 @@
-# Evaluation manifests (v2.2-A1)
-
-ADR-005 governs. Historical draft and human-only templates are retained for provenance. `labels-v1.json` is a candidate pre-engine freeze containing all 41 required DEV IDs, the worked/pilot controls and 12 synthetic held-out cases; all operation-level results are unexecuted test expectations. Reference suites independently compute arithmetic and candidate eligibility/classification without production imports. The label author and reference author are the same AI agent; this is not a blinded benchmark or independent human ground truth. Do not use held-out labels or scenario definitions to implement or tune features. Evaluation-only files must not enter runtime model context. Independent human review is still required at release.
-
-The isolated reference fixtures disambiguate the original overflow and conflicting-map composite drafts. Stable-ID status conflict expectation is explicitly resolved as SOURCE_ID_CONFLICT for a known changed identity before rejecting nonfinal new facts; no invalid normalized row may be inserted. All monetary/coverage/security gates unchanged.

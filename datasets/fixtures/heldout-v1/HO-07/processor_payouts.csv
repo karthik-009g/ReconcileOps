@@ -1,2 +1,0 @@
-payout_id,merchant_id,settlement_batch_id,currency,declared_amount_minor,status,created_at,cutoff_at,expected_arrival_at
-PO-H07,M-001,B-H07,INR,972000,FINALIZED,2026-11-20T09:00:00+05:30,2026-11-20T09:00:00+05:30,2026-11-23T00:00:00+05:30
